@@ -1,0 +1,21 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node",
+            "args": [
+              "C:/Users/shivd/.claude/skills/shopify-theme-store/scripts/audit.mjs",
+              "--hook"
+            ],
+            "timeout": 20,
+            "statusMessage": "Checking Theme Store rules"
+          }
+        ]
+      }
+    ]
+  }
+}

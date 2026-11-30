@@ -1,0 +1,3 @@
+[environments.development]
+store = "lumea-dev.myshopify.com"
+theme = "209008623902"
