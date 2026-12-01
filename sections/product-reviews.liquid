@@ -1,0 +1,163 @@
+{%- liquid
+  assign rating = product.metafields.reviews.rating.value
+  assign rating_count = product.metafields.reviews.rating_count.value | default: 0
+  assign rating_five = 0
+  if rating and rating_count > 0
+    assign rating_value = rating.rating | default: rating
+    assign rating_max = rating.scale_max | default: 5
+    assign rating_five = rating_value | times: 5.0 | divided_by: rating_max | round: 1
+  endif
+-%}
+
+{%- if rating_five > 0 or section.blocks.size > 0 -%}
+  <div class="pdp-reviews" id="pdp-reviews" data-pdp-tail="reviews">
+    <div class="pdp-reviews-inner">
+      {%- if rating_five > 0 -%}
+        <div class="pdp-reviews-head">
+          <div class="pdp-rev-score">
+            <span class="pdp-rev-avg">{{ rating_five | round: 1 }}</span>
+            <div class="pdp-rev-meta">
+              <div class="pdp-rev-stars" role="img" aria-label="{{ 'products.product.rated' | t: rating: rating_five }}">
+                {%- assign star_id = 'PdpRevStar-' | append: section.id -%}
+                {%- render 'pdp-stars', rating: rating_five, id: star_id, size: 16, rounded: true -%}
+              </div>
+              <p>{{ 'products.reviews.based_on' | t: count: rating_count }}</p>
+            </div>
+          </div>
+          {%- if section.settings.heading != blank -%}
+            <h2 class="pdp-reviews-title">{{ section.settings.heading | escape }}</h2>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      {%- for block in section.blocks -%}
+        {%- if block.type == '@app' -%}
+          {%- render block -%}
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .pdp-reviews {
+    background: var(--surface);
+    padding: clamp(2.5rem, 5vw, 3.75rem) 0;
+    border-top: 0.0625rem solid var(--border);
+  }
+
+  .pdp-reviews-inner {
+    width: min(100% - 3rem, 51.25rem);
+    margin-inline: auto;
+  }
+
+  .pdp-reviews-head {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: var(--space-4) var(--space-24);
+    margin-bottom: var(--space-24);
+    padding-bottom: var(--space-20);
+    border-bottom: 0.0625rem solid var(--border);
+  }
+
+  .pdp-reviews-head .pdp-reviews-title {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .pdp-reviews-head .pdp-rev-score {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  @media (max-width: 560px) {
+    .pdp-reviews-head {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .pdp-rev-score {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-12);
+  }
+
+  .pdp-rev-avg {
+    font-family: var(--font-heading);
+    font-size: var(--display-32);
+    font-weight: var(--weight-light);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .pdp-rev-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+  }
+
+  .pdp-rev-stars {
+    display: flex;
+    gap: var(--space-4);
+    margin-bottom: 0;
+  }
+
+  .pdp-rev-meta p {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    color: var(--muted);
+    letter-spacing: 0.02em;
+  }
+
+  .pdp-reviews-title {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: left;
+  }
+
+  @media (max-width: 768px) {
+    .pdp-reviews-head {
+      align-items: flex-start;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.product_reviews.name",
+  "tag": "div",
+  "class": "pdp-reviews-section",
+  "limit": 1,
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:sections.product_reviews.settings.info"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.product_reviews.settings.heading",
+      "default": "Customer Reviews"
+    }
+  ],
+  "blocks": [
+    { "type": "@app" }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.product_reviews.presets.name"
+    }
+  ]
+}
+{% endschema %}

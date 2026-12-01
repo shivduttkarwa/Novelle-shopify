@@ -1,0 +1,1352 @@
+{%- doc -%}
+  Renders the filter form, sidebar, toolbar, and active filter chips of the shop and search pages around their results. Filters come from Shopify's storefront filtering; the price filter and the sort order sit in the toolbar's dropdowns.
+
+  @param {string} section_id - The section ID, for unique element IDs.
+  @param {string} form_id - ID for the filter form.
+  @param {string} form_action - Address the filter form submits to.
+  @param {string} [terms] - Search terms, kept in the filter form on the search page.
+  @param {object} filters - The storefront filters: collection.filters or search.filters.
+  @param {object} sort_options - The sort options.
+  @param {string} sort_by - The current sort order.
+  @param {string} default_sort_by - The default sort order.
+  @param {number} total - The number of results.
+  @param {object} paginate - The paginate object of the results.
+  @param {string} columns - The default desktop layout: 2, 3, 4, 5, or list.
+  @param {boolean} [show_layout_switch] - Show the column and list layout buttons.
+  @param {string} [first_group] - Markup for a sidebar group above the filters, such as the shop's categories.
+  @param {string} [scope_label] - Label of an active chip that leaves the current collection.
+  @param {string} [scope_url] - Address of that chip.
+  @param {string} clear_url - Address that clears every filter and the sort order.
+  @param {string} base_url - Address of the unfiltered results, used to remove the sort order.
+  @param {string} results - The results markup: grid and pagination, or an empty message.
+{%- enddoc -%}
+
+{%- liquid
+  assign price_filter = nil
+  assign price_active = false
+  assign active_count = 0
+  assign side_groups = 0
+  if scope_label != blank
+    assign active_count = 1
+  endif
+  for filter in filters
+    if filter.type == 'price_range'
+      assign price_filter = filter
+      if filter.min_value.value != nil or filter.max_value.value != nil
+        assign price_active = true
+        assign active_count = active_count | plus: 1
+      endif
+    else
+      assign side_groups = side_groups | plus: 1
+      assign active_count = active_count | plus: filter.active_values.size
+    endif
+  endfor
+
+  assign sort_label = ''
+  for option in sort_options
+    if option.value == sort_by
+      assign sort_label = option.name
+    endif
+  endfor
+
+  assign sort_changed = false
+  if sort_by != default_sort_by
+    assign sort_changed = true
+  endif
+  assign has_active = false
+  if active_count > 0 or sort_changed
+    assign has_active = true
+  endif
+
+  assign show_side = true
+  if first_group == blank and side_groups == 0
+    assign show_side = false
+  endif
+
+  assign price_min = price_filter.min_value.value | default: 0
+  assign price_max = price_filter.max_value.value | default: price_filter.range_max
+
+  assign slider_max = 0
+  if price_filter
+    assign slider_max = price_filter.range_max | divided_by: 100.0 | ceil
+  endif
+  if slider_max > 0
+    assign slider_low = price_min | divided_by: 100.0 | floor | at_most: slider_max
+    assign slider_high = price_max | divided_by: 100.0 | ceil | at_most: slider_max | at_least: slider_low
+    assign range_from = slider_low | times: 100.0 | divided_by: slider_max | round: 2
+    assign range_to = slider_high | times: 100.0 | divided_by: slider_max | round: 2
+  endif
+-%}
+
+{%- capture filter_query -%}
+  {%- for filter in filters -%}
+    {%- if filter.type == 'price_range' -%}
+      {%- if filter.min_value.value != nil -%}&{{ filter.min_value.param_name }}={{ filter.min_value.value | money_without_currency | replace: ',', '' }}{%- endif -%}
+      {%- if filter.max_value.value != nil -%}&{{ filter.max_value.param_name }}={{ filter.max_value.value | money_without_currency | replace: ',', '' }}{%- endif -%}
+    {%- else -%}
+      {%- for value in filter.active_values -%}&{{ value.param_name | url_encode }}={{ value.value | url_encode }}{%- endfor -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- capture remove_icon -%}
+  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+{%- endcapture -%}
+{%- capture check_icon -%}
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="20 6 9 17 4 12"/></svg>
+{%- endcapture -%}
+{%- capture chevron_icon -%}
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="filter-chevron" aria-hidden="true" focusable="false"><polyline points="6 9 12 15 18 9"/></svg>
+{%- endcapture -%}
+{%- capture funnel_icon -%}
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+{%- endcapture -%}
+
+<form id="{{ form_id }}" class="shop-facets-form" action="{{ form_action }}" method="get">
+  {%- if terms != blank -%}
+    <input type="hidden" name="q" value="{{ terms | escape }}">
+  {%- endif -%}
+</form>
+
+<div class="shop-layout{% unless show_side %} shop-layout--full{% endunless %}" data-cols="{{ columns }}" data-default-cols="{{ columns }}">
+  {%- if show_side -%}
+    <aside
+      class="shop-side"
+      id="ShopFilters-{{ section_id }}"
+      aria-label="{{ 'sections.collection.filters_label' | t }}"
+      data-shop-side
+    >
+      <div class="shop-side-head">
+        <span class="side-title">{{ funnel_icon }}{{ 'sections.collection.filters' | t }}</span>
+        <button type="button" class="shop-side-close" data-filters-close aria-label="{{ 'sections.collection.close_filters' | t }}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+
+      {{- first_group -}}
+
+      {%- for filter in filters -%}
+        {%- if filter.type == 'price_range' -%}{%- continue -%}{%- endif -%}
+        {%- assign group_id = 'ShopFilter-' | append: section_id | append: '-' | append: forloop.index -%}
+        <div class="side-group" role="group" aria-labelledby="{{ group_id }}">
+          <h2 class="side-title" id="{{ group_id }}">{{ filter.label | escape }}</h2>
+          <ul class="side-list" data-stagger>
+            {%- if filter.type == 'boolean' -%}
+              {%- if filter.true_value != nil -%}
+                {%- assign input_id = group_id | append: '-true' -%}
+                {%- render 'facet-value', value: filter.true_value, form_id: form_id, input_id: input_id -%}
+              {%- endif -%}
+              {%- if filter.false_value != nil -%}
+                {%- assign input_id = group_id | append: '-false' -%}
+                {%- render 'facet-value', value: filter.false_value, form_id: form_id, input_id: input_id -%}
+              {%- endif -%}
+            {%- else -%}
+              {%- for value in filter.values -%}
+                {%- assign input_id = group_id | append: '-' | append: forloop.index -%}
+                {%- render 'facet-value', value: value, form_id: form_id, input_id: input_id -%}
+              {%- endfor -%}
+            {%- endif -%}
+          </ul>
+        </div>
+      {%- endfor -%}
+
+      <button type="submit" form="{{ form_id }}" class="btn btn-outline shop-apply">{{ 'sections.collection.apply' | t }}</button>
+
+      {%- if has_active -%}
+        <a href="{{ clear_url }}" class="clear-filters side-clear">{{ 'sections.collection.clear_all_filters' | t }}</a>
+      {%- endif -%}
+    </aside>
+  {%- endif -%}
+
+  <div class="shop-body" id="ShopBody-{{ section_id }}" data-shop-body data-products-count="{{ total }}">
+    <div class="shop-toolbar" data-stagger>
+      {%- if show_side -%}
+        <button type="button" class="shop-filters-open" data-filters-open aria-controls="ShopFilters-{{ section_id }}" aria-expanded="false">
+          {{ funnel_icon }}
+          {{ 'sections.collection.filters' | t }}
+          {%- if active_count > 0 -%}
+            <span class="shop-filters-count" aria-hidden="true">{{ active_count }}</span>
+            <span class="visually-hidden">{{ 'sections.collection.active_count' | t: count: active_count }}</span>
+          {%- endif -%}
+        </button>
+      {%- endif -%}
+
+      <p class="filter-count" role="status">
+        {%- liquid
+          if total == 1
+            echo 'sections.collection.result_single' | t
+          elsif paginate.pages <= 1
+            echo 'sections.collection.result_all' | t: count: total
+          else
+            assign first = paginate.current_offset | plus: 1
+            assign last = paginate.current_offset | plus: paginate.page_size | at_most: total
+            echo 'sections.collection.result_range' | t: first: first, last: last, total: total
+          endif
+        -%}
+      </p>
+
+      {%- if show_layout_switch -%}
+        <div class="shop-cols" role="group" aria-label="{{ 'sections.collection.layout' | t }}">
+          {%- for cols in (2..5) -%}
+            <button type="button" class="shop-cols-btn{% if cols == 5 %} shop-cols-btn--5{% endif %}" data-cols="{{ cols }}" aria-pressed="false" aria-label="{{ 'sections.collection.per_row' | t: count: cols }}">
+              {%- case cols -%}
+                {%- when 2 -%}<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><rect x="3" y="3" width="8" height="18" rx="1"/><rect x="13" y="3" width="8" height="18" rx="1"/></svg>
+                {%- when 3 -%}<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><rect x="2" y="3" width="5.5" height="18" rx="1"/><rect x="9.25" y="3" width="5.5" height="18" rx="1"/><rect x="16.5" y="3" width="5.5" height="18" rx="1"/></svg>
+                {%- when 4 -%}<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><rect x="1.5" y="3" width="4" height="18" rx="1"/><rect x="7" y="3" width="4" height="18" rx="1"/><rect x="12.5" y="3" width="4" height="18" rx="1"/><rect x="18" y="3" width="4" height="18" rx="1"/></svg>
+                {%- else -%}<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><rect x="1.5" y="3" width="3.2" height="18" rx="1"/><rect x="5.7" y="3" width="3.2" height="18" rx="1"/><rect x="9.9" y="3" width="3.2" height="18" rx="1"/><rect x="14.1" y="3" width="3.2" height="18" rx="1"/><rect x="18.3" y="3" width="3.2" height="18" rx="1"/></svg>
+              {%- endcase -%}
+            </button>
+          {%- endfor -%}
+          <button type="button" class="shop-cols-btn" data-cols="list" aria-pressed="false" aria-label="{{ 'sections.collection.list_view' | t }}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><rect x="2" y="4" width="6" height="6" rx="1.2"/><rect x="10" y="5" width="12" height="1.6" rx="0.8"/><rect x="10" y="8" width="8" height="1.6" rx="0.8"/><rect x="2" y="14" width="6" height="6" rx="1.2"/><rect x="10" y="15" width="12" height="1.6" rx="0.8"/><rect x="10" y="18" width="8" height="1.6" rx="0.8"/></svg>
+          </button>
+        </div>
+      {%- endif -%}
+
+      <div class="shop-sorts">
+        {%- if price_filter -%}
+          {%- assign currency = cart.currency.symbol | default: shop.currency -%}
+          <div class="filter-dropdown" data-dropdown>
+            <button type="button" class="filter-btn{% if price_active %} is-active{% endif %}" data-dropdown-trigger aria-expanded="false" aria-controls="ShopPrice-{{ section_id }}">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="filter-btn-icon" aria-hidden="true" focusable="false"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+              <span class="filter-btn-text">
+                <span class="filter-btn-label">{{ 'sections.collection.price' | t }}</span>
+                <span class="filter-btn-value">
+                  {%- if price_active -%}{{ price_min | money_without_trailing_zeros }} – {{ price_max | money_without_trailing_zeros }}{%- else -%}{{ 'sections.collection.all' | t }}{%- endif -%}
+                </span>
+              </span>
+              {{ chevron_icon }}
+            </button>
+            <div class="filter-dropdown-panel filter-price" id="ShopPrice-{{ section_id }}" data-dropdown-panel>
+              <facets-range{% if slider_max > 0 %} style="--range-from: {{ range_from }}%; --range-to: {{ range_to }}%;"{% endif %}>
+                {%- if slider_max > 0 -%}
+                  <div class="filter-range-slider">
+                    <span class="filter-range-track" aria-hidden="true"><span class="filter-range-fill"></span></span>
+                    <label class="visually-hidden" for="ShopRangeMin-{{ section_id }}">{{ 'sections.collection.price_min' | t }}</label>
+                    <input
+                      type="range"
+                      class="filter-range-input"
+                      id="ShopRangeMin-{{ section_id }}"
+                      min="0"
+                      max="{{ slider_max }}"
+                      step="1"
+                      value="{{ slider_low }}"
+                      data-range-low
+                    >
+                    <label class="visually-hidden" for="ShopRangeMax-{{ section_id }}">{{ 'sections.collection.price_max' | t }}</label>
+                    <input
+                      type="range"
+                      class="filter-range-input"
+                      id="ShopRangeMax-{{ section_id }}"
+                      min="0"
+                      max="{{ slider_max }}"
+                      step="1"
+                      value="{{ slider_high }}"
+                      data-range-high
+                    >
+                  </div>
+                {%- endif -%}
+                <div class="filter-price-fields">
+                  <label class="filter-price-field" for="ShopPriceMin-{{ section_id }}">
+                    <span class="filter-price-label">{{ 'sections.collection.price_from' | t }}</span>
+                    <span class="filter-price-input">
+                      <span aria-hidden="true">{{ currency }}</span>
+                      <input
+                        type="number"
+                        id="ShopPriceMin-{{ section_id }}"
+                        name="{{ price_filter.min_value.param_name }}"
+                        form="{{ form_id }}"
+                        inputmode="decimal"
+                        min="0"
+                        max="{{ price_filter.range_max | money_without_currency | replace: ',', '' }}"
+                        step="any"
+                        placeholder="0"
+                        {% if price_filter.min_value.value != nil %}
+                          value="{{ price_filter.min_value.value | money_without_currency | replace: ',', '' }}"
+                        {% endif %}
+                        data-range-from
+                      >
+                    </span>
+                  </label>
+                  <label class="filter-price-field" for="ShopPriceMax-{{ section_id }}">
+                    <span class="filter-price-label">{{ 'sections.collection.price_to' | t }}</span>
+                    <span class="filter-price-input">
+                      <span aria-hidden="true">{{ currency }}</span>
+                      <input
+                        type="number"
+                        id="ShopPriceMax-{{ section_id }}"
+                        name="{{ price_filter.max_value.param_name }}"
+                        form="{{ form_id }}"
+                        inputmode="decimal"
+                        min="0"
+                        max="{{ price_filter.range_max | money_without_currency | replace: ',', '' }}"
+                        step="any"
+                        placeholder="{{ price_filter.range_max | money_without_currency | replace: ',', '' }}"
+                        {% if price_filter.max_value.value != nil %}
+                          value="{{ price_filter.max_value.value | money_without_currency | replace: ',', '' }}"
+                        {% endif %}
+                        data-range-to
+                      >
+                    </span>
+                  </label>
+                </div>
+              </facets-range>
+              <button type="submit" form="{{ form_id }}" class="btn btn-black filter-price-apply">{{ 'sections.collection.apply' | t }}</button>
+            </div>
+          </div>
+        {%- endif -%}
+
+        <div class="filter-dropdown" data-dropdown>
+          <button type="button" class="filter-btn{% if sort_changed %} is-active{% endif %}" data-dropdown-trigger aria-expanded="false" aria-controls="ShopSort-{{ section_id }}">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="filter-btn-icon" aria-hidden="true" focusable="false"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="15" y2="12"/><line x1="3" y1="18" x2="9" y2="18"/></svg>
+            <span class="filter-btn-text">
+              <span class="filter-btn-label">{{ 'sections.collection.sort' | t }}</span>
+              <span class="filter-btn-value">{{ sort_label | escape }}</span>
+            </span>
+            {{ chevron_icon }}
+          </button>
+          <fieldset class="filter-dropdown-panel" id="ShopSort-{{ section_id }}" data-dropdown-panel>
+            <legend class="visually-hidden">{{ 'sections.collection.sort_legend' | t }}</legend>
+            {%- for option in sort_options -%}
+              {%- assign sort_id = 'ShopSort-' | append: section_id | append: '-' | append: forloop.index -%}
+              <input
+                type="radio"
+                class="shop-input"
+                name="sort_by"
+                value="{{ option.value | escape }}"
+                id="{{ sort_id }}"
+                form="{{ form_id }}"
+                {% if option.value == sort_by %}
+                  checked
+                {% endif %}
+              >
+              <label for="{{ sort_id }}" class="filter-option{% if option.value == sort_by %} is-active{% endif %}">
+                {{- option.name | escape -}}
+                {%- if option.value == sort_by -%}{{ check_icon }}{%- endif -%}
+              </label>
+            {%- endfor -%}
+            <button type="submit" form="{{ form_id }}" class="btn btn-black shop-apply">{{ 'sections.collection.apply' | t }}</button>
+          </fieldset>
+        </div>
+      </div>
+    </div>
+
+    {%- if has_active -%}
+      <div class="shop-chips" data-stagger>
+        <span class="active-filters-label">{{ 'sections.collection.active_filters' | t }}</span>
+        {%- if scope_label != blank -%}
+          <a href="{{ scope_url }}" class="active-tag" aria-label="{{ 'sections.collection.remove' | t: label: scope_label }}">
+            {{- scope_label | escape }}{{ remove_icon -}}
+          </a>
+        {%- endif -%}
+        {%- for filter in filters -%}
+          {%- if filter.type == 'price_range' -%}
+            {%- if price_active -%}
+              {%- capture price_label -%}{{ 'sections.collection.price' | t }} {{ price_min | money_without_trailing_zeros }} – {{ price_max | money_without_trailing_zeros }}{%- endcapture -%}
+              <a href="{{ filter.url_to_remove }}" class="active-tag" aria-label="{{ 'sections.collection.remove' | t: label: price_label }}">
+                {{- price_label }}{{ remove_icon -}}
+              </a>
+            {%- endif -%}
+          {%- else -%}
+            {%- for value in filter.active_values -%}
+              {%- capture value_label -%}{{ filter.label }}: {{ value.label }}{%- endcapture -%}
+              <a href="{{ value.url_to_remove }}" class="active-tag" aria-label="{{ 'sections.collection.remove' | t: label: value_label }}">
+                {{- value.label | escape }}{{ remove_icon -}}
+              </a>
+            {%- endfor -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- if sort_changed -%}
+          {%- capture sort_chip -%}{{ 'sections.collection.sort' | t }} {{ sort_label }}{%- endcapture -%}
+          {%- liquid
+            if base_url contains '?'
+              assign sort_url = base_url | append: filter_query
+            else
+              assign sort_query = filter_query | remove_first: '&'
+              assign sort_url = base_url
+              if sort_query != blank
+                assign sort_url = sort_url | append: '?' | append: sort_query
+              endif
+            endif
+          -%}
+          <a href="{{ sort_url }}" class="active-tag" aria-label="{{ 'sections.collection.remove' | t: label: sort_chip }}">
+            {{- sort_chip | escape }}{{ remove_icon -}}
+          </a>
+        {%- endif -%}
+        <a href="{{ clear_url }}" class="clear-filters">{{ 'sections.collection.clear_all' | t }}</a>
+      </div>
+    {%- endif -%}
+
+    {{- results -}}
+  </div>
+</div>
+
+{%- if show_side -%}
+  <div class="shop-side-backdrop" data-filters-close aria-hidden="true"></div>
+{%- endif -%}
+
+{%- if slider_max > 0 -%}
+  <script src="{{ 'facets-range.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+
+{% stylesheet %}
+  collection-page {
+    display: block;
+  }
+
+  .shop {
+    background: var(--surface);
+    min-height: 70vh;
+  }
+
+  .shop .side-title,
+  .active-filters-label {
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.16em;
+  }
+
+  .shop-layout {
+    display: grid;
+    grid-template-columns: 12.5rem minmax(0, 1fr);
+    gap: clamp(1.75rem, 3vw, 3rem);
+    align-items: start;
+    width: 100%;
+    max-width: var(--container-wide);
+    margin-inline: auto;
+    padding: 3rem var(--container-gutter) 6rem;
+  }
+
+  .shop-layout--full {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shop-body {
+    min-width: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .shop-body.is-loading {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  .shop-toolbar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-16);
+    padding-bottom: var(--space-20);
+    margin-bottom: var(--space-32);
+    border-bottom: 0.0625rem solid var(--border);
+  }
+
+  .filter-count {
+    margin: 0 auto 0 0;
+    font-family: var(--font-body);
+    font-size: var(--text-16);
+    font-weight: var(--weight-medium);
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .shop-grid {
+    overflow-x: clip;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-40) var(--space-24);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    transition: opacity 0.2s ease;
+  }
+
+  .shop-grid.is-loading {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  .shop-card {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+  }
+
+  .shop-card > .lp-card {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .shop-side {
+    position: sticky;
+    top: 7rem;
+    max-height: calc(100vh - 8.5rem);
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .shop-side-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-12);
+    padding-bottom: var(--space-16);
+    border-bottom: 0.0625rem solid var(--border);
+  }
+
+  .shop-side-head .side-title {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    margin: 0;
+    letter-spacing: 0.12em;
+    color: var(--text);
+  }
+
+  .shop-side-close {
+    display: none;
+  }
+
+  .side-group {
+    padding: var(--space-16) 0 var(--space-20);
+    border-bottom: 0.0625rem solid var(--border);
+  }
+
+  .side-group:first-of-type {
+    padding-top: 0;
+  }
+
+  .side-group .side-title {
+    margin: 0 0 var(--space-12);
+    font-family: var(--font-body);
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .side-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .side-link {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    padding: var(--space-4) var(--space-8);
+    border-radius: var(--radius);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    color: var(--muted);
+    text-decoration: none;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+    transition: color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .side-link:hover {
+    color: var(--text);
+    background: rgba(var(--ink-rgb), 0.04);
+  }
+
+  .side-link.is-active {
+    color: var(--text);
+    font-weight: var(--weight-semibold);
+  }
+
+  .side-link.is-disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .side-link.is-disabled:hover {
+    color: var(--muted);
+    background: none;
+  }
+
+  .side-swatch {
+    flex: 0 0 auto;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    border: 0.0625rem solid rgba(var(--ink-rgb), 0.47);
+    background-size: cover;
+    background-position: center;
+  }
+
+  .side-count {
+    min-width: 1.5rem;
+    height: 1.5rem;
+    margin-left: auto;
+    padding: 0 var(--space-4);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-pill);
+    background: rgba(var(--ink-rgb), 0.05);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    line-height: 1;
+    color: var(--muted);
+  }
+
+  .side-link.is-active .side-count {
+    background: var(--text);
+    color: var(--on-dark-strong);
+  }
+
+  .side-box {
+    flex: 0 0 auto;
+    width: 1rem;
+    height: 1rem;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 0.0625rem solid rgba(var(--ink-rgb), 0.47);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .side-box::after {
+    content: "";
+    width: 0.5625rem;
+    height: 0.3125rem;
+    margin-top: calc(-1 * var(--space-4));
+    border-left: 0.125rem solid var(--surface);
+    border-bottom: 0.125rem solid var(--surface);
+    transform: rotate(-45deg) scale(0);
+    transition: transform 0.3s cubic-bezier(0.19, 1, 0.22, 1);
+  }
+
+  .side-link.is-active .side-box {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .side-link.is-active .side-box::after {
+    transform: rotate(-45deg) scale(1);
+  }
+
+  .shop-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .shop-input:focus-visible + .side-link,
+  .shop-input:focus-visible + .filter-option {
+    outline: 0.125rem solid var(--accent);
+    outline-offset: 0.125rem;
+  }
+
+  .side-list > li {
+    position: relative;
+  }
+
+  .side-clear {
+    display: inline-block;
+    margin-top: var(--space-20);
+  }
+
+  .shop-apply {
+    margin-top: var(--space-16);
+  }
+
+  .js .shop-apply {
+    display: none;
+  }
+
+  .shop-cols {
+    display: flex;
+    gap: var(--space-4);
+  }
+
+  .shop-cols-btn {
+    width: 2rem;
+    height: 2rem;
+    display: grid;
+    place-items: center;
+    border: 0.0625rem solid transparent;
+    border-radius: var(--radius);
+    background: none;
+    color: rgba(var(--ink-rgb), 0.47);
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .shop-cols-btn:hover {
+    color: var(--text);
+  }
+
+  .shop-cols-btn[aria-pressed="true"] {
+    color: var(--text);
+    border-color: var(--border);
+    background: rgba(var(--ink-rgb), 0.04);
+  }
+
+  .shop-cols-btn--5 {
+    display: none;
+  }
+
+  .no-js .shop-cols {
+    display: none;
+  }
+
+  .shop-filters-open {
+    display: none;
+    align-items: center;
+    gap: var(--space-8);
+    padding: var(--space-8) var(--space-16);
+    border: 0.0625rem solid var(--border);
+    border-radius: var(--radius);
+    background: transparent;
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .shop-filters-count {
+    min-width: 1.125rem;
+    height: 1.125rem;
+    padding: 0 var(--space-4);
+    display: inline-grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--on-dark-strong);
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+  }
+
+  .shop-side-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1190;
+    background: rgba(20, 12, 10, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  .shop-sorts {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+  }
+
+  .filter-dropdown {
+    position: relative;
+  }
+
+  .filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    padding: var(--space-8) var(--space-16);
+    border: 0.0625rem solid var(--border);
+    border-radius: var(--radius);
+    background: transparent;
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    color: var(--text);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+
+  .filter-btn:hover,
+  .filter-btn.is-active {
+    border-color: var(--text);
+    background: rgba(var(--ink-rgb), 0.04);
+  }
+
+  .filter-btn:focus-visible {
+    outline: 0.125rem solid var(--accent);
+    outline-offset: 0.125rem;
+  }
+
+  .filter-btn-icon {
+    flex-shrink: 0;
+    color: var(--muted);
+    transition: color 0.2s ease;
+  }
+
+  .filter-btn:hover .filter-btn-icon,
+  .filter-btn.is-active .filter-btn-icon {
+    color: var(--text);
+  }
+
+  .filter-btn-text {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .filter-btn-label {
+    font-weight: var(--weight-medium);
+    letter-spacing: 0.01em;
+    color: var(--muted);
+  }
+
+  .filter-btn-value {
+    font-weight: var(--weight-bold);
+  }
+
+  .filter-chevron {
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+  }
+
+  .filter-dropdown.is-open .filter-chevron {
+    transform: rotate(180deg);
+  }
+
+  .filter-dropdown-panel {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 50%;
+    z-index: 200;
+    min-width: 11.25rem;
+    max-width: calc(100vw - 2rem);
+    margin: 0;
+    padding: var(--space-8);
+    border: 0.0625rem solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: 0 0.5rem 2rem rgba(var(--ink-rgb), 0.12);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translate(-50%, -0.375rem) scale(0.98);
+    transform-origin: top center;
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0s linear 0.18s;
+  }
+
+  .filter-dropdown.is-open .filter-dropdown-panel,
+  .no-js .filter-dropdown:focus-within .filter-dropdown-panel {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translate(-50%, 0) scale(1);
+    transition: opacity 0.18s ease, transform 0.18s ease;
+  }
+
+  .filter-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-12);
+    padding: var(--space-8) var(--space-16);
+    border-radius: var(--radius);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-medium);
+    color: var(--text);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+
+  .filter-option:hover {
+    background: rgba(var(--ink-rgb), 0.05);
+  }
+
+  .filter-option.is-active {
+    color: var(--accent-dark);
+    font-weight: var(--weight-bold);
+  }
+
+  .filter-price {
+    min-width: 15rem;
+    padding: var(--space-16);
+  }
+
+  .filter-price-fields {
+    display: flex;
+    gap: var(--space-12);
+  }
+
+  .filter-price-field {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .filter-price-label {
+    display: block;
+    margin-bottom: var(--space-4);
+    font-size: var(--text-12);
+    font-weight: var(--weight-medium);
+    color: var(--muted);
+  }
+
+  .filter-price-input {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: 0 var(--space-8);
+    border: 0.0625rem solid rgba(var(--ink-rgb), 0.47);
+    border-radius: var(--radius);
+    font-size: var(--text-12);
+    color: var(--muted);
+  }
+
+  .filter-price-input:focus-within {
+    border-color: var(--text);
+  }
+
+  .filter-price-input input {
+    width: 100%;
+    min-width: 0;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--text);
+    outline: none;
+  }
+
+  .filter-price-apply {
+    width: 100%;
+    margin-top: var(--space-12);
+  }
+
+  facets-range {
+    display: block;
+  }
+
+  .filter-range-slider {
+    position: relative;
+    height: 1.5rem;
+    margin-bottom: var(--space-16);
+  }
+
+  facets-range:not(:defined) .filter-range-slider {
+    display: none;
+  }
+
+  .filter-range-track {
+    position: absolute;
+    top: 50%;
+    left: 0.75rem;
+    right: 0.75rem;
+    height: 0.1875rem;
+    margin-top: -0.09375rem;
+    border-radius: var(--radius-pill);
+    background: var(--border);
+  }
+
+  .filter-range-fill {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--range-from, 0%);
+    right: calc(100% - var(--range-to, 100%));
+    border-radius: inherit;
+    background: var(--text);
+  }
+
+  .filter-range-input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 1.5rem;
+    margin: 0;
+    background: none;
+    -webkit-appearance: none;
+    appearance: none;
+    pointer-events: none;
+  }
+
+  .filter-range-input.is-top {
+    z-index: 1;
+  }
+
+  .filter-range-input::-webkit-slider-runnable-track {
+    height: 1.5rem;
+    background: none;
+  }
+
+  .filter-range-input::-moz-range-track {
+    background: none;
+  }
+
+  .filter-range-input::-webkit-slider-thumb {
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 0.125rem solid var(--text);
+    border-radius: 50%;
+    background: var(--surface);
+    cursor: pointer;
+    pointer-events: auto;
+    -webkit-appearance: none;
+    appearance: none;
+    transition: box-shadow 0.2s ease;
+  }
+
+  .filter-range-input::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 0.125rem solid var(--text);
+    border-radius: 50%;
+    background: var(--surface);
+    cursor: pointer;
+    pointer-events: auto;
+    transition: box-shadow 0.2s ease;
+  }
+
+  .filter-range-input:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 0.125rem var(--surface), 0 0 0 0.25rem var(--accent-dark);
+  }
+
+  .filter-range-input:focus-visible::-moz-range-thumb {
+    box-shadow: 0 0 0 0.125rem var(--surface), 0 0 0 0.25rem var(--accent-dark);
+  }
+
+  .shop-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8) var(--space-12);
+    margin: 0 0 var(--space-32);
+  }
+
+  .shop-chips .clear-filters {
+    margin-left: var(--space-8);
+  }
+
+  .active-filters-label {
+    font-family: var(--font-body);
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .active-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    max-width: 100%;
+    padding: var(--space-8) var(--space-8) var(--space-8) var(--space-16);
+    border: 0.0625rem solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    color: var(--text);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .active-tag svg {
+    width: 1.0625rem;
+    height: 1.0625rem;
+    flex-shrink: 0;
+    padding: var(--space-4);
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--muted);
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .active-tag:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0.25rem 0.75rem rgba(var(--accent-rgb), 0.12);
+  }
+
+  .active-tag:hover svg {
+    background: var(--accent);
+    color: var(--on-dark-strong);
+  }
+
+  .clear-filters {
+    display: inline-flex;
+    align-items: center;
+    padding-bottom: var(--space-4);
+    border-bottom: 0.0625rem solid transparent;
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .clear-filters:hover {
+    color: var(--text);
+    border-bottom-color: currentColor;
+  }
+
+  .js:not(.no-motion) [data-stagger] > * {
+    opacity: 0;
+    transition: opacity 0.45s ease;
+  }
+
+  .js:not(.no-motion) [data-stagger].is-in > * {
+    opacity: 1;
+  }
+
+  .js:not(.no-motion) [data-stagger].is-instant > * {
+    transition: none;
+  }
+
+  [data-stagger].is-in > *:nth-child(2) { transition-delay: 0.05s; }
+  [data-stagger].is-in > *:nth-child(3) { transition-delay: 0.1s; }
+  [data-stagger].is-in > *:nth-child(4) { transition-delay: 0.15s; }
+  [data-stagger].is-in > *:nth-child(5) { transition-delay: 0.2s; }
+  [data-stagger].is-in > *:nth-child(6) { transition-delay: 0.25s; }
+  [data-stagger].is-in > *:nth-child(7) { transition-delay: 0.3s; }
+  [data-stagger].is-in > *:nth-child(8) { transition-delay: 0.35s; }
+  [data-stagger].is-in > *:nth-child(9) { transition-delay: 0.4s; }
+  [data-stagger].is-in > *:nth-child(n + 10) { transition-delay: 0.45s; }
+
+  @media (min-width: 992px) {
+    .shop-side-head {
+      min-height: calc(2.375rem + var(--space-20));
+      padding-bottom: var(--space-20);
+      margin-bottom: var(--space-32);
+    }
+
+    .shop-layout[data-cols="2"] .shop-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .shop-layout[data-cols="3"] .shop-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .shop-layout[data-cols="4"] .shop-grid,
+    .shop-layout[data-cols="5"] .shop-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .shop-layout[data-cols="list"] .shop-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .shop-layout[data-cols="list"] .shop-card {
+      padding: var(--space-24);
+      border-bottom: 0.0625rem solid var(--border);
+    }
+
+    .shop-layout[data-cols="list"] .shop-card:last-child {
+      border-bottom: 0;
+    }
+
+    .shop-layout[data-cols="list"] .lp-card {
+      flex-direction: row;
+      align-items: center;
+      gap: var(--space-32);
+    }
+
+    .shop-layout[data-cols="list"] .card-media-wrap {
+      flex: 0 0 10rem;
+      width: 10rem;
+    }
+
+    .shop-layout[data-cols="list"] .badges {
+      top: 0.5rem;
+      right: 0.5rem;
+      max-width: calc(100% - 3.75rem);
+    }
+
+    .shop-layout[data-cols="list"] .badge {
+      max-width: 100%;
+      padding: 0.1875rem var(--space-8);
+      font-size: var(--text-8);
+      letter-spacing: 0.06em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .shop-layout[data-cols="list"] .lp-body {
+      position: relative;
+      justify-content: center;
+      padding: 0 var(--space-128) 0 0;
+    }
+
+    .shop-layout[data-cols="list"] .lp-name {
+      font-size: var(--text-24);
+    }
+
+    .shop-layout[data-cols="list"] .lp-detail {
+      display: block;
+      margin-top: var(--space-8);
+    }
+
+    .shop-layout[data-cols="list"] .lp-excerpt {
+      max-width: 54ch;
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .shop-layout[data-cols="list"] .lp-buyrow {
+      position: absolute;
+      top: 50%;
+      right: 0;
+      width: 7rem;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: var(--space-16);
+      margin: 0;
+      padding: 0;
+      transform: translateY(-50%);
+    }
+
+    .shop-layout[data-cols="list"] .lp-buyrow .card-actions {
+      flex: 0 0 auto;
+      width: 7rem;
+    }
+
+    .shop-layout[data-cols="list"] .lp-buyrow .lp-pricing:has(.lp-old) {
+      max-width: none;
+      align-items: flex-end;
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .shop-cols-btn--5 {
+      display: grid;
+    }
+
+    .shop-layout[data-cols="5"] .shop-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-32) var(--space-16);
+    }
+  }
+
+  @media (max-width: 1200px) {
+    .shop-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 991.98px) {
+    .shop-layout {
+      display: block;
+      padding-top: var(--space-32);
+    }
+
+    .shop-cols {
+      display: none;
+    }
+
+    .shop-side {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 1200;
+      width: min(20rem, 88vw);
+      max-height: none;
+      padding: var(--space-24) var(--space-24) var(--space-40);
+      background: var(--bg);
+      box-shadow: 0 0 3rem rgba(var(--ink-rgb), 0.18);
+      transform: translateX(-103%);
+      transition: transform 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+
+    .side-count {
+      background: rgba(var(--ink-rgb), 0.035);
+    }
+
+    .shop.is-filters-open .shop-side {
+      transform: none;
+    }
+
+    .shop.is-filters-open .shop-side-backdrop {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    body.shop-filters-lock {
+      overflow: hidden;
+    }
+
+    .shop-side-close {
+      display: grid;
+      place-items: center;
+      padding: var(--space-8);
+      border: none;
+      background: none;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .shop-filters-open {
+      display: inline-flex;
+    }
+
+    .shop-side [data-stagger] > * {
+      opacity: 1;
+      transition: none;
+    }
+
+    .no-js .shop-side {
+      position: static;
+      width: auto;
+      transform: none;
+      box-shadow: none;
+      padding: 0 0 var(--space-32);
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    .shop-toolbar {
+      flex-wrap: wrap;
+      row-gap: var(--space-16);
+    }
+
+    .shop-sorts {
+      position: relative;
+      flex-basis: 100%;
+      flex-wrap: wrap;
+      row-gap: var(--space-8);
+      justify-content: center;
+    }
+
+    .shop-sorts .filter-dropdown {
+      position: static;
+    }
+
+    .shop-sorts .filter-dropdown-panel {
+      left: 50%;
+      right: auto;
+      min-width: 13rem;
+      max-width: calc(100vw - 2.5rem);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .shop-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-32) var(--space-12);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .filter-btn {
+      padding: var(--space-8) var(--space-12);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-stagger] > * {
+      opacity: 1;
+      transition: none;
+    }
+  }
+{% endstylesheet %}

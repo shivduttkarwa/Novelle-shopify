@@ -1,0 +1,107 @@
+{%- doc -%}
+  Renders the gift card recipient fields inside a product form: recipient email, name, message, and send date, with any errors from the last submission.
+
+  @param {form} form - The product form object, holding submitted values and errors.
+  @param {string} id - Unique suffix for the field IDs.
+{%- enddoc -%}
+
+{%- liquid
+  assign show_fields = false
+  if form.errors or form.email != blank
+    assign show_fields = true
+  endif
+  assign today = 'now' | date: '%Y-%m-%d'
+  assign latest = 'now' | date: '%s' | plus: 7776000 | date: '%Y-%m-%d'
+-%}
+
+<div class="pdp-recipient" data-pdp-recipient>
+  <div class="pdp-recipient-toggle">
+    <input
+      type="checkbox"
+      id="RecipientCheck-{{ id }}"
+      class="pdp-recipient-check"
+      name="properties[__shopify_send_gift_card_to_recipient]"
+      value="true"
+      {% if show_fields %}checked{% endif %}
+    >
+    <label for="RecipientCheck-{{ id }}">{{ 'products.recipient.checkbox' | t }}</label>
+  </div>
+
+  <fieldset class="pdp-recipient-fields" data-recipient-fields>
+    <legend class="visually-hidden">{{ 'products.recipient.legend' | t }}</legend>
+
+    <div class="pdp-recipient-field">
+      <label for="RecipientEmail-{{ id }}">{{ 'products.recipient.email' | t }}</label>
+      <input
+        type="email"
+        id="RecipientEmail-{{ id }}"
+        name="properties[Recipient email]"
+        value="{{ form.email }}"
+        autocomplete="email"
+        {% if form.errors contains 'email' %}
+          aria-invalid="true" aria-describedby="RecipientEmailError-{{ id }}"
+        {% endif %}
+      >
+      {%- if form.errors contains 'email' -%}
+        <p class="pdp-recipient-error" id="RecipientEmailError-{{ id }}">{{ form.errors.messages['email'] }}</p>
+      {%- endif -%}
+    </div>
+
+    <div class="pdp-recipient-field">
+      <label for="RecipientName-{{ id }}">{{ 'products.recipient.name' | t }}</label>
+      <input
+        type="text"
+        id="RecipientName-{{ id }}"
+        name="properties[Recipient name]"
+        value="{{ form.name }}"
+        maxlength="255"
+        autocomplete="name"
+        {% if form.errors contains 'name' %}
+          aria-invalid="true" aria-describedby="RecipientNameError-{{ id }}"
+        {% endif %}
+      >
+      {%- if form.errors contains 'name' -%}
+        <p class="pdp-recipient-error" id="RecipientNameError-{{ id }}">{{ form.errors.messages['name'] }}</p>
+      {%- endif -%}
+    </div>
+
+    <div class="pdp-recipient-field">
+      <label for="RecipientMessage-{{ id }}">{{ 'products.recipient.message' | t }}</label>
+      <textarea
+        id="RecipientMessage-{{ id }}"
+        name="properties[Message]"
+        rows="3"
+        maxlength="200"
+        aria-describedby="RecipientMessageHint-{{ id }}{% if form.errors contains 'message' %} RecipientMessageError-{{ id }}{% endif %}"
+        {% if form.errors contains 'message' %}
+          aria-invalid="true"
+        {% endif %}
+      >{{ form.message }}</textarea>
+      <p class="pdp-recipient-hint" id="RecipientMessageHint-{{ id }}">{{ 'products.recipient.max_characters' | t: max: 200 }}</p>
+      {%- if form.errors contains 'message' -%}
+        <p class="pdp-recipient-error" id="RecipientMessageError-{{ id }}">{{ form.errors.messages['message'] }}</p>
+      {%- endif -%}
+    </div>
+
+    <div class="pdp-recipient-field">
+      <label for="RecipientSendOn-{{ id }}">{{ 'products.recipient.send_on' | t }}</label>
+      <input
+        type="date"
+        id="RecipientSendOn-{{ id }}"
+        name="properties[Send on]"
+        value="{{ form.send_on }}"
+        min="{{ today }}"
+        max="{{ latest }}"
+        pattern="\d{4}-\d{2}-\d{2}"
+        {% if form.errors contains 'send_on' %}
+          aria-invalid="true" aria-describedby="RecipientSendOnError-{{ id }}"
+        {% endif %}
+      >
+      {%- if form.errors contains 'send_on' -%}
+        <p class="pdp-recipient-error" id="RecipientSendOnError-{{ id }}">{{ form.errors.messages['send_on'] }}</p>
+      {%- endif -%}
+    </div>
+
+    <input type="hidden" name="properties[__shopify_offset]" value="" data-recipient-offset>
+  </fieldset>
+</div>

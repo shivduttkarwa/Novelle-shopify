@@ -45,12 +45,51 @@
           "ritual-entrance": "{{ 'ritual-entrance.js' | asset_url }}",
           "ritual-mobile": "{{ 'ritual-mobile.js' | asset_url }}",
           "ritual-peel": "{{ 'ritual-peel.js' | asset_url }}",
+          "page-hero": "{{ 'page-hero.js' | asset_url }}",
+          "storefront-events": "{{ 'storefront-events.js' | asset_url }}",
+          "cart-fly": "{{ 'cart-fly.js' | asset_url }}",
+          "@shopify/standard-events": "{{ 'standard-events.js' | asset_url }}",
+          "cart-dom": "{{ 'cart-dom.js' | asset_url }}",
           "swiper": "{{ 'swiper-bundle.min.js' | asset_url }}",
           "gsap": "{{ 'gsap.min.js' | asset_url }}",
           "gsap-scrolltrigger": "{{ 'gsap-scrolltrigger.min.js' | asset_url }}",
           "gsap-splittext": "{{ 'gsap-splittext.min.js' | asset_url }}"
         }
       }
+    </script>
+
+    <script>
+      document.addEventListener('DOMContentLoaded', function () {
+        if (!window.Shopify || !Shopify.actions) return;
+        Shopify.actions.updateCart.configure({
+          eventTarget: function () {
+            return document.querySelector('cart-page') || document.querySelector('cart-drawer');
+          },
+          handler: function (defaultHandler) {
+            return defaultHandler().then(function (result) {
+              return import('cart')
+                .then(function (cart) {
+                  return cart.refreshCart();
+                })
+                .then(
+                  function () {
+                    return result;
+                  },
+                  function () {
+                    return result;
+                  }
+                );
+            });
+          },
+        });
+        Shopify.actions.openCart.configure({
+          handler: function () {
+            return import('cart').then(function (cart) {
+              cart.openCart();
+            });
+          },
+        });
+      });
     </script>
 
     {{ content_for_header }}
@@ -69,9 +108,12 @@
 
     {% sections 'footer-group' %}
 
+    {% sections 'cart-group' %}
+
     <script type="application/json" id="CartState">
       {"count": {{ cart.item_count }}, "items": [{% for item in cart.items %}[{{ item.variant_id }}, {{ item.quantity }}]{% unless forloop.last %},{% endunless %}{% endfor %}]}
     </script>
+    <script src="{{ 'storefront-events.js' | asset_url }}" type="module" data-page-template="{{ template.name }}"></script>
     <script src="{{ 'animations.js' | asset_url }}" type="module"></script>
   </body>
 </html>

@@ -1,0 +1,196 @@
+{%- liquid
+  assign s = section.settings
+  assign words = s.ribbon | escape | newline_to_br | split: '<br />'
+-%}
+
+{%- if s.title != blank -%}
+  <ingredients-hero>
+    {%- capture extras -%}
+      <span class="ing-hero-bloom" aria-hidden="true"></span>
+      {%- if s.ribbon != blank -%}
+        <div class="ing-ribbon" aria-hidden="true">
+          <div class="ing-ribbon-track">
+            {%- for pass in (1..2) -%}
+              <span class="ing-ribbon-seg">
+                {%- for word in words -%}
+                  {%- assign item = word | strip | strip_newlines -%}
+                  {%- if item != blank -%}
+                    <span class="ing-ribbon-word">{{ item }}</span>
+                    <span class="ing-ribbon-dot"></span>
+                  {%- endif -%}
+                {%- endfor -%}
+              </span>
+            {%- endfor -%}
+          </div>
+        </div>
+      {%- endif -%}
+    {%- endcapture -%}
+
+    {%- render 'shop-hero',
+      title: s.title,
+      eyebrow: s.eyebrow,
+      desc: s.description,
+      image: s.image,
+      mobile_image: s.mobile_image,
+      extras: extras,
+      class: 'ing-hero'
+    -%}
+
+    {%- render 'breadcrumbs', variant: 'hero' -%}
+  </ingredients-hero>
+
+  <script src="{{ 'ingredients-hero.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+
+{% stylesheet %}
+  ingredients-hero {
+    display: block;
+  }
+
+  .ing-hero {
+    overflow: hidden;
+  }
+
+  .ing-hero-bloom {
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    width: min(60rem, 92vw);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 1;
+    background: radial-gradient(circle, rgba(var(--cream-rgb), 0.16) 0%, rgba(var(--cream-rgb), 0.05) 34%, rgba(var(--cream-rgb), 0) 64%);
+    animation: ing-breathe 9s ease-in-out infinite;
+  }
+
+  @keyframes ing-breathe {
+    0%, 100% { opacity: 0.65; transform: translate(-50%, -50%) scale(1); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.09); }
+  }
+
+  .ing-ribbon {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 3;
+    overflow: hidden;
+    padding: var(--space-16) 0;
+    border-top: 0.0625rem solid rgba(var(--cream-rgb), 0.14);
+    background: linear-gradient(180deg, rgba(var(--ink-rgb), 0) 0%, rgba(var(--ink-rgb), 0.32) 100%);
+    backdrop-filter: blur(0.375rem);
+    -webkit-backdrop-filter: blur(0.375rem);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+
+  .ing-ribbon-track {
+    display: flex;
+    width: max-content;
+    animation: ing-ribbon-scroll var(--ribbon-duration, 46s) linear infinite;
+  }
+
+  .ing-ribbon-seg {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+  }
+
+  .ing-ribbon-word {
+    font-family: var(--font-body);
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: rgba(var(--cream-rgb), 0.72);
+  }
+
+  .ing-ribbon-dot {
+    width: 0.25rem;
+    height: 0.25rem;
+    margin: 0 var(--space-32);
+    border-radius: 50%;
+    flex: 0 0 auto;
+    background: var(--accent);
+  }
+
+  @keyframes ing-ribbon-scroll {
+    from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); }
+  }
+
+  @media (max-width: 575.98px) {
+    .ing-ribbon {
+      padding: var(--space-12) 0;
+    }
+
+    .ing-ribbon-dot {
+      margin: 0 var(--space-20);
+    }
+
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ing-hero-bloom,
+    .ing-ribbon-track {
+      animation: none;
+    }
+
+    .ing-ribbon-track {
+      transform: none;
+    }
+
+  }
+
+  .ing-ribbon-word {
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.16em;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.ingredients_hero.name",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:sections.ingredients_hero.settings.image"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "t:sections.ingredients_hero.settings.mobile_image"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.ingredients_hero.settings.eyebrow",
+      "default": "Ingredient Transparency"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "t:sections.ingredients_hero.settings.title",
+      "default": "Know what’s inside"
+    },
+    {
+      "type": "text",
+      "id": "description",
+      "label": "t:sections.ingredients_hero.settings.description",
+      "default": "Every ingredient earns its place."
+    },
+    {
+      "type": "textarea",
+      "id": "ribbon",
+      "label": "t:sections.ingredients_hero.settings.ribbon",
+      "default": "Cold pressed\nSmall batch\nTraceable\nDermatologist tested\nVegan\nCruelty free\nEU compliant",
+      "info": "t:sections.ingredients_hero.settings.ribbon_info"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.ingredients_hero.presets.name"
+    }
+  ]
+}
+{% endschema %}

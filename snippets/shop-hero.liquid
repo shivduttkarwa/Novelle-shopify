@@ -1,0 +1,179 @@
+{%- doc -%}
+  Renders the dark photo banner that opens the shop, search, blog, and story pages: eyebrow, title, description, and optional extra content over a full-width image.
+
+  @param {string} title - Banner heading, rendered as the page's h1.
+  @param {string} [eyebrow] - Small label above the heading.
+  @param {string} [desc] - Plain text under the heading.
+  @param {string} [desc_html] - Rich text under the heading, used when desc is blank.
+  @param {image} [image] - Banner image.
+  @param {image} [mobile_image] - Banner image under 768px.
+  @param {string} [content] - Extra markup placed under the description, such as a search form.
+  @param {string} [extras] - Extra markup placed behind the text, over the image, such as decorative layers.
+  @param {string} [class] - Extra classes on the banner. shop-hero--compact gives the shorter shop and search banner.
+{%- enddoc -%}
+
+<shop-hero class="shop-hero{% if class != blank %} {{ class }}{% endif %}">
+  {%- if image != blank -%}
+    <picture class="shop-hero-media">
+      {%- if mobile_image != blank -%}
+        <source
+          media="(max-width: 767.98px)"
+          srcset="{{ mobile_image | image_url: width: 750 }} 750w, {{ mobile_image | image_url: width: 1100 }} 1100w, {{ mobile_image | image_url: width: 1500 }} 1500w"
+          sizes="100vw"
+          width="{{ mobile_image.width }}"
+          height="{{ mobile_image.height }}"
+        >
+      {%- endif -%}
+      {{
+        image
+        | image_url: width: 3000
+        | image_tag:
+          widths: '750, 1100, 1500, 1920, 2400, 3000',
+          sizes: '100vw',
+          alt: '',
+          loading: 'eager',
+          fetchpriority: 'high',
+          class: 'shop-hero-img'
+      }}
+    </picture>
+  {%- endif -%}
+  <div class="shop-hero-overlay"></div>
+  {{- extras -}}
+  <div class="shop-hero-inner">
+    {%- if eyebrow != blank -%}
+      <p class="shop-hero-eyebrow">{{ eyebrow | escape }}</p>
+    {%- endif -%}
+    <h1 class="shop-hero-title">{{ title | escape }}</h1>
+    {%- if desc != blank -%}
+      <p class="shop-hero-desc">{{ desc | escape }}</p>
+    {%- elsif desc_html != blank -%}
+      <div class="shop-hero-desc rte">{{ desc_html }}</div>
+    {%- endif -%}
+    {{- content -}}
+  </div>
+</shop-hero>
+
+<script src="{{ 'page-hero.js' | asset_url }}" type="module"></script>
+
+{% stylesheet %}
+  .shop-hero {
+    position: relative;
+    width: 100%;
+    min-height: 70vh;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: hidden;
+    background:
+      linear-gradient(135deg, rgba(var(--white-rgb), 0.62) 0%, rgba(var(--white-rgb), 0) 48%),
+      linear-gradient(315deg, rgba(207, 195, 178, 0.26) 0%, rgba(207, 195, 178, 0) 46%),
+      #f6e9e6;
+  }
+
+  .shop-hero-media,
+  .shop-hero-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .shop-hero-img {
+    display: block;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .shop-hero-overlay {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to bottom, rgba(10, 10, 8, 0.58) 0%, rgba(10, 10, 8, 0.08) 30%, transparent 50%),
+      linear-gradient(to top, rgba(10, 10, 8, 0.82) 0%, rgba(10, 10, 8, 0.35) 50%, transparent 72%);
+  }
+
+  .shop-hero-inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 45rem;
+    padding: 0 var(--space-32) var(--space-64);
+    text-align: center;
+    color: var(--on-dark-strong);
+  }
+
+  .shop-hero-eyebrow {
+    margin: 0 0 var(--space-12);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(var(--white-rgb), 0.85);
+  }
+
+  .shop-hero-title {
+    margin: 0 0 var(--space-16);
+    font-family: var(--font-heading);
+    font-size: var(--display-96);
+    font-weight: var(--weight-light);
+    letter-spacing: -0.04em;
+    line-height: 0.9;
+    color: var(--on-dark-strong);
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+
+  .shop-hero-desc {
+    max-width: 27.5rem;
+    margin: 0 auto;
+    font-family: var(--font-body);
+    font-size: var(--text-16);
+    line-height: 1.65;
+    color: rgba(var(--white-rgb), 0.82);
+  }
+
+  .shop-hero-desc > * {
+    margin: 0;
+  }
+
+  .shop-hero-desc a {
+    color: inherit;
+  }
+
+  .shop-hero--compact {
+    min-height: clamp(16rem, 44vh, 26rem);
+  }
+
+  .shop-hero--compact .shop-hero-inner {
+    padding-bottom: var(--space-40);
+  }
+
+  .shop-hero--compact .shop-hero-title {
+    font-size: var(--display-64);
+  }
+
+  @media (max-width: 767.98px) {
+    .shop-hero--compact {
+      min-height: clamp(19.2rem, 52.8vh, 31.2rem);
+    }
+
+    .shop-hero--compact .shop-hero-title {
+      font-size: var(--display-80);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .shop-hero {
+      min-height: 55vh;
+    }
+
+    .shop-hero--compact {
+      min-height: 40.8vh;
+    }
+
+    .shop-hero--compact .shop-hero-inner {
+      padding-bottom: var(--space-32);
+    }
+  }
+{% endstylesheet %}

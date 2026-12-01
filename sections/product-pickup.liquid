@@ -1,0 +1,227 @@
+{%- assign pickup_locations = product_variant.store_availabilities | where: 'pick_up_enabled', true -%}
+
+{%- if pickup_locations.size > 0 -%}
+  {%- assign closest = pickup_locations.first -%}
+  <div class="pdp-pickup-content" data-pickup-content>
+    <div class="pdp-pickup-info">
+      <span class="pdp-pickup-icon{% unless closest.available %} is-unavailable{% endunless %}" aria-hidden="true">
+        {%- if closest.available -%}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="20 6 9 17 4 12"/></svg>
+        {%- else -%}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        {%- endif -%}
+      </span>
+      <div class="pdp-pickup-text">
+        {%- capture location_html -%}<strong>{{ closest.location.name | escape }}</strong>{%- endcapture -%}
+        {%- if closest.available -%}
+          <p class="pdp-pickup-title">{{ 'products.pickup.available_at_html' | t: location: location_html }}</p>
+          <p class="pdp-pickup-time">{{ closest.pick_up_time | escape }}</p>
+        {%- else -%}
+          <p class="pdp-pickup-title">{{ 'products.pickup.unavailable_at_html' | t: location: location_html }}</p>
+        {%- endif -%}
+        {%- if closest.available or pickup_locations.size > 1 -%}
+          <button type="button" class="pdp-pickup-open" data-pickup-open aria-haspopup="dialog">
+            {%- if pickup_locations.size > 1 -%}
+              {{- 'products.pickup.check_other_stores' | t -}}
+            {%- else -%}
+              {{- 'products.pickup.view_store_info' | t -}}
+            {%- endif -%}
+          </button>
+        {%- endif -%}
+      </div>
+    </div>
+
+    <dialog class="pdp-pickup-dialog" aria-labelledby="PickupTitle-{{ product_variant.id }}" data-pickup-dialog>
+      <div class="pdp-pickup-head">
+        <div>
+          <h2 class="pdp-pickup-product" id="PickupTitle-{{ product_variant.id }}" data-pickup-product-title></h2>
+          <p class="pdp-pickup-variant" data-pickup-variant-title>{{ product_variant.title | escape }}</p>
+        </div>
+        <button type="button" class="pdp-pickup-close" data-pickup-close aria-label="{{ 'products.product.close' | t }}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <ul class="pdp-pickup-list">
+        {%- for availability in pickup_locations -%}
+          <li class="pdp-pickup-item">
+            <h3 class="pdp-pickup-location">{{ availability.location.name | escape }}</h3>
+            <p class="pdp-pickup-stock">
+              {%- if availability.available -%}
+                {{- 'products.pickup.available' | t -}}, {{ availability.pick_up_time | downcase | escape -}}
+              {%- else -%}
+                {{- 'products.pickup.unavailable' | t -}}
+              {%- endif -%}
+            </p>
+            <address class="pdp-pickup-address">{{ availability.location.address | format_address }}</address>
+            {%- if availability.location.address.phone.size > 0 -%}
+              <p class="pdp-pickup-phone">{{ availability.location.address.phone | escape }}</p>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    </dialog>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .pdp-pickup-content {
+    margin-bottom: var(--space-16);
+    font-family: var(--font-body);
+  }
+
+  .pdp-pickup-info {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-12);
+  }
+
+  .pdp-pickup-icon {
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    margin-top: 0.1875rem;
+    color: var(--success);
+  }
+
+  .pdp-pickup-icon.is-unavailable {
+    color: var(--error);
+  }
+
+  .pdp-pickup-icon svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .pdp-pickup-title,
+  .pdp-pickup-time {
+    margin: 0;
+    font-size: var(--text-12);
+    line-height: 1.5;
+    color: var(--text);
+  }
+
+  .pdp-pickup-time {
+    color: var(--muted);
+  }
+
+  .pdp-pickup-open {
+    margin-top: var(--space-4);
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    font-size: var(--text-12);
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 0.1875rem;
+    cursor: pointer;
+  }
+
+  .pdp-pickup-dialog {
+    width: min(100% - 2rem, 30rem);
+    max-height: min(85vh, 40rem);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1.5rem 3rem var(--shadow);
+  }
+
+  .pdp-pickup-dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pdp-pickup-dialog::backdrop {
+    background: var(--scrim);
+  }
+
+  .pdp-pickup-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-16);
+    padding: var(--space-20) var(--space-24);
+    border-bottom: 0.0625rem solid var(--border);
+  }
+
+  .pdp-pickup-product {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-20);
+    font-weight: var(--weight-regular);
+    letter-spacing: -0.01em;
+  }
+
+  .pdp-pickup-variant {
+    margin: var(--space-4) 0 0;
+    font-size: var(--text-12);
+    color: var(--muted);
+  }
+
+  .pdp-pickup-variant[hidden] {
+    display: none;
+  }
+
+  .pdp-pickup-close {
+    flex-shrink: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0.0625rem solid var(--border);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .pdp-pickup-list {
+    list-style: none;
+    margin: 0;
+    padding: var(--space-8) var(--space-24) var(--space-24);
+    overflow-y: auto;
+  }
+
+  .pdp-pickup-item {
+    padding: var(--space-16) 0;
+    border-bottom: 0.0625rem solid var(--border);
+  }
+
+  .pdp-pickup-item:last-child {
+    border-bottom: 0;
+  }
+
+  .pdp-pickup-location {
+    margin: 0 0 var(--space-4);
+    font-family: var(--font-body);
+    font-size: var(--text-16);
+    font-weight: var(--weight-semibold);
+  }
+
+  .pdp-pickup-stock,
+  .pdp-pickup-phone {
+    margin: 0;
+    font-size: var(--text-12);
+    color: var(--text);
+  }
+
+  .pdp-pickup-address {
+    margin-top: var(--space-8);
+    font-size: var(--text-12);
+    font-style: normal;
+    line-height: 1.6;
+    color: var(--muted);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.product_pickup.name",
+  "tag": "div",
+  "settings": []
+}
+{% endschema %}

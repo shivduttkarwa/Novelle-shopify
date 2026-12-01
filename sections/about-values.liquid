@@ -1,0 +1,249 @@
+{%- liquid
+  assign s = section.settings
+  assign numerals = 'I,II,III,IV,V,VI' | split: ','
+-%}
+
+{%- if section.blocks.size > 0 -%}
+  <about-values>
+    <section class="about-values">
+      {%- if s.image != blank -%}
+        <div class="about-values-media" aria-hidden="true">
+          {{
+            s.image
+            | image_url: width: 2400
+            | image_tag: widths: '750, 1100, 1500, 1920, 2400', sizes: '100vw', alt: '', loading: 'lazy', class: 'about-values-img'
+          }}
+        </div>
+      {%- endif -%}
+
+      {%- render 'section-intro', eyebrow: s.eyebrow, title: s.heading, class: 'section-intro--flush' -%}
+
+      <div class="about-values-wrap">
+        <div class="about-values-grid">
+          {%- for block in section.blocks -%}
+            {%- assign position = forloop.index | plus: 100 | append: '' | slice: 1, 2 -%}
+            <div class="about-val about-val-reveal-js" {{ block.shopify_attributes }}>
+              <div class="about-val-wm" aria-hidden="true">{{ numerals[forloop.index0] }}</div>
+              <span class="about-val-idx">{{ position }}</span>
+              {%- if block.settings.heading != blank -%}
+                <h3 class="about-val-h3">{{ block.settings.heading | escape }}</h3>
+              {%- endif -%}
+              {%- if block.settings.text != blank -%}
+                <p class="about-val-p">{{ block.settings.text | escape }}</p>
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+        </div>
+      </div>
+    </section>
+  </about-values>
+
+  <script src="{{ 'about-values.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+
+{% stylesheet %}
+  about-values {
+    display: block;
+  }
+
+  .about-values {
+    position: relative;
+    background-color: #111111;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    padding: clamp(5rem, 10vw, 8.125rem) 0;
+  }
+
+  .about-values::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(14,11,10,0.86);
+    pointer-events: none;
+  }
+
+  .about-values-wrap {
+    position: relative;
+    z-index: 1;
+    max-width: calc(75rem + 2 * var(--container-gutter));
+    margin-inline: auto;
+    padding-inline: var(--container-gutter);
+  }
+
+  .about-values .section-intro {
+    position: relative;
+    z-index: 1;
+    padding: 0 0 var(--space-32);
+  }
+
+  .about-values .eyebrow {
+    color: rgba(var(--white-rgb), 0.6);
+  }
+
+  .about-values .section-title {
+    color: var(--on-dark-strong);
+  }
+
+  .about-values-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4);
+  }
+
+  .about-val {
+    position: relative;
+    overflow: hidden;
+    padding: var(--space-40) var(--space-40);
+    border: 0.0625rem solid rgba(var(--white-rgb), 0.07);
+    border-radius: var(--radius);
+    background: rgba(var(--white-rgb), 0.02);
+    transition: background 0.25s;
+  }
+
+  .about-val:hover {
+    background: rgba(var(--white-rgb), 0.045);
+  }
+
+  .about-val-wm {
+    position: absolute;
+    bottom: -1rem;
+    right: -0.25rem;
+    font-family: var(--font-heading);
+    font-size: clamp(6.875rem, 16vw, 12.5rem);
+    font-weight: var(--weight-semibold);
+    letter-spacing: -0.06em;
+    line-height: 1;
+    color: rgba(var(--white-rgb), 0.035);
+    user-select: none;
+    pointer-events: none;
+  }
+
+  .about-val-idx {
+    display: block;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--accent) 74%, white);
+    margin-bottom: var(--space-20);
+  }
+
+  .about-val-h3 {
+    margin: 0 0 var(--space-12);
+    font-family: var(--font-heading);
+    font-size: var(--display-32);
+    font-weight: var(--weight-regular);
+    letter-spacing: -0.03em;
+    color: var(--on-dark-strong);
+  }
+
+  .about-val-p {
+    margin: 0; font-size: var(--text-16); line-height: 1.8; color: rgba(var(--white-rgb), 0.5);
+  }
+
+  @media (max-width: 1024px) {
+    .about-values-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+
+  }
+
+  @media (max-width: 768px) {
+    .about-values-grid {
+      grid-template-columns: 1fr;
+    }
+
+  }
+
+  .about-val-idx {
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.16em;
+  }
+
+  .about-values {
+    isolation: isolate;
+  }
+
+  .about-values-media {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .about-values-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.about_values.name",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:sections.about_values.settings.image"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.about_values.settings.eyebrow",
+      "default": "What We Stand For"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.about_values.settings.heading",
+      "default": "Three principles. Every decision."
+    }
+  ],
+  "max_blocks": 6,
+  "blocks": [
+    {
+      "type": "value",
+      "name": "t:sections.about_values.blocks.value.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:sections.about_values.blocks.value.settings.heading",
+          "default": "Botanical Purity"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "t:sections.about_values.blocks.value.settings.text"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.about_values.presets.name",
+      "blocks": [
+        {
+          "type": "value",
+          "settings": {
+            "heading": "Botanical Purity",
+            "text": "We exclude over 1,400 controversial ingredients. If it isn't found in nature or proven safe by independent research, it doesn't enter our lab."
+          }
+        },
+        {
+          "type": "value",
+          "settings": {
+            "heading": "Scientific Precision",
+            "text": "Botanicals alone are not enough. Each formula is stress-tested at the cellular level to deliver clinically measurable results — visible within 28 days."
+          }
+        },
+        {
+          "type": "value",
+          "settings": {
+            "heading": "Mindful Luxury",
+            "text": "Premium should not cost the planet. We use ocean-bound glass packaging, carbon-neutral shipping, and donate 1% of every sale to reforestation."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

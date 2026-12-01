@@ -1,0 +1,90 @@
+{%- if section.settings.quote != blank -%}
+  <about-manifesto>
+    <section class="about-manifesto">
+      <div class="about-manifesto-inner">
+        <blockquote class="about-manifesto-q">&ldquo;{{ section.settings.quote | escape }}&rdquo;</blockquote>
+        {%- if section.settings.cite != blank -%}
+          <cite class="about-manifesto-cite">&mdash;&nbsp;{{ section.settings.cite | escape }}</cite>
+        {%- endif -%}
+      </div>
+    </section>
+  </about-manifesto>
+
+  <script src="{{ 'about-manifesto.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+
+{% stylesheet %}
+  about-manifesto {
+    display: block;
+  }
+
+  .about-manifesto {
+    background: var(--bg);
+    
+    padding: clamp(2.5rem, 5.5vw, 4.5rem) clamp(1.5rem, 6vw, 6rem) clamp(5rem, 11vw, 8.75rem);
+  }
+
+  .about-manifesto-inner {
+    max-width: 56.25rem;
+    border-left: 0.125rem solid var(--accent);
+    padding-left: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .about-manifesto-q {
+    font-family: var(--font-body);
+    font-size: var(--display-48);
+    font-weight: var(--weight-regular);
+    font-style: italic;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+    color: var(--text);
+    border: none;
+    padding: 0;
+    margin: 0 0 var(--space-32);
+  }
+
+  .about-manifesto-cite {
+    display: block;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-style: normal;
+  }
+
+  @media (max-width: 768px) {
+    .about-manifesto-inner {
+      padding-left: var(--space-24);
+    }
+
+  }
+
+  .about-manifesto-cite {
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.1em;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.about_manifesto.name",
+  "settings": [
+    {
+      "type": "textarea",
+      "id": "quote",
+      "label": "t:sections.about_manifesto.settings.quote",
+      "default": "The most transformative skincare is the kind you actually look forward to. Not a routine — a ritual."
+    },
+    {
+      "type": "text",
+      "id": "cite",
+      "label": "t:sections.about_manifesto.settings.cite",
+      "default": "Sophie Laurent, Founder & Cosmetic Chemist"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.about_manifesto.presets.name"
+    }
+  ]
+}
+{% endschema %}

@@ -106,7 +106,7 @@ Owner's directive, 2026-11-30: the theme is a faithful copy of the source design
 | Manifest | Manifest Section | Split-text statement over images | index, page | Manifest |
 | Main product | Gallery, buy box, dispatch cut-off, real stock line | product | |
 | Main collection | Filters, sorting, product grid | collection, search | |
-| Bundle | A set sold as one product, with its saving | product (alternate template) | |
+| Bundles and gifts | Bundle sets with prices and savings from products, and gifting cards | page (alternate template `page.bundle`) | |
 | About, Services, Ingredients, FAQ, Shipping, Contact | Story and information pages | page (alternate templates) | |
 | Blog and article | Blog with tag filter, article with comments | blog, article | |
 | Password | Coming soon page | password | |
@@ -155,6 +155,8 @@ Record every gate run. A claim without an entry here is not verified.
 | 2026-12-01 | `shopify theme check --fail-level info` after all 14 home sections | 69 files, no offenses |
 | 2026-12-01 | `audit.mjs` after the collection page | FAIL 0, MISSING 38, WARN 7 |
 | 2026-12-01 | `shopify theme check --fail-level info` after the collection page | 73 files, no offenses |
+| 2026-12-01 | `audit.mjs` after all remaining pages | FAIL 0, MISSING 4, WARN 12 (four R8.9 stock lines in `product.liquid`, five vendor minified files, three settings-copy WARNs) |
+| 2026-12-01 | `shopify theme check --fail-level info` after all remaining pages | 133 files, no offenses |
 | | `audit.mjs --strict` | |
 | | Lighthouse mobile: home / product / collection (performance, accessibility) | |
 | | Lighthouse desktop: home / product / collection (performance, accessibility) | |

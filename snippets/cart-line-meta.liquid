@@ -1,0 +1,69 @@
+{%- doc -%}
+  Renders a cart line's details under its title: variant options, selling plan, line item properties, line discounts, and the unit price. Outputs nothing when the line has none.
+
+  @param {line_item} item - The cart line item.
+  @param {string} [class] - Extra class for the wrapper.
+{%- enddoc -%}
+
+{%- capture details -%}
+  {%- unless item.product.has_only_default_variant -%}
+    {%- for option in item.options_with_values -%}
+      <span class="line-meta-row">{{ option.name | escape }}: {{ option.value | escape }}</span>
+    {%- endfor -%}
+  {%- endunless -%}
+  {%- if item.selling_plan_allocation -%}
+    <span class="line-meta-row">{{ item.selling_plan_allocation.selling_plan.name | escape }}</span>
+  {%- endif -%}
+  {%- for property in item.properties -%}
+    {%- assign first_character = property.first | slice: 0 -%}
+    {%- if property.last == blank or first_character == '_' -%}
+      {%- continue -%}
+    {%- endif -%}
+    <span class="line-meta-row">
+      {{- property.first | escape }}:
+      {% if property.last contains '/uploads/' -%}
+        <a href="{{ property.last }}">{{ property.last | split: '/' | last | escape }}</a>
+      {%- else -%}
+        {{- property.last | escape -}}
+      {%- endif -%}
+    </span>
+  {%- endfor -%}
+  {%- for allocation in item.line_level_discount_allocations -%}
+    {%- liquid
+      assign discount_amount = allocation.amount | money
+      assign discount_title = allocation.discount_application.title | escape
+    -%}
+    <span class="line-meta-row line-meta-discount">
+      {{- 'cart.line_discount_html' | t: title: discount_title, amount: discount_amount -}}
+    </span>
+  {%- endfor -%}
+  {%- if item.unit_price_measurement -%}
+    <span class="line-meta-row">{{ item.unit_price | unit_price_with_measurement: item.unit_price_measurement }}</span>
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- if details != blank -%}
+  <p class="line-meta {{ class }}">{{ details }}</p>
+{%- endif -%}
+
+{% stylesheet %}
+  .line-meta {
+    margin: var(--space-4) 0 0;
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .line-meta-row {
+    display: block;
+  }
+
+  .line-meta-row a {
+    color: inherit;
+  }
+
+  .line-meta-discount {
+    color: var(--success);
+  }
+{% endstylesheet %}

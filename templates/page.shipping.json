@@ -1,0 +1,176 @@
+{
+  "sections": {
+    "hero": {
+      "type": "shipping-hero",
+      "settings": {
+        "eyebrow": "Transparent & Simple",
+        "title": "Shipping & returns",
+        "description": "Sustainable packaging, carbon-neutral delivery, and returns that are genuinely hassle-free."
+      }
+    },
+    "methods": {
+      "type": "shipping-methods",
+      "blocks": {
+        "method_1": {
+          "type": "method",
+          "settings": {
+            "icon": "gift",
+            "title": "Free Standard",
+            "text": "On all orders over $75, Australia wide.",
+            "time": "3–5 business days",
+            "price": "Free"
+          }
+        },
+        "method_2": {
+          "type": "method",
+          "settings": {
+            "icon": "truck",
+            "title": "Standard",
+            "text": "Australia wide, fully tracked to your door.",
+            "time": "3–5 business days",
+            "price": "$8.95"
+          }
+        },
+        "method_3": {
+          "type": "method",
+          "settings": {
+            "icon": "clock",
+            "title": "Express",
+            "text": "Priority overnight delivery for last-minute rituals.",
+            "time": "1–2 business days",
+            "price": "$14.95"
+          }
+        },
+        "method_4": {
+          "type": "method",
+          "settings": {
+            "icon": "globe",
+            "title": "International",
+            "text": "Worldwide tracked delivery to over 40 countries.",
+            "time": "7–14 business days",
+            "price": "From $19.95"
+          }
+        }
+      },
+      "block_order": [
+        "method_1",
+        "method_2",
+        "method_3",
+        "method_4"
+      ],
+      "settings": {
+        "eyebrow": "Delivery",
+        "title": "Shipping options",
+        "description": "Every order ships in our signature eco packaging made from 100% recycled materials.",
+        "featured_label": "Most Popular",
+        "note": "Orders placed before 1pm AEST on business days are dispatched same day."
+      }
+    },
+    "returns": {
+      "type": "shipping-returns",
+      "blocks": {
+        "step_1": {
+          "type": "step",
+          "settings": {
+            "title": "Contact us",
+            "text": "Email our care team with your order number and reason for return."
+          }
+        },
+        "step_2": {
+          "type": "step",
+          "settings": {
+            "title": "Receive your label",
+            "text": "We respond within 24 hours with a prepaid return label (Australia only) and packing instructions."
+          }
+        },
+        "step_3": {
+          "type": "step",
+          "settings": {
+            "title": "Ship your item",
+            "text": "Pack securely in the original box if possible and drop off at any Australia Post location."
+          }
+        },
+        "step_4": {
+          "type": "step",
+          "settings": {
+            "title": "Refund processed",
+            "text": "Refunds are processed within 3–5 business days of receiving your return, with email confirmation."
+          }
+        }
+      },
+      "block_order": [
+        "step_1",
+        "step_2",
+        "step_3",
+        "step_4"
+      ],
+      "settings": {
+        "eyebrow": "Returns & Exchanges",
+        "title": "30 days, hassle-free",
+        "text_1": "If you are not completely satisfied, return your purchase within 30 days for a full refund or exchange. Items must be unused, in their original packaging, and in re-saleable condition.",
+        "text_2": "Free return shipping within Australia. International customers are responsible for return shipping costs."
+      }
+    },
+    "faq": {
+      "type": "shipping-faq",
+      "blocks": {
+        "question_1": {
+          "type": "question",
+          "settings": {
+            "question": "Can I change or cancel my order?",
+            "answer": "Orders can be modified or cancelled within 1 hour of placement. After that our warehouse begins processing and changes may not be possible. Please contact us immediately if you need to make a change."
+          }
+        },
+        "question_2": {
+          "type": "question",
+          "settings": {
+            "question": "What if my item arrives damaged?",
+            "answer": "We are so sorry if this happens. Please photograph the packaging and product and email us within 48 hours of delivery. We will arrange a replacement or full refund immediately at no cost to you."
+          }
+        },
+        "question_3": {
+          "type": "question",
+          "settings": {
+            "question": "Do you offer free samples?",
+            "answer": "Yes — we include a complimentary sample with every order. You can also request specific samples at checkout in the order notes field."
+          }
+        },
+        "question_4": {
+          "type": "question",
+          "settings": {
+            "question": "How do I track my order?",
+            "answer": "A tracking number is emailed to you as soon as your order is dispatched. You can also view your order status at any time in your account under Order History."
+          }
+        }
+      },
+      "block_order": [
+        "question_1",
+        "question_2",
+        "question_3",
+        "question_4"
+      ],
+      "settings": {
+        "eyebrow": "Good to know",
+        "title": "Common questions"
+      }
+    },
+    "cta": {
+      "type": "full-screen-cta",
+      "settings": {
+        "label": "Still have questions?",
+        "heading_start": "We're here\nto help.",
+        "heading_end": "",
+        "button_label": "Contact Us",
+        "heading_emphasis": "",
+        "button_fallback": "contact"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "methods",
+    "returns",
+    "faq",
+    "cta"
+  ]
+}

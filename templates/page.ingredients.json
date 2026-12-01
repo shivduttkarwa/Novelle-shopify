@@ -1,0 +1,212 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "ingredients-hero",
+      "settings": {
+        "eyebrow": "Ingredient Transparency",
+        "title": "Know what’s inside",
+        "description": "Every ingredient earns its place.",
+        "ribbon": "Cold pressed\nSmall batch\nTraceable\nDermatologist tested\nVegan\nCruelty free\nEU compliant"
+      }
+    },
+    "content": {
+      "type": "page-content",
+      "settings": {}
+    },
+    "story": {
+      "type": "ingredients-story",
+      "settings": {
+        "eyebrow": "Our Philosophy",
+        "title": "Ingredients you can pronounce",
+        "copy": "Our selection starts in the field, not the lab. We work backwards from the plant — its native habitat, harvest season, and traditional use — before evaluating bioactive potential. Every formula is then stress-tested at the cellular level, with measurable results within 28 days.",
+        "seal_text": "Traceable sourcing · Cold pressed · Small batch ·"
+      },
+      "blocks": {
+        "stat_1": {
+          "type": "stat",
+          "settings": {
+            "number": "48+",
+            "label": "Botanical actives"
+          }
+        },
+        "stat_2": {
+          "type": "stat",
+          "settings": {
+            "number": "12",
+            "label": "Countries sourced"
+          }
+        },
+        "stat_3": {
+          "type": "stat",
+          "settings": {
+            "number": "1,400+",
+            "label": "Chemicals excluded"
+          }
+        }
+      },
+      "block_order": [
+        "stat_1",
+        "stat_2",
+        "stat_3"
+      ]
+    },
+    "actives": {
+      "type": "ingredients-actives",
+      "settings": {
+        "eyebrow": "The Shortlist",
+        "title": "Our key actives",
+        "description": "The hero ingredients across our core range — each chosen for clinical efficacy, sustainable sourcing, and compatibility with sensitive skin."
+      },
+      "blocks": {
+        "ingredient_1": {
+          "type": "ingredient",
+          "settings": {
+            "name": "Bulgarian Rose Otto",
+            "origin": "Bulgaria",
+            "badge": "Hydration",
+            "benefit": "Deeply hydrating, brightening and anti-inflammatory. 3.5 tonnes of petals yield one kilogram of oil — the most precious botanical in our range."
+          }
+        },
+        "ingredient_2": {
+          "type": "ingredient",
+          "settings": {
+            "name": "Bakuchiol",
+            "origin": "India",
+            "badge": "Anti-Ageing",
+            "benefit": "Nature’s retinol alternative. Clinically proven to reduce fine lines and improve tone without sensitivity or sun-avoidance requirements."
+          }
+        },
+        "ingredient_3": {
+          "type": "ingredient",
+          "settings": {
+            "name": "Snow Mushroom",
+            "origin": "Japan",
+            "badge": "Deep Moisture",
+            "benefit": "Holds 500× its weight in water, outperforming hyaluronic acid in clinical hydration studies. Leaves a weightless moisture film on the skin."
+          }
+        },
+        "ingredient_4": {
+          "type": "ingredient",
+          "settings": {
+            "name": "Sea Buckthorn",
+            "origin": "Himalayas",
+            "badge": "Repair & Glow",
+            "benefit": "Exceptionally rich in omega-7 and vitamins C and E. Speeds cellular repair, reduces redness, and gives skin a warm luminous glow."
+          }
+        },
+        "ingredient_5": {
+          "type": "ingredient",
+          "settings": {
+            "name": "Blue Tansy",
+            "origin": "Morocco",
+            "badge": "Calm & Soothe",
+            "benefit": "Named for its vivid azure oil. A potent anti-inflammatory and calming agent for reactive, sensitised and post-treatment skin."
+          }
+        },
+        "ingredient_6": {
+          "type": "ingredient",
+          "settings": {
+            "name": "Niacinamide",
+            "origin": "Lab-derived, vegan",
+            "badge": "Brightening",
+            "benefit": "Vitamin B3 in its most bioavailable form. Minimises pores, strengthens the moisture barrier, evens tone and reduces hyperpigmentation."
+          }
+        }
+      },
+      "block_order": [
+        "ingredient_1",
+        "ingredient_2",
+        "ingredient_3",
+        "ingredient_4",
+        "ingredient_5",
+        "ingredient_6"
+      ]
+    },
+    "never": {
+      "type": "ingredients-never",
+      "settings": {
+        "eyebrow": "The Exclusion List",
+        "title": "What we never use",
+        "subtitle": "We benchmark against the EU Cosmetics Regulation — the strictest in the world — and go further, excluding anything with inconclusive safety data.",
+        "list": "Synthetic fragrance\nParabens\nSulfates (SLS/SLES)\nMineral oil\nPhthalates\nFormaldehyde\nPetrolatum\n1,400+ questionable chemicals",
+        "watermark": "Never"
+      }
+    },
+    "commitments": {
+      "type": "ingredients-commitments",
+      "settings": {
+        "eyebrow": "Held To",
+        "title": "Our commitments"
+      },
+      "blocks": {
+        "commitment_1": {
+          "type": "commitment",
+          "settings": {
+            "icon": "shield",
+            "title": "Cruelty-Free Standard",
+            "text": "Products are developed without animal testing by our team."
+          }
+        },
+        "commitment_2": {
+          "type": "commitment",
+          "settings": {
+            "icon": "leaf",
+            "title": "Vegan Formulas",
+            "text": "Formulated without animal-derived ingredients."
+          }
+        },
+        "commitment_3": {
+          "type": "commitment",
+          "settings": {
+            "icon": "recycle",
+            "title": "Lower-Impact Shipping",
+            "text": "Packaging and delivery choices are designed to reduce waste."
+          }
+        },
+        "commitment_4": {
+          "type": "commitment",
+          "settings": {
+            "icon": "heart",
+            "title": "Community Giving",
+            "text": "A portion of annual giving supports environmental initiatives."
+          }
+        }
+      },
+      "block_order": [
+        "commitment_1",
+        "commitment_2",
+        "commitment_3",
+        "commitment_4"
+      ]
+    },
+    "cta": {
+      "type": "full-screen-cta",
+      "settings": {
+        "label": "Formulated with intention",
+        "button_label": "Shop the Collection",
+        "heading_start": "Experience\nthe difference.",
+        "heading_emphasis": "",
+        "heading_end": "",
+        "button_fallback": "products"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "content",
+    "story",
+    "actives",
+    "never",
+    "commitments",
+    "cta"
+  ]
+}

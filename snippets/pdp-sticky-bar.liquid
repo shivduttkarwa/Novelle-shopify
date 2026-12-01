@@ -1,0 +1,38 @@
+{%- doc -%}
+  Renders the sticky buy bar for tablets and phones: product name, price, Add to Bag (clicks the product form's own button), and the dynamic checkout button.
+
+  @param {product} product - The product.
+  @param {variant} [variant] - The selected variant.
+  @param {string} form_id - ID of the main product form.
+  @param {string} id - Element ID, refreshed when the variant changes.
+  @param {boolean} [show_dynamic_checkout] - Show the dynamic checkout button.
+{%- enddoc -%}
+
+<div
+  class="pdp-stickybar"
+  id="{{ id }}"
+  data-pdp-swap
+  data-pdp-stickybar
+  data-available="{{ variant.available | default: false }}"
+  inert
+>
+  <div class="pdp-stickybar-info">
+    <span class="pdp-stickybar-name">{{ product.title | escape }}</span>
+    {%- render 'pdp-price', product: product, variant: variant, context: 'sticky' -%}
+  </div>
+  <div class="pdp-stickybar-actions">
+    <button type="button" class="btn btn-black pdp-stickybar-btn" data-pdp-sticky-add data-form-id="{{ form_id }}">
+      {{- 'products.product.add_to_bag' | t -}}
+    </button>
+    {%- if variant.available and show_dynamic_checkout and product.gift_card? == false -%}
+      {%- assign sticky_form_id = 'ProductFormSticky-' | append: id -%}
+      {%- form 'product', product, id: sticky_form_id, class: 'pdp-stickybar-btn pdp-stickybar-btn--buy' -%}
+        <input type="hidden" name="id" value="{{ variant.id }}">
+        {%- if product.selected_selling_plan -%}
+          <input type="hidden" name="selling_plan" value="{{ product.selected_selling_plan.id }}">
+        {%- endif -%}
+        {{ form | payment_button }}
+      {%- endform -%}
+    {%- endif -%}
+  </div>
+</div>

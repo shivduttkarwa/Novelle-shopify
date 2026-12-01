@@ -1,5 +1,26 @@
 {%- liquid
   assign s = section.settings
+  assign contact_url = routes.all_products_collection_url
+  if pages.contact != empty
+    assign contact_url = pages.contact.url
+  endif
+  assign link_1 = s.button_link
+  if link_1 == blank
+    if s.button_fallback == 'contact'
+      assign link_1 = contact_url
+    else
+      assign link_1 = routes.all_products_collection_url
+    endif
+  endif
+  assign link_2 = s.button_2_link
+  if link_2 == blank
+    if s.button_2_fallback == 'contact'
+      assign link_2 = contact_url
+    else
+      assign link_2 = routes.all_products_collection_url
+    endif
+  endif
+
   assign has_heading = false
   if s.heading_start != blank or s.heading_emphasis != blank or s.heading_end != blank
     assign has_heading = true
@@ -111,16 +132,16 @@
 
     {%- if has_heading -%}
       <h2 class="fullcta-heading reveal-js reveal--static-js">
-        {{- s.heading_start | escape -}}
+        {{- s.heading_start | escape | newline_to_br -}}
         {%- if s.heading_emphasis != blank %} <em>{{ s.heading_emphasis | escape }}</em>{% endif -%}
-        {%- if s.heading_end != blank %} {{ s.heading_end | escape }}{% endif -%}
+        {%- if s.heading_end != blank %} {{ s.heading_end | escape | newline_to_br }}{% endif -%}
       </h2>
     {%- endif -%}
 
     {%- if s.button_label != blank -%}
       <div class="fullcta-btns">
         <a
-          href="{{ s.button_link | default: routes.all_products_collection_url }}"
+          href="{{ link_1 }}"
           class="btn btn-outline btn-arrow-right reveal-js reveal--static-js"
           data-reveal-delay="0.15"
         >
@@ -129,7 +150,7 @@
         </a>
         {%- if s.button_2_label != blank -%}
           <a
-            href="{{ s.button_2_link | default: routes.all_products_collection_url }}"
+            href="{{ link_2 }}"
             class="btn btn-white-outline reveal-js reveal--static-js"
             data-reveal-delay="0.28"
           >
@@ -685,7 +706,7 @@
       "label": "t:sections.fullcta.settings.label"
     },
     {
-      "type": "text",
+      "type": "textarea",
       "id": "heading_start",
       "label": "t:sections.fullcta.settings.heading_start",
       "default": "For"
@@ -698,7 +719,7 @@
       "default": "every"
     },
     {
-      "type": "text",
+      "type": "textarea",
       "id": "heading_end",
       "label": "t:sections.fullcta.settings.heading_end",
       "default": "skin."
@@ -715,6 +736,23 @@
       "label": "t:sections.fullcta.settings.button_link"
     },
     {
+      "type": "select",
+      "id": "button_fallback",
+      "label": "t:sections.fullcta.settings.fallback",
+      "info": "t:sections.fullcta.settings.fallback_info",
+      "options": [
+        {
+          "value": "products",
+          "label": "t:sections.fullcta.options.all_products"
+        },
+        {
+          "value": "contact",
+          "label": "t:sections.fullcta.options.contact_page"
+        }
+      ],
+      "default": "products"
+    },
+    {
       "type": "text",
       "id": "button_2_label",
       "label": "t:sections.fullcta.settings.button_2_label"
@@ -723,6 +761,23 @@
       "type": "url",
       "id": "button_2_link",
       "label": "t:sections.fullcta.settings.button_2_link"
+    },
+    {
+      "type": "select",
+      "id": "button_2_fallback",
+      "label": "t:sections.fullcta.settings.fallback",
+      "info": "t:sections.fullcta.settings.fallback_info",
+      "options": [
+        {
+          "value": "products",
+          "label": "t:sections.fullcta.options.all_products"
+        },
+        {
+          "value": "contact",
+          "label": "t:sections.fullcta.options.contact_page"
+        }
+      ],
+      "default": "products"
     }
   ],
   "blocks": [
@@ -762,11 +817,41 @@
     {
       "name": "t:sections.fullcta.presets.name",
       "blocks": [
-        { "type": "hotspot", "settings": { "horizontal": 11, "vertical": 30 } },
-        { "type": "hotspot", "settings": { "horizontal": 31, "vertical": 30 } },
-        { "type": "hotspot", "settings": { "horizontal": 50, "vertical": 32 } },
-        { "type": "hotspot", "settings": { "horizontal": 70, "vertical": 30 } },
-        { "type": "hotspot", "settings": { "horizontal": 89, "vertical": 30 } }
+        {
+          "type": "hotspot",
+          "settings": {
+            "horizontal": 11,
+            "vertical": 30
+          }
+        },
+        {
+          "type": "hotspot",
+          "settings": {
+            "horizontal": 31,
+            "vertical": 30
+          }
+        },
+        {
+          "type": "hotspot",
+          "settings": {
+            "horizontal": 50,
+            "vertical": 32
+          }
+        },
+        {
+          "type": "hotspot",
+          "settings": {
+            "horizontal": 70,
+            "vertical": 30
+          }
+        },
+        {
+          "type": "hotspot",
+          "settings": {
+            "horizontal": 89,
+            "vertical": 30
+          }
+        }
       ]
     }
   ]

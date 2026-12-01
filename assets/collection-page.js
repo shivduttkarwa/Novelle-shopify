@@ -1,4 +1,5 @@
 import { initLoadMore, queueAutoLoad, loadMore } from 'collection-loadmore';
+import { collectionUpdate } from 'storefront-events';
 
 const COLS = ['2', '3', '4', '5', 'list'];
 const COLS_KEY = 'theme-shop-cols';
@@ -20,7 +21,7 @@ class CollectionPage extends HTMLElement {
     this.sectionId = this.dataset.section;
     this.form = this.querySelector('.shop-facets-form');
     this.layout = this.querySelector('.shop-layout');
-    const stored = readCols();
+    const stored = this.querySelector('.shop-cols') ? readCols() : null;
     this.cols = COLS.includes(stored) ? stored : this.layout?.dataset.defaultCols || '5';
 
     this.addEventListener('click', (event) => this.onClick(event), { signal });
@@ -100,7 +101,7 @@ class CollectionPage extends HTMLElement {
       return;
     }
 
-    const link = event.target.closest('.active-tag, .shop-chips .clear-filters, .shop-pagination a');
+    const link = event.target.closest('.active-tag, .shop-chips .clear-filters, [data-pagination] a');
     if (link && this.sameCollection(link.href)) {
       event.preventDefault();
       this.render(link.href, { scroll: !link.classList.contains('active-tag') });
@@ -227,17 +228,21 @@ class CollectionPage extends HTMLElement {
     const focusedId = document.activeElement?.id;
     body?.classList.add('is-loading');
     body?.setAttribute('aria-busy', 'true');
+    const update = collectionUpdate(this, url);
     try {
       const doc = await this.fetchSection(url, this.fetchController.signal);
       const nextBody = doc.querySelector('[data-shop-body]');
       const nextSide = doc.querySelector('[data-shop-side]');
       if (nextBody && body) body.replaceChildren(...nextBody.childNodes);
+      update.resolve(nextBody);
       if (nextSide && this.side) this.side.replaceChildren(...nextSide.childNodes);
+      const eyebrow = doc.querySelector('.shop-hero-eyebrow');
+      if (eyebrow) this.querySelector('.shop-hero-eyebrow')?.replaceChildren(...eyebrow.childNodes);
       this.querySelectorAll('[data-stagger]').forEach((group) => group.classList.add('is-in', 'is-instant'));
       this.syncCols();
       this.syncDrawer();
       this.initLoadMore();
-      this.reveal([...(this.body?.querySelectorAll('.shop-card') || [])]);
+      this.reveal(this.body ? [this.body] : []);
       if (push) {
         const clean = new URL(url, window.location.origin);
         clean.searchParams.delete('section_id');
@@ -246,6 +251,7 @@ class CollectionPage extends HTMLElement {
       if (focusedId) document.getElementById(focusedId)?.focus({ preventScroll: true });
       if (scroll) this.body?.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
     } catch (error) {
+      update.reject(error);
       if (error.name !== 'AbortError') window.location.assign(url);
       return;
     } finally {

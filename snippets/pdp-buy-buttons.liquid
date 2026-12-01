@@ -1,0 +1,80 @@
+{%- doc -%}
+  Renders the product form: the quantity stepper, Add to Bag, the dynamic checkout button, View Cart, and the recipient form on gift cards. Sold out and unavailable variants get a disabled button instead.
+
+  @param {product} product - The product.
+  @param {variant} [variant] - The selected variant. Empty when the chosen options match no variant.
+  @param {string} form_id - The product form ID.
+  @param {string} id - Element ID, refreshed when the variant changes.
+  @param {string} [attributes] - Theme editor attributes of the block.
+  @param {boolean} [show_quantity] - Show the quantity stepper before the product is in the cart.
+  @param {boolean} [show_dynamic_checkout] - Show the dynamic checkout button.
+  @param {boolean} [show_recipient] - Show the recipient form on gift card products.
+{%- enddoc -%}
+
+{%- liquid
+  assign rule_min = 1
+  assign rule_step = 1
+  assign rule_max = nil
+  if variant
+    assign rule_min = variant.quantity_rule.min | default: 1
+    assign rule_step = variant.quantity_rule.increment | default: 1
+    assign rule_max = variant.quantity_rule.max
+  endif
+  assign is_gift_card = product.gift_card?
+-%}
+
+<pdp-buy-form class="pdp-atc" id="{{ id }}" data-pdp-swap data-variant-id="{{ variant.id }}" {{ attributes }}>
+  {%- form 'product', product, id: form_id, class: 'pdp-form' -%}
+    <input type="hidden" name="id" value="{{ variant.id }}"{% if variant == blank %} disabled{% endif %}>
+
+    {%- if is_gift_card and show_recipient -%}
+      {%- render 'pdp-gift-card-form', form: form, id: id -%}
+    {%- endif -%}
+
+    <div class="pdp-atc-row">
+      {%- if variant.available -%}
+        <div class="pdp-actions">
+          <div class="pdp-atc-wrap{% if show_quantity %} has-quantity{% endif %}">
+            <div class="pdp-qty" role="group" aria-label="{{ 'products.quantity' | t }}">
+              <button class="pdp-qty-btn pdp-qty-minus" type="button" aria-label="{{ 'products.decrease_quantity' | t }}" data-qty-step="-1">&#8722;</button>
+              <label class="visually-hidden" for="Quantity-{{ id }}">{{ 'products.quantity' | t }}</label>
+              <input
+                id="Quantity-{{ id }}"
+                class="pdp-qty-num"
+                type="number"
+                name="quantity"
+                value="{{ rule_min }}"
+                min="{{ rule_min }}"
+                {% if rule_max %}max="{{ rule_max }}"{% endif %}
+                step="{{ rule_step }}"
+                inputmode="numeric"
+                autocomplete="off"
+              >
+              <button class="pdp-qty-btn pdp-qty-plus" type="button" aria-label="{{ 'products.increase_quantity' | t }}" data-qty-step="1">&#43;</button>
+            </div>
+            <button type="submit" name="add" class="btn btn-black pdp-add" data-pdp-add data-fly-to-cart>
+              <svg class="pdp-atc-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/></svg>
+              {{ 'products.product.add_to_bag' | t }}
+            </button>
+            {%- if show_dynamic_checkout and is_gift_card == false -%}
+              <div class="pdp-buynow">{{ form | payment_button }}</div>
+            {%- endif -%}
+          </div>
+          <a href="{{ routes.cart_url }}" class="pdp-view-cart" data-pdp-view-cart>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/></svg>
+            <span>{{ 'products.view_cart' | t }}</span>
+          </a>
+        </div>
+      {%- else -%}
+        <button type="button" class="btn btn-black" disabled>
+          {%- if variant -%}
+            {{- 'products.product.out_of_stock_button' | t -}}
+          {%- else -%}
+            {{- 'products.product.unavailable_button' | t -}}
+          {%- endif -%}
+        </button>
+      {%- endif -%}
+    </div>
+    <p class="pdp-atc-message" role="status" data-pdp-message></p>
+  {%- endform -%}
+</pdp-buy-form>

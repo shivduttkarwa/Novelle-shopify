@@ -1,0 +1,248 @@
+{%- liquid
+  assign link = section.settings.link | default: pages.contact.url | default: routes.all_products_collection_url
+-%}
+
+{%- if section.blocks.size > 0 -%}
+  <services-cards>
+    <section class="svc-section svc-services" aria-label="{{ section.settings.title | escape }}">
+      {%- render 'section-intro',
+        eyebrow: section.settings.eyebrow,
+        title: section.settings.title,
+        desc: section.settings.description,
+        class: 'section-intro--flush'
+      -%}
+
+      <div class="container-wide reveal-js reveal--static-js">
+        {%- render 'service-cards', blocks: section.blocks, link_text: section.settings.card_link_text, default_url: link -%}
+      </div>
+    </section>
+  </services-cards>
+
+  <script src="{{ 'services-cards.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+
+{% stylesheet %}
+  services-cards {
+    display: block;
+  }
+
+  @media (hover: none) {
+    .svc-section.svc-services:not(.svc-section--concerns) .svc-cards {
+      gap: var(--space-40);
+    }
+
+    .svc-section.svc-services:not(.svc-section--concerns) .svc-card-link {
+      flex-direction: column-reverse;
+    }
+
+    .svc-section.svc-services:not(.svc-section--concerns) .svc-photos {
+      display: block;
+      position: relative;
+      inset: auto;
+      height: 12rem;
+    }
+
+    .svc-section.svc-services:not(.svc-section--concerns) .svc-photo {
+      position: absolute;
+      inset: 0 var(--space-12);
+      width: auto;
+      aspect-ratio: auto;
+    }
+
+    .svc-section.svc-services:not(.svc-section--concerns) .svc-photo--first {
+      z-index: 1;
+    }
+
+    .svc-section.svc-services:not(.svc-section--concerns) .svc-photo--second {
+      z-index: 0;
+      transform: rotate(-5deg) scale(0.96);
+    }
+
+    .svc-section.svc-services:not(.svc-section--concerns) .svc-cell:nth-child(even) .svc-photo--second {
+      transform: rotate(5deg) scale(0.96);
+    }
+
+    .svc-section.svc-services:not(.svc-section--concerns) .svc-card {
+      width: auto;
+      min-height: 0;
+      margin: -2.75rem var(--space-24) 0;
+      gap: var(--space-20);
+      padding: var(--space-24);
+      box-shadow: 0 0.75rem 2rem rgba(var(--ink-rgb), 0.1);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.services_cards.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.services_cards.settings.eyebrow",
+      "default": "Our Expertise"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "t:sections.services_cards.settings.title",
+      "default": "What We Do"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:sections.services_cards.settings.description",
+      "default": "Rituals designed around your skin — from first consultation to lasting glow."
+    },
+    {
+      "type": "text",
+      "id": "card_link_text",
+      "label": "t:sections.services_cards.settings.card_link_text",
+      "default": "Book this service"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "t:sections.services_cards.settings.link",
+      "info": "t:sections.services_cards.settings.link_info"
+    }
+  ],
+  "max_blocks": 6,
+  "blocks": [
+    {
+      "type": "service",
+      "name": "t:sections.services_cards.blocks.service.name",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "t:sections.services_cards.blocks.service.settings.icon",
+          "options": [
+            {
+              "value": "facial",
+              "label": "t:sections.concerns.icons.sun"
+            },
+            {
+              "value": "ritual",
+              "label": "t:sections.concerns.icons.drop"
+            },
+            {
+              "value": "bridal",
+              "label": "t:sections.concerns.icons.sparkles"
+            },
+            {
+              "value": "consult",
+              "label": "t:sections.concerns.icons.lightbulb"
+            },
+            {
+              "value": "analysis",
+              "label": "t:sections.concerns.icons.magnifier"
+            },
+            {
+              "value": "virtual",
+              "label": "t:sections.concerns.icons.video"
+            }
+          ],
+          "default": "consult"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "t:sections.services_cards.blocks.service.settings.label",
+          "default": "60 min · from $90"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:sections.services_cards.blocks.service.settings.heading",
+          "default": "Skin Consultation"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "t:sections.services_cards.blocks.service.settings.text",
+          "default": "A one-on-one session to map your skin's story, sensitivities and goals — the foundation of every ritual."
+        },
+        {
+          "type": "image_picker",
+          "id": "image_1",
+          "label": "t:sections.services_cards.blocks.service.settings.image_1"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_2",
+          "label": "t:sections.services_cards.blocks.service.settings.image_2"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "t:sections.services_cards.blocks.service.settings.link",
+          "info": "t:sections.services_cards.blocks.service.settings.link_info"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.services_cards.presets.name",
+      "blocks": [
+        {
+          "type": "service",
+          "settings": {
+            "icon": "consult",
+            "label": "60 min · from $90",
+            "heading": "Skin Consultation",
+            "text": "A one-on-one session to map your skin's story, sensitivities and goals — the foundation of every ritual."
+          }
+        },
+        {
+          "type": "service",
+          "settings": {
+            "icon": "ritual",
+            "label": "45 min · from $120",
+            "heading": "Bespoke Ritual Design",
+            "text": "A curated morning and evening routine, composed step by step around your skin barrier and lifestyle."
+          }
+        },
+        {
+          "type": "service",
+          "settings": {
+            "icon": "facial",
+            "label": "75 min · from $150",
+            "heading": "Signature Glow Facial",
+            "text": "Our botanical facial with lymphatic massage — instant luminosity, zero downtime, pure calm."
+          }
+        },
+        {
+          "type": "service",
+          "settings": {
+            "icon": "analysis",
+            "label": "30 min · from $70",
+            "heading": "Advanced Skin Diagnostics",
+            "text": "UV imaging and hydration mapping that reveal what the eye can't see — so your ritual works deeper."
+          }
+        },
+        {
+          "type": "service",
+          "settings": {
+            "icon": "bridal",
+            "label": "12 weeks · from $480",
+            "heading": "Bridal & Event Radiance",
+            "text": "A twelve-week preparation programme, timed so your skin peaks exactly on your special day."
+          }
+        },
+        {
+          "type": "service",
+          "settings": {
+            "icon": "virtual",
+            "label": "30 min · from $50",
+            "heading": "Virtual Skin Coaching",
+            "text": "Expert guidance from anywhere in the world, with seasonal check-ins to keep your ritual evolving."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

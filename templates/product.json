@@ -1,20 +1,218 @@
-/*
- * ------------------------------------------------------------
- * IMPORTANT: The contents of this file are auto-generated.
- *
- * This file may be updated by the Shopify admin theme editor
- * or related systems. Please exercise caution as any changes
- * made to this file may be overwritten.
- * ------------------------------------------------------------
- */
 {
   "sections": {
     "main": {
       "type": "product",
+      "blocks": {
+        "meta": {
+          "type": "meta",
+          "settings": {
+            "show_category": true,
+            "show_stock": true
+          }
+        },
+        "title": {
+          "type": "title",
+          "settings": {}
+        },
+        "rating": {
+          "type": "rating",
+          "settings": {}
+        },
+        "price": {
+          "type": "price",
+          "settings": {}
+        },
+        "benefits": {
+          "type": "benefits",
+          "settings": {
+            "benefit_1_label": "",
+            "benefit_1_icon": "sparkle",
+            "benefit_2_label": "",
+            "benefit_2_icon": "drop",
+            "benefit_3_label": "",
+            "benefit_3_icon": "leaf"
+          }
+        },
+        "text": {
+          "type": "text",
+          "settings": {
+            "text": ""
+          }
+        },
+        "trust": {
+          "type": "trust",
+          "settings": {
+            "item_1_heading": "Free Delivery",
+            "item_1_text": "Orders over $50.00",
+            "item_2_heading": "30-Day Returns",
+            "item_2_text": "Hassle-free guarantee",
+            "item_3_heading": "Clean Beauty",
+            "item_3_text": "Cruelty-free & vegan",
+            "item_4_heading": "Secure Payment",
+            "item_4_text": "Encrypted checkout"
+          }
+        },
+        "specs": {
+          "type": "specs",
+          "settings": {
+            "show_sku": true
+          }
+        },
+        "complementary": {
+          "type": "complementary",
+          "settings": {
+            "heading": "Pairs well with",
+            "products_to_show": 3
+          }
+        },
+        "buy_box": {
+          "type": "buy_box",
+          "settings": {}
+        },
+        "buy_price": {
+          "type": "price",
+          "settings": {}
+        },
+        "delivery": {
+          "type": "delivery",
+          "settings": {
+            "heading": "FREE delivery over $50.00",
+            "show_arrival": true,
+            "min_days": 3,
+            "max_days": 5,
+            "show_cutoff": true,
+            "cutoff_hour": 14
+          }
+        },
+        "stock": {
+          "type": "stock",
+          "settings": {}
+        },
+        "variant_picker": {
+          "type": "variant_picker",
+          "settings": {
+            "picker_style": "buttons",
+            "show_swatches": true
+          }
+        },
+        "purchase_options": {
+          "type": "purchase_options",
+          "settings": {}
+        },
+        "buy_buttons": {
+          "type": "buy_buttons",
+          "settings": {
+            "show_quantity": true,
+            "show_dynamic_checkout": true,
+            "show_gift_card_recipient": true
+          }
+        },
+        "pickup": {
+          "type": "pickup",
+          "settings": {}
+        },
+        "payment": {
+          "type": "payment",
+          "settings": {
+            "label": "Secure checkout",
+            "methods": "Visa, Mastercard, Amex, PayPal"
+          }
+        }
+      },
+      "block_order": [
+        "meta",
+        "title",
+        "rating",
+        "price",
+        "benefits",
+        "text",
+        "trust",
+        "specs",
+        "complementary",
+        "buy_box",
+        "buy_price",
+        "delivery",
+        "stock",
+        "variant_picker",
+        "purchase_options",
+        "buy_buttons",
+        "pickup",
+        "payment"
+      ],
+      "settings": {
+        "show_sticky_bar": true
+      }
+    },
+    "ritual_set": {
+      "type": "product-ritual-set",
+      "settings": {
+        "eyebrow": "What's inside",
+        "products": []
+      }
+    },
+    "details": {
+      "type": "product-details",
+      "blocks": {
+        "description": {
+          "type": "description",
+          "settings": {
+            "heading": "Description",
+            "open": true
+          }
+        },
+        "ingredients": {
+          "type": "tab",
+          "settings": {
+            "heading": "Key Ingredients",
+            "content": "",
+            "open": false
+          }
+        },
+        "how_to_use": {
+          "type": "tab",
+          "settings": {
+            "heading": "How to Use",
+            "content": "",
+            "open": false
+          }
+        },
+        "delivery_returns": {
+          "type": "tab",
+          "settings": {
+            "heading": "Delivery & Returns",
+            "content": "<p>Free delivery on orders over $50.00.</p><p>Standard delivery 3–5 business days. Express shipping available at checkout.</p><p>Returns accepted within 30 days for unused, sealed products. Contact us to begin your return.</p>",
+            "open": false
+          }
+        }
+      },
+      "block_order": [
+        "description",
+        "ingredients",
+        "how_to_use",
+        "delivery_returns"
+      ],
       "settings": {}
+    },
+    "reviews": {
+      "type": "product-reviews",
+      "settings": {
+        "heading": "Customer Reviews"
+      }
+    },
+    "related": {
+      "type": "product-recommendations",
+      "settings": {
+        "eyebrow": "You May Also Like",
+        "heading": "Complete Your Ritual",
+        "products_to_show": 4
+      }
     }
   },
   "order": [
-    "main"
+    "main",
+    "ritual_set",
+    "details",
+    "reviews",
+    "related"
   ]
 }

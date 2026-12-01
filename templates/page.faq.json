@@ -1,0 +1,180 @@
+{
+  "sections": {
+    "hero": {
+      "type": "faq-hero",
+      "settings": {
+        "eyebrow": "Help Center",
+        "title": "Frequently Asked Questions"
+      }
+    },
+    "list": {
+      "type": "faq-list",
+      "blocks": {
+        "category_1": {
+          "type": "category",
+          "settings": {
+            "label": "Products"
+          }
+        },
+        "question_2": {
+          "type": "question",
+          "settings": {
+            "question": "How do I know which products are right for my skin type?",
+            "answer": "Browse by skin concern in the shop, or email us at {email} and our team will recommend a routine for you."
+          }
+        },
+        "question_3": {
+          "type": "question",
+          "settings": {
+            "question": "Are your products suitable for sensitive skin?",
+            "answer": "Our formulas are made without synthetic fragrance, drying alcohol, parabens or sulphates. If you have a known sensitivity, check the full ingredient list on each product page first."
+          }
+        },
+        "question_4": {
+          "type": "question",
+          "settings": {
+            "question": "How long before I see results?",
+            "answer": "Most people notice smoother, brighter skin within two weeks of consistent use. Deeper changes are usually visible after a full 28-day skin cycle."
+          }
+        },
+        "question_5": {
+          "type": "question",
+          "settings": {
+            "question": "Can I use your products during pregnancy?",
+            "answer": "Please check with your healthcare provider before adding new skincare during pregnancy or breastfeeding, especially products with retinoids or strong actives."
+          }
+        },
+        "question_6": {
+          "type": "question",
+          "settings": {
+            "question": "Are your products vegan?",
+            "answer": "Yes. None of our formulas contain animal-derived ingredients, and we never test on animals."
+          }
+        },
+        "category_7": {
+          "type": "category",
+          "settings": {
+            "label": "Shipping"
+          }
+        },
+        "question_8": {
+          "type": "question",
+          "settings": {
+            "question": "How long does delivery take?",
+            "answer": "Standard orders arrive within 3–5 business days and express orders within 1–2. International delivery estimates are shown at checkout."
+          }
+        },
+        "question_9": {
+          "type": "question",
+          "settings": {
+            "question": "Do you offer free shipping?",
+            "answer": "Yes. Free standard shipping applies once your order reaches the threshold shown in your bag. Rates for other regions are calculated at checkout."
+          }
+        },
+        "question_10": {
+          "type": "question",
+          "settings": {
+            "question": "Can I track my order?",
+            "answer": "You will receive a shipping confirmation with a tracking link as soon as your order leaves us. You can also check the status any time under My Account."
+          }
+        },
+        "question_11": {
+          "type": "question",
+          "settings": {
+            "question": "Do you ship internationally?",
+            "answer": "We ship to most countries. Costs and delivery estimates are calculated at checkout. Customs duties and import taxes are the responsibility of the recipient."
+          }
+        },
+        "category_12": {
+          "type": "category",
+          "settings": {
+            "label": "Returns"
+          }
+        },
+        "question_13": {
+          "type": "question",
+          "settings": {
+            "question": "What is your return policy?",
+            "answer": "If you are not happy with a product, contact us within 30 days of delivery for a refund or exchange."
+          }
+        },
+        "question_14": {
+          "type": "question",
+          "settings": {
+            "question": "How do I start a return?",
+            "answer": "Email {email} with your order number and the reason for the return. We reply within one business day with instructions."
+          }
+        },
+        "question_15": {
+          "type": "question",
+          "settings": {
+            "question": "When will I receive my refund?",
+            "answer": "Refunds are issued within a few business days of receiving your return and usually appear on your statement within 5–7 business days."
+          }
+        },
+        "category_16": {
+          "type": "category",
+          "settings": {
+            "label": "Account & Orders"
+          }
+        },
+        "question_17": {
+          "type": "question",
+          "settings": {
+            "question": "How do I create an account?",
+            "answer": "Visit the My Account page and choose Create Account, or tick the option during checkout."
+          }
+        },
+        "question_18": {
+          "type": "question",
+          "settings": {
+            "question": "I forgot my password. How do I reset it?",
+            "answer": "On the login page choose Forgot password? and enter your email address. A reset link arrives within a few minutes; check your spam folder if it does not."
+          }
+        },
+        "question_19": {
+          "type": "question",
+          "settings": {
+            "question": "Can I modify or cancel my order?",
+            "answer": "Contact us at {email} as soon as possible. Once an order has been packed it can no longer be changed, but you can return it after delivery."
+          }
+        }
+      },
+      "block_order": [
+        "category_1",
+        "question_2",
+        "question_3",
+        "question_4",
+        "question_5",
+        "question_6",
+        "category_7",
+        "question_8",
+        "question_9",
+        "question_10",
+        "question_11",
+        "category_12",
+        "question_13",
+        "question_14",
+        "question_15",
+        "category_16",
+        "question_17",
+        "question_18",
+        "question_19"
+      ],
+      "settings": {}
+    },
+    "cta": {
+      "type": "faq-cta",
+      "settings": {
+        "title": "Still have questions?",
+        "text": "Our team replies within one business day.",
+        "button_label": "Contact Us"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "list",
+    "cta"
+  ]
+}

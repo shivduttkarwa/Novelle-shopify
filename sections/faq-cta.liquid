@@ -1,0 +1,122 @@
+{%- liquid
+  assign s = section.settings
+  assign link = s.button_link | default: pages.contact.url | default: routes.root_url
+-%}
+
+{%- if s.title != blank or s.text != blank -%}
+  <div class="faq-cta">
+    <div class="faq-cta-inner reveal-js reveal--static-js">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <div>
+        {%- if s.title != blank -%}
+          <h2 class="faq-cta-title">{{ s.title | escape }}</h2>
+        {%- endif -%}
+        {%- if s.text != blank -%}
+          <p class="faq-cta-text">{{ s.text | escape }}</p>
+        {%- endif -%}
+      </div>
+      {%- if s.button_label != blank -%}
+        <a href="{{ link }}" class="btn btn-black">
+          {{- s.button_label | escape }}
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .faq-cta {
+    background: var(--surface);
+    border-top: 0.0625rem solid var(--border);
+    padding: var(--space-64) 0;
+  }
+
+  .faq-cta-inner {
+    width: min(100% - 3rem, var(--container));
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    gap: var(--space-24);
+  }
+
+  .faq-cta-inner > svg {
+    color: var(--accent-dark);
+    flex-shrink: 0;
+  }
+
+  .faq-cta-inner > div {
+    flex: 1;
+  }
+
+  .faq-cta-title {
+    margin: 0 0 var(--space-4);
+    font-family: var(--font-heading);
+    font-size: var(--text-24);
+    font-weight: var(--weight-regular);
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .faq-cta-text {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: var(--text-16);
+    color: var(--muted);
+  }
+
+  .faq-cta-inner .btn {
+    flex-shrink: 0;
+    width: auto;
+  }
+
+  @media (max-width: 768px) {
+    .faq-cta-inner {
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .faq-cta-inner > svg {
+      display: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.faq_cta.name",
+  "tag": "section",
+  "class": "faq-cta-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "t:sections.faq_cta.settings.title.label",
+      "default": "Still have questions?"
+    },
+    {
+      "type": "text",
+      "id": "text",
+      "label": "t:sections.faq_cta.settings.text.label",
+      "default": "Our team replies within one business day."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:sections.faq_cta.settings.button_label.label",
+      "default": "Contact Us"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "t:sections.faq_cta.settings.button_link.label",
+      "info": "t:sections.faq_cta.settings.button_link.info"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.faq_cta.presets.name"
+    }
+  ]
+}
+{% endschema %}

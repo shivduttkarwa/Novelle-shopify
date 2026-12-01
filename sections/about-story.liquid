@@ -1,0 +1,522 @@
+{%- liquid
+  assign s = section.settings
+  assign orbit = ''
+  if s.badge_text != blank
+    assign orbit = s.badge_text | strip | append: ' — '
+    assign orbit = orbit | append: orbit
+  endif
+  assign alt = s.founder_name
+  if s.founder_role != blank
+    assign alt = alt | append: ' — ' | append: s.founder_role
+  endif
+  assign orbit_id = 'StoryOrbit-' | append: section.id
+  assign img_alt = s.image.alt | default: alt
+-%}
+
+{%- if section.blocks.size > 0 or s.image != blank -%}
+  <about-story>
+    <section class="about-story">
+      <div class="about-story-img-col">
+        <div class="about-story-img-pin">
+          {%- if s.image != blank -%}
+            {{
+              s.image
+              | image_url: width: 1500
+              | image_tag: widths: '750, 1100, 1500', sizes: '(min-width: 769px) 50vw, 100vw', alt: img_alt, loading: 'lazy'
+            }}
+          {%- else -%}
+            {{ 'image' | placeholder_svg_tag: 'about-placeholder' }}
+          {%- endif -%}
+          <div class="about-story-veil" aria-hidden="true"></div>
+
+          <div class="about-story-badge" aria-hidden="true">
+            {%- if orbit != blank -%}
+              <svg class="about-story-badge-orbit" viewBox="0 0 120 120" focusable="false">
+                <defs>
+                  <path id="{{ orbit_id }}" d="M 60,60 m -46,0 a 46,46 0 1,1 92,0 a 46,46 0 1,1 -92,0"/>
+                </defs>
+                <text>
+                  <textPath href="#{{ orbit_id }}" textLength="289" lengthAdjust="spacingAndGlyphs">{{ orbit | escape }}</textPath>
+                </text>
+              </svg>
+            {%- endif -%}
+            <svg class="about-story-badge-star" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 0c.6 6.4 5.6 11.4 12 12-6.4.6-11.4 5.6-12 12-.6-6.4-5.6-11.4-12-12C6.4 11.4 11.4 6.4 12 0Z"/></svg>
+          </div>
+
+          {%- if s.founder_name != blank -%}
+            <div class="about-founder-card">
+              {%- if s.founder_kicker != blank -%}
+                <span class="about-founder-kicker">{{ s.founder_kicker | escape }}</span>
+              {%- endif -%}
+              <span class="about-founder-name">{{ s.founder_name | escape }}</span>
+              {%- if s.founder_role != blank -%}
+                <span class="about-founder-role">{{ s.founder_role | escape }}</span>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+        </div>
+      </div>
+
+      <div class="about-story-text-col">
+        <span class="about-story-rail" aria-hidden="true"><span class="about-story-rail-fill about-story-rail-js"></span></span>
+
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign number = forloop.index | plus: 100 | append: '' | slice: 1, 2
+            assign parity = forloop.index0 | modulo: 2
+          -%}
+          <div class="about-story-panel about-story-panel-js{% if parity == 1 %} about-story-panel--alt{% endif %}" {{ block.shopify_attributes }}>
+            <div class="about-story-meta">
+              <span class="about-story-num">{{ number }}</span>
+              <span class="about-story-meta-line" aria-hidden="true"></span>
+              {%- if block.settings.label != blank -%}
+                <p class="about-label about-label--warm">{{ block.settings.label | escape }}</p>
+              {%- endif -%}
+            </div>
+            {%- if block.settings.heading != blank -%}
+              <h2 class="about-story-h2">{{ block.settings.heading | escape }}</h2>
+            {%- endif -%}
+            {%- if block.settings.text != blank -%}
+              <p class="about-body about-body--lead">{{ block.settings.text | escape }}</p>
+            {%- endif -%}
+            {%- if block.settings.text_2 != blank -%}
+              <p class="about-body">{{ block.settings.text_2 | escape }}</p>
+            {%- endif -%}
+            {%- if block.settings.link_label != blank -%}
+              <a href="{{ block.settings.link | default: routes.all_products_collection_url }}" class="about-link">
+                {{- block.settings.link_label | escape -}}
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </a>
+            {%- endif -%}
+            <span class="about-story-ghost" aria-hidden="true">{{ number }}</span>
+          </div>
+        {%- endfor -%}
+      </div>
+    </section>
+  </about-story>
+
+  <script src="{{ 'about-story.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+
+{% stylesheet %}
+  about-story {
+    display: block;
+  }
+
+  .about-label {
+    display: block;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 var(--space-16);
+  }
+
+  .about-label--warm {
+    color: var(--accent-dark);
+  }
+
+  .about-label--light {
+    color: rgba(var(--white-rgb), 0.82);
+  }
+
+  .about-body {
+    font-size: var(--text-16); line-height: 1.9; color: var(--muted); margin: 0 0 var(--space-16);
+  }
+
+  .about-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    text-transform: uppercase;
+    color: var(--text);
+    text-decoration: none;
+    margin-top: var(--space-8);
+    transition: gap 0.2s, color 0.2s;
+  }
+
+  .about-link:hover {
+    gap: var(--space-16); color: var(--accent-dark);
+  }
+
+  .about-story {
+    display: grid; grid-template-columns: 1fr 1fr;
+  }
+
+  .about-story-img-col {
+    position: relative;
+  }
+
+  .about-story-img-pin {
+    position: sticky;
+    top: 4.5rem;
+    height: calc(100vh - 4.5rem);
+    overflow: hidden;
+  }
+
+  .about-story-img-pin img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+
+  .about-story-img-pin .about-placeholder {
+    position: absolute;
+    inset: 0;
+  }
+
+  .about-story-veil {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(to top, rgba(14,11,10,0.58) 0%, rgba(14,11,10,0.12) 32%, rgba(14,11,10,0) 48%);
+  }
+
+  .about-story-img-pin::after {
+    content: '';
+    position: absolute;
+    inset: clamp(0.875rem, 1.5vw, 1.5rem);
+    z-index: 2;
+    border: 0.0625rem solid rgba(var(--white-rgb), 0.3);
+    pointer-events: none;
+  }
+
+  .about-story-badge {
+    position: absolute;
+    top: clamp(1.5rem, 3vw, 2.5rem);
+    right: clamp(1.5rem, 3vw, 2.5rem);
+    z-index: 3;
+    width: clamp(6rem, 9vw, 8.25rem);
+    aspect-ratio: 1 / 1;
+    display: grid;
+    place-items: center;
+    color: var(--on-dark-strong);
+  }
+
+  .about-story-badge-orbit {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    animation: about-orbit 22s linear infinite;
+  }
+
+  .about-story-badge-orbit text {
+    font-family: var(--font-body);
+    text-transform: uppercase;
+    fill: rgba(var(--white-rgb), 0.88);
+  }
+
+  .about-story-badge-star {
+    position: relative;
+  }
+
+  @keyframes about-orbit {
+    to { transform: rotate(360deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .about-story-badge-orbit {
+      animation: none;
+    }
+
+  }
+
+  .about-founder-card {
+    position: absolute;
+    left: clamp(1.5rem, 3vw, 2.5rem);
+    bottom: clamp(1.5rem, 3vw, 2.5rem);
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-20) var(--space-24) var(--space-20);
+    background: rgba(14,11,10,0.32);
+    border: 0.0625rem solid rgba(var(--white-rgb), 0.16);
+    backdrop-filter: blur(0.875rem);
+    -webkit-backdrop-filter: blur(0.875rem);
+  }
+
+  .about-founder-kicker {
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: var(--space-8);
+  }
+
+  .about-founder-name {
+    font-family: var(--font-heading);
+    font-size: var(--display-32);
+    font-weight: var(--weight-regular);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--on-dark-strong);
+  }
+
+  .about-founder-role {
+    font-size: var(--text-12); letter-spacing: 0.04em; color: rgba(var(--white-rgb), 0.62);
+  }
+
+  .about-story-text-col {
+    position: relative; background: var(--surface);
+  }
+
+  .about-story-rail {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 0.125rem;
+    display: block;
+    background: rgba(var(--ink-rgb), 0.07);
+    z-index: 2;
+  }
+
+  .about-story-rail-fill {
+    position: absolute;
+    inset: 0;
+    display: block;
+    background: var(--accent);
+    transform: scaleY(0);
+    transform-origin: top center;
+  }
+
+  .about-story-panel {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(4rem, 9vw, 7.5rem) clamp(2.5rem, 6vw, 5.5rem);
+    min-height: 80vh;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    border-bottom: 0.0625rem solid rgba(var(--ink-rgb), 0.09);
+  }
+
+  .about-story-panel:last-child {
+    border-bottom: none;
+  }
+
+  .about-story-panel--alt {
+    background: var(--bg);
+  }
+
+  .about-story-panel > * {
+    position: relative; z-index: 1;
+  }
+
+  .about-story-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-20);
+    margin-bottom: clamp(1.5rem, 3vw, 2.25rem);
+  }
+
+  .about-story-meta .about-label {
+    margin: 0;
+  }
+
+  .about-story-num {
+    font-family: var(--font-heading);
+    font-size: var(--display-64);
+    font-weight: var(--weight-light);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 0.0625rem rgba(var(--ink-rgb), 0.47);
+  }
+
+  .about-story-meta-line {
+    width: 2.5rem; height: 0.0625rem; background: var(--accent);
+  }
+
+  .about-story-h2 {
+    margin: 0 0 var(--space-32);
+    font-family: var(--font-heading);
+    font-size: var(--display-48);
+    font-weight: var(--weight-regular);
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+    color: var(--text);
+    max-width: 17ch;
+  }
+
+  .about-story-panel .about-body {
+    max-width: 32rem;
+  }
+
+  .about-body--lead {
+    font-size: var(--text-16); line-height: 1.85; color: #4c3d38;
+  }
+
+  .about-story-ghost {
+    position: absolute;
+    right: -0.75rem;
+    bottom: -3rem;
+    z-index: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(11rem, 19vw, 17.5rem);
+    font-weight: var(--weight-semibold);
+    letter-spacing: -0.06em;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 0.0625rem rgba(var(--ink-rgb), 0.08);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  @media (max-width: 768px) {
+    .about-story {
+      grid-template-columns: 1fr;
+    }
+
+    .about-story-img-pin {
+      position: relative; top: auto; height: 76vw; min-height: 20rem;
+    }
+
+    .about-story-panel {
+      padding: var(--space-64) var(--space-24); min-height: auto;
+    }
+
+    .about-story-rail {
+      display: none;
+    }
+
+    .about-story-badge {
+      width: 5.25rem;
+    }
+
+    .about-founder-card {
+      padding: var(--space-16) var(--space-20) var(--space-16);
+    }
+
+    .about-story-ghost {
+      font-size: 8.5rem; bottom: -1.25rem; right: -0.25rem;
+    }
+
+  }
+
+  .about-label,
+  .about-founder-kicker,
+  .about-story-badge-orbit text {
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.16em;
+  }
+
+  .about-link {
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.1em;
+  }
+
+  .about-placeholder {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(var(--white-rgb), 0.62) 0%, rgba(var(--white-rgb), 0) 48%), linear-gradient(315deg, rgba(207, 195, 178, 0.26) 0%, rgba(207, 195, 178, 0) 46%), #f6e9e6;
+    fill: rgba(118, 103, 83, 0.24);
+  }
+
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.about_story.name",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:sections.about_story.settings.image"
+    },
+    {
+      "type": "text",
+      "id": "badge_text",
+      "label": "t:sections.about_story.settings.badge_text",
+      "default": "Founded in Paris — 2018"
+    },
+    {
+      "type": "text",
+      "id": "founder_kicker",
+      "label": "t:sections.about_story.settings.founder_kicker",
+      "default": "Founder"
+    },
+    {
+      "type": "text",
+      "id": "founder_name",
+      "label": "t:sections.about_story.settings.founder_name",
+      "default": "Sophie Laurent"
+    },
+    {
+      "type": "text",
+      "id": "founder_role",
+      "label": "t:sections.about_story.settings.founder_role",
+      "default": "Founder & Cosmetic Chemist"
+    }
+  ],
+  "max_blocks": 6,
+  "blocks": [
+    {
+      "type": "panel",
+      "name": "t:sections.about_story.blocks.panel.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "t:sections.about_story.blocks.panel.settings.label",
+          "default": "The Beginning"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:sections.about_story.blocks.panel.settings.heading",
+          "default": "A skincare line rooted in botanical science"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "t:sections.about_story.blocks.panel.settings.text",
+          "default": "Luméa was born in a small Paris apartment, from years of frustration with formulas full of synthetic fillers and empty promises. Our founder, a trained cosmetic chemist, set out to create a line where every single ingredient earns its place."
+        },
+        {
+          "type": "textarea",
+          "id": "text_2",
+          "label": "t:sections.about_story.blocks.panel.settings.text_2"
+        },
+        {
+          "type": "text",
+          "id": "link_label",
+          "label": "t:sections.about_story.blocks.panel.settings.link_label"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "t:sections.about_story.blocks.panel.settings.link",
+          "info": "t:sections.about_story.blocks.panel.settings.link_info"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.about_story.presets.name",
+      "blocks": [
+        {
+          "type": "panel",
+          "settings": {
+            "label": "The Beginning",
+            "heading": "A skincare line rooted in botanical science",
+            "text": "Luméa was born in a small Paris apartment, from years of frustration with formulas full of synthetic fillers and empty promises. Our founder, a trained cosmetic chemist, set out to create a line where every single ingredient earns its place.",
+            "link_label": "Explore formulas"
+          }
+        },
+        {
+          "type": "panel",
+          "settings": {
+            "label": "Our Process",
+            "heading": "From field to formula",
+            "text": "We partner directly with farmers and distilleries across twelve countries — from Bulgarian rose valleys to Japanese forest bathing reserves — to source actives that are as potent as they are pure.",
+            "text_2": "Every formula is stress-tested at the cellular level before it reaches you, with clinically measurable results visible within 28 days."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

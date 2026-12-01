@@ -1,0 +1,387 @@
+{%- liquid
+  assign s = section.settings
+  assign count = section.blocks.size | plus: 100 | append: '' | slice: 1, 2
+-%}
+
+{%- if section.blocks.size > 0 -%}
+  <services-method>
+    <section class="svc-method" aria-label="{{ s.eyebrow | default: s.title | escape }}">
+      {%- render 'section-intro', eyebrow: s.eyebrow, title: s.title, class: 'section-intro--flush' -%}
+
+      <div class="container-wide">
+        <div class="svc-method-wrap reveal-js reveal--static-js" data-svc-steps>
+          <div class="svc-method-label">
+            <span class="svc-method-count">({{ count }})</span>
+          </div>
+
+          <div class="svc-method-main">
+            <ol class="svc-steps">
+              {%- for block in section.blocks -%}
+                {%- assign number = forloop.index | plus: 100 | append: '' | slice: 1, 2 -%}
+                <li class="svc-step" data-svc-step {{ block.shopify_attributes }}>
+                  <span class="svc-step-n">{{ number }}</span>
+                  <h3 class="svc-step-name-wrap">
+                    <span class="svc-step-name">{{ block.settings.title | escape }}</span>
+                    <span class="svc-step-name svc-step-name--active" data-svc-step-name aria-hidden="true">{{ block.settings.title | escape }}</span>
+                  </h3>
+                  {%- if block.settings.description != blank -%}
+                    <p class="svc-step-desc-inline">{{ block.settings.description | escape }}</p>
+                  {%- endif -%}
+                </li>
+              {%- endfor -%}
+            </ol>
+
+            <div class="svc-method-imgs-outer" data-svc-imgs-outer aria-hidden="true">
+              <div class="svc-method-imgs" data-svc-imgs>
+                {%- for block in section.blocks -%}
+                  <div class="svc-method-img" data-svc-img>
+                    {%- if block.settings.image != blank -%}
+                      {{
+                        block.settings.image
+                        | image_url: width: 760
+                        | image_tag: widths: '300, 450, 760', sizes: '(min-width: 992px) 19rem, 40vw', alt: '', loading: 'lazy'
+                      }}
+                    {%- else -%}
+                      {{ 'image' | placeholder_svg_tag: 'svc-method-placeholder' }}
+                    {%- endif -%}
+                  </div>
+                {%- endfor -%}
+              </div>
+            </div>
+          </div>
+
+          <div class="svc-method-descs" aria-hidden="true">
+            <div class="svc-method-desc-list">
+              {%- for block in section.blocks -%}
+                <p class="svc-method-desc" data-svc-desc>{{ block.settings.description | escape }}</p>
+              {%- endfor -%}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </services-method>
+
+  <script src="{{ 'services-method.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+
+{% stylesheet %}
+  services-method {
+    display: block;
+  }
+
+  .svc-method {
+    background: var(--text);
+    color: var(--on-dark-cream);
+    padding: var(--space-128) 0 var(--space-128);
+  }
+
+  .svc-method .section-intro {
+    padding: 0 0 var(--space-80);
+  }
+
+  .svc-method .eyebrow {
+    color: rgba(var(--cream-rgb), 0.47);
+  }
+
+  .svc-method .section-title {
+    color: var(--on-dark-cream);
+  }
+
+  .svc-method-wrap {
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(2rem, 4vw, 4rem);
+  }
+
+  .svc-method-label {
+    position: sticky;
+    top: 42vh;
+    flex: 0 0 auto;
+  }
+
+  .svc-method-count {
+    font-family: var(--font-body);
+    font-size: var(--text-16);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.12em;
+    color: rgba(var(--cream-rgb), 0.47);
+  }
+
+  .svc-method-main {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: flex-start;
+    gap: clamp(2rem, 4vw, 4rem);
+    min-width: 0;
+  }
+
+  .svc-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .svc-step {
+    padding: clamp(2.5rem, 9vh, 5.5rem) 0;
+  }
+
+  .svc-step-n {
+    display: block;
+    margin-bottom: var(--space-12);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.16em;
+    color: rgba(var(--cream-rgb), 0.47);
+  }
+
+  .svc-step-name-wrap {
+    position: relative;
+    display: inline-block;
+    margin: 0;
+  }
+
+  .svc-step-name {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: var(--display-96);
+    font-weight: var(--weight-regular);
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+    color: rgba(var(--cream-rgb), 0.34);
+  }
+
+  .svc-step-name--active {
+    position: absolute;
+    inset: 0;
+    color: var(--on-dark-cream);
+    opacity: 0;
+  }
+
+  .svc-step-desc-inline {
+    display: none;
+    margin: var(--space-16) 0 0;
+    max-width: 28rem;
+    font-size: var(--text-16);
+    line-height: 1.6;
+    color: rgba(var(--cream-rgb), 0.62);
+  }
+
+  .svc-method-imgs-outer {
+    position: sticky;
+    top: 28vh;
+    flex: 0 0 clamp(13rem, 21vw, 19rem);
+  }
+
+  .svc-method-imgs {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+  }
+
+  .svc-method-img {
+    position: absolute;
+    inset: 0;
+  }
+
+  .svc-method-img:not(:first-child) {
+    opacity: 0;
+  }
+
+  .svc-method-img img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: var(--radius);
+    border: 0.125rem solid rgba(var(--cream-rgb), 0.35);
+    box-shadow:
+    0 0.5rem 1.25rem rgba(var(--black-rgb), 0.3),
+    0 1.5rem 3.25rem rgba(var(--black-rgb), 0.4);
+  }
+
+  .svc-method-img .svc-method-placeholder {
+    border-radius: var(--radius);
+    border-color: rgba(var(--cream-rgb), 0.18);
+    box-shadow: 0 1rem 2.25rem rgba(var(--black-rgb), 0.16);
+  }
+
+  .svc-method-descs {
+    position: sticky;
+    top: 42vh;
+    flex: 0 0 clamp(13rem, 18vw, 17rem);
+  }
+
+  .svc-method-desc-list {
+    position: relative;
+  }
+
+  .svc-method-desc {
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0;
+    font-size: var(--text-16);
+    line-height: 1.6;
+    color: rgba(var(--cream-rgb), 0.7);
+  }
+
+  .svc-method-desc:first-child {
+    position: relative;
+  }
+
+  .svc-method-desc:not(:first-child) {
+    opacity: 0;
+  }
+
+  @media (max-width: 991px) {
+    .svc-method-descs {
+      display: none;
+    }
+
+    .svc-step-desc-inline {
+      display: block;
+    }
+
+  }
+
+  @media (max-width: 767px) {
+    .svc-method {
+      padding: var(--space-80) 0 var(--space-80);
+    }
+
+    .svc-method .section-intro {
+      padding-bottom: var(--space-48);
+    }
+
+    .svc-method-label {
+      display: none;
+    }
+
+    .svc-step {
+      padding: var(--space-32) 0;
+    }
+
+  }
+
+  @media (max-width: 767px) {
+    .svc-method-main {
+      gap: var(--space-16);
+    }
+
+    .svc-method-imgs-outer {
+      display: block;
+      top: 6rem;
+      flex: 0 0 40%;
+    }
+
+    .svc-step-name {
+      font-size: var(--display-64);
+    }
+
+    .svc-step-name:not(.svc-step-name--active) {
+      color: rgba(var(--cream-rgb), 0.34);
+    }
+
+    .svc-step-desc-inline {
+      font-size: 0.875rem;
+    }
+
+    .svc-step {
+      padding: var(--space-40) 0;
+    }
+
+  }
+
+  .svc-method-placeholder {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(var(--white-rgb), 0.62) 0%, rgba(var(--white-rgb), 0) 48%), linear-gradient(315deg, rgba(207, 195, 178, 0.26) 0%, rgba(207, 195, 178, 0) 46%), #f6e9e6;
+    fill: rgba(118, 103, 83, 0.24);
+  }
+
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.services_method.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.services_method.settings.eyebrow",
+      "default": "The Luméa Method"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "t:sections.services_method.settings.title",
+      "default": "Four steps to lasting glow."
+    }
+  ],
+  "max_blocks": 6,
+  "blocks": [
+    {
+      "type": "step",
+      "name": "t:sections.services_method.blocks.step.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:sections.services_method.blocks.step.settings.title",
+          "default": "Discover"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "t:sections.services_method.blocks.step.settings.description"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:sections.services_method.blocks.step.settings.image"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.services_method.presets.name",
+      "blocks": [
+        {
+          "type": "step",
+          "settings": {
+            "title": "Discover",
+            "description": "We begin with a conversation — your skin history, lifestyle, and what glow means to you."
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "title": "Analyse",
+            "description": "Gentle diagnostics reveal your skin's real needs beneath the surface — no guesswork."
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "title": "Curate",
+            "description": "Your ritual is composed from our botanical actives — step by step, morning and night."
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "title": "Glow",
+            "description": "We refine your ritual through the seasons, as your skin — and your life — evolves."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

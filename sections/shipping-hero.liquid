@@ -1,0 +1,80 @@
+{%- liquid
+  assign s = section.settings
+  assign heading = s.title | default: page.title
+-%}
+
+{%- render 'shop-hero',
+  title: heading,
+  eyebrow: s.eyebrow,
+  desc: s.description,
+  image: s.image,
+  mobile_image: s.mobile_image,
+  class: 'ship-hero'
+-%}
+{%- render 'breadcrumbs', variant: 'hero' -%}
+
+{%- if page.content != blank -%}
+  <div class="page-content">
+    <div class="page-content-inner rte">{{ page.content }}</div>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .ship-hero .shop-hero-title {
+    font-size: var(--display-80);
+  }
+
+  .page-content {
+    padding: var(--space-48) var(--space-24);
+  }
+
+  .page-content-inner {
+    max-width: 48rem;
+    margin: 0 auto;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.shipping_hero.name",
+  "tag": "section",
+  "class": "ship-hero-section",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:sections.shipping_hero.settings.image.label",
+      "info": "t:sections.shipping_hero.settings.image.info"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "t:sections.shipping_hero.settings.mobile_image.label",
+      "info": "t:sections.shipping_hero.settings.mobile_image.info"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.shipping_hero.settings.eyebrow.label",
+      "default": "Transparent & Simple"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "t:sections.shipping_hero.settings.title.label",
+      "default": "Shipping & returns"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:sections.shipping_hero.settings.description.label",
+      "default": "Sustainable packaging, carbon-neutral delivery, and returns that are genuinely hassle-free."
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.shipping_hero.presets.name"
+    }
+  ]
+}
+{% endschema %}

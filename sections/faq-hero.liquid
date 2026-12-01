@@ -1,0 +1,59 @@
+{%- liquid
+  assign s = section.settings
+  assign heading = s.title | default: page.title
+-%}
+
+{%- render 'shop-hero',
+  title: heading,
+  eyebrow: s.eyebrow,
+  desc: s.description,
+  image: s.image,
+  mobile_image: s.mobile_image,
+  class: 'faq-hero'
+-%}
+{%- render 'breadcrumbs', variant: 'hero' -%}
+
+{% stylesheet %}
+  .faq-hero .shop-hero-title {
+    font-size: var(--display-64);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.faq_hero.name",
+  "tag": "section",
+  "class": "faq-hero-section",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:sections.faq_hero.settings.image.label",
+      "info": "t:sections.faq_hero.settings.image.info"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "t:sections.faq_hero.settings.mobile_image.label",
+      "info": "t:sections.faq_hero.settings.mobile_image.info"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.faq_hero.settings.eyebrow.label",
+      "default": "Help Center"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "t:sections.faq_hero.settings.title.label",
+      "default": "Frequently Asked Questions"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.faq_hero.presets.name"
+    }
+  ]
+}
+{% endschema %}

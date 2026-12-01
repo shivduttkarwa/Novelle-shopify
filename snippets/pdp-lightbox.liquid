@@ -1,0 +1,46 @@
+{%- doc -%}
+  Renders the full-screen zoom lightbox with every product image, opened by the gallery's zoom button.
+
+  @param {product} product - The product.
+  @param {string} id - Element ID the gallery opens.
+{%- enddoc -%}
+
+{%- assign image_media = product.media | where: 'media_type', 'image' -%}
+
+{%- if image_media.size > 0 -%}
+  <product-lightbox class="pdp-lightbox" id="{{ id }}" role="dialog" aria-modal="true" aria-label="{{ 'products.product.image_zoom' | t }}" aria-hidden="true" inert>
+    <button type="button" class="pdp-lightbox-close" data-lightbox-close aria-label="{{ 'products.product.close' | t }}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+    <div class="swiper pdp-lightbox-swiper">
+      <div class="swiper-wrapper">
+        {%- for media in image_media -%}
+          {%- assign zoom_alt = media.alt | default: product.title -%}
+          <div class="swiper-slide">
+            <div class="swiper-zoom-container">
+              {{
+                media
+                | image_url: width: 2400
+                | image_tag:
+                  widths: '800, 1200, 1600, 2000, 2400',
+                  sizes: '100vw',
+                  alt: zoom_alt,
+                  loading: 'lazy',
+                  class: 'pdp-lightbox-img'
+              }}
+            </div>
+          </div>
+        {%- endfor -%}
+      </div>
+    </div>
+    {%- if image_media.size > 1 -%}
+      <button type="button" class="pdp-lightbox-nav pdp-lightbox-nav--prev" aria-label="{{ 'products.product.previous_image' | t }}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button type="button" class="pdp-lightbox-nav pdp-lightbox-nav--next" aria-label="{{ 'products.product.next_image' | t }}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <span class="pdp-lightbox-count" data-lightbox-count aria-hidden="true"></span>
+    {%- endif -%}
+  </product-lightbox>
+{%- endif -%}

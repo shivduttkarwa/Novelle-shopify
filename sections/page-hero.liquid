@@ -1,0 +1,286 @@
+{%- liquid
+  assign s = section.settings
+  assign aria = s.line_1
+  if s.line_2 != blank
+    assign aria = aria | append: ' ' | append: s.line_2
+  endif
+  assign loading = 'lazy'
+  assign priority = 'auto'
+  if section.index == 1
+    assign loading = 'eager'
+    assign priority = 'high'
+  endif
+-%}
+
+{%- if s.line_1 != blank -%}
+  <page-hero>
+    <section class="page-hero" aria-label="{{ aria | escape }}">
+      <div class="page-hero-media">
+        {%- if s.image != blank -%}
+          <picture>
+            {%- if s.mobile_image != blank -%}
+              <source
+                media="(max-width: 767.98px)"
+                srcset="{{ s.mobile_image | image_url: width: 750 }} 750w, {{ s.mobile_image | image_url: width: 1100 }} 1100w, {{ s.mobile_image | image_url: width: 1500 }} 1500w"
+                sizes="100vw"
+                width="{{ s.mobile_image.width }}"
+                height="{{ s.mobile_image.height }}"
+              >
+            {%- endif -%}
+            {{
+              s.image
+              | image_url: width: 3000
+              | image_tag:
+                widths: '750, 1100, 1500, 1920, 2400, 3000',
+                sizes: '100vw',
+                alt: '',
+                loading: loading,
+                fetchpriority: priority,
+                class: 'page-hero-img'
+            }}
+          </picture>
+        {%- endif -%}
+      </div>
+
+      <div class="page-hero-body">
+        <h1 class="page-hero-h1 page-hero-reveal-js">
+          <span class="page-hero-line">{{ s.line_1 | escape }}</span>
+          {%- if s.line_2 != blank -%}
+            <span class="page-hero-line page-hero-line--soft">{{ s.line_2 | escape }}</span>
+          {%- endif -%}
+        </h1>
+
+        {%- if s.subtitle != blank -%}
+          <p class="page-hero-sub">{{ s.subtitle | escape }}</p>
+        {%- endif -%}
+      </div>
+
+      <button type="button" class="scroll-down" aria-label="{{ 'page.scroll_down' | t }}">
+        <span class="scroll-dot"></span>
+        <span class="scroll-dot"></span>
+        <span class="scroll-dot"></span>
+      </button>
+    </section>
+
+    {%- render 'breadcrumbs', variant: 'hero' -%}
+  </page-hero>
+
+  <script src="{{ 'page-hero.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+
+{% stylesheet %}
+  page-hero {
+    display: block;
+  }
+
+  .page-hero {
+    position: relative;
+    
+    min-height: 70vh;
+    background-color: #111111;
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .page-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(154deg, rgba(14,11,10,0.74) 0%, rgba(14,11,10,0.55) 44%, rgba(14,11,10,0.84) 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page-hero-body {
+    position: relative;
+    z-index: 1;
+    width: min(calc(100% - clamp(3rem, 8vw, 8rem)), 55rem);
+    margin-inline: clamp(1.5rem, 6vw, 6rem);
+    padding: clamp(4rem, 8vw, 6rem) 0 clamp(3rem, 5vw, 4rem);
+  }
+
+  .page-hero-h1 {
+    margin: 0 0 var(--space-24);
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+  }
+
+  .page-hero-line {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: var(--display-96);
+    font-weight: var(--weight-light);
+    color: var(--on-dark-strong);
+  }
+
+  .page-hero-line--soft {
+    color: rgba(var(--white-rgb), 0.66);
+  }
+
+  .page-hero-sub {
+    font-size: var(--text-16);
+    color: rgba(var(--white-rgb), 0.82);
+    line-height: 1.75;
+    max-width: 35rem;
+    margin: 0 0 var(--space-32);
+  }
+
+  .scroll-down {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-8);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: var(--space-8);
+    opacity: 0.6;
+    transition: opacity 0.3s ease;
+  }
+
+  .scroll-down:hover {
+    opacity: 1;
+  }
+
+  .scroll-dot {
+    display: block;
+    width: 0.3rem;
+    height: 0.3rem;
+    border-radius: 50%;
+    background: var(--surface);
+    animation: about-dot-fall 1.6s ease-in-out infinite;
+    opacity: 0;
+  }
+
+  .scroll-dot:nth-child(1) {
+    animation-delay: 0s;
+  }
+
+  .scroll-dot:nth-child(2) {
+    animation-delay: 0.3s;
+  }
+
+  .scroll-dot:nth-child(3) {
+    animation-delay: 0.6s;
+  }
+
+  @keyframes about-dot-fall {
+    0% { opacity: 0; transform: translateY(-0.5rem); } 30% { opacity: 1; transform: translateY(0); } 70% { opacity: 0.4; transform: translateY(0.5rem); } 100% { opacity: 0; transform: translateY(1rem); }
+  }
+
+  @media (max-width: 991.98px) {
+    .scroll-down {
+      bottom: 0.5rem;
+      gap: var(--space-4);
+      padding: var(--space-4);
+    }
+
+  }
+
+  @media (max-width: 1024px) {
+    .page-hero-body {
+      width: min(calc(100% - 3rem), 42rem);
+      margin-inline: var(--space-24);
+    }
+
+  }
+
+  @media (max-width: 480px) {
+    .page-hero {
+      min-height: 55vh;
+    }
+
+  }
+
+  @media (max-width: 768px) {
+    .page-hero {
+      align-items: flex-end;
+    }
+
+    .page-hero-body {
+      width: calc(100% - 3rem);
+      margin-inline: var(--space-24);
+      padding: var(--space-96) 0 var(--space-48);
+    }
+
+    .page-hero-line {
+      font-size: var(--display-96);
+    }
+
+    .page-hero-sub {
+      font-size: var(--text-16); margin-bottom: var(--space-24);
+    }
+
+  }
+  .page-hero {
+    isolation: isolate;
+  }
+
+  .page-hero-media {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .page-hero-media picture,
+  .page-hero-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .page-hero-img {
+    object-fit: cover;
+    object-position: center top;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.page_hero.name",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:sections.page_hero.settings.image"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "t:sections.page_hero.settings.mobile_image"
+    },
+    {
+      "type": "text",
+      "id": "line_1",
+      "label": "t:sections.page_hero.settings.line_1",
+      "default": "Pure ritual."
+    },
+    {
+      "type": "text",
+      "id": "line_2",
+      "label": "t:sections.page_hero.settings.line_2",
+      "default": "Real results."
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "t:sections.page_hero.settings.subtitle",
+      "default": "We create botanical skincare that feels sensorial, performs clinically, and fits real life."
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.page_hero.presets.name"
+    }
+  ]
+}
+{% endschema %}

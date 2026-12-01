@@ -1,0 +1,21 @@
+{
+  "type": "custom.cart",
+  "name": "t:sections.cart_drawer.group",
+  "sections": {
+    "cart_drawer": {
+      "type": "cart-drawer",
+      "settings": {
+        "empty_heading": "Your bag is light",
+        "empty_text": "Every ritual begins with a single step.",
+        "show_rewards": false,
+        "rewards_congrats": "Congratulations! You've unlocked the final reward.",
+        "show_upsell": true,
+        "upsell_title": "Complete the Ritual",
+        "show_terms": false
+      }
+    }
+  },
+  "order": [
+    "cart_drawer"
+  ]
+}

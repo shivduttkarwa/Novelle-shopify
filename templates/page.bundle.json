@@ -1,0 +1,101 @@
+{
+  "sections": {
+    "hero": {
+      "type": "bundle-hero",
+      "settings": {
+        "eyebrow": "Curated with intention",
+        "title": "Bundles & gift sets",
+        "description": "Rituals designed to work together — with a saving on the individual prices."
+      }
+    },
+    "sets": {
+      "type": "bundle-sets",
+      "blocks": {
+        "bundle_1": {
+          "type": "bundle",
+          "settings": {
+            "eyebrow": "Best Seller",
+            "name": "The Morning Ritual",
+            "description": "A complete AM routine — cleanse, treat and protect. Three products chosen for synergy and results you will feel by day seven."
+          }
+        },
+        "bundle_2": {
+          "type": "bundle",
+          "settings": {
+            "eyebrow": "Fan Favourite",
+            "name": "The Night Repair",
+            "description": "Let your skin recover overnight. Bakuchiol serum, barrier repair oil and a deeply hydrating sleep mask — wake up to visibly plumper skin."
+          }
+        },
+        "bundle_3": {
+          "type": "bundle",
+          "settings": {
+            "eyebrow": "Perfect Gift",
+            "name": "The Glow Edit",
+            "description": "Everything they need for luminous, healthy skin — packaged in our signature gift box with a handwritten card on request."
+          }
+        }
+      },
+      "block_order": [
+        "bundle_1",
+        "bundle_2",
+        "bundle_3"
+      ],
+      "settings": {
+        "eyebrow": "The Sets",
+        "title": "Choose your ritual",
+        "description": "Each set is designed by our formulation team for maximum synergy between products.",
+        "cta_text": "Shop This Set"
+      }
+    },
+    "gifting": {
+      "type": "bundle-gifting",
+      "blocks": {
+        "gift_1": {
+          "type": "gift",
+          "settings": {
+            "icon": "gift",
+            "title": "Complimentary Gift Wrapping",
+            "text": "Every bundle ships in our signature kraft-and-ribbon gift box with tissue paper and a personalised message card — at no extra cost. Add your message at checkout.",
+            "list": "Recycled kraft gift box\nTissue paper & ribbon\nHandwritten message card\nAlways free on bundles"
+          }
+        },
+        "gift_2": {
+          "type": "gift",
+          "settings": {
+            "icon": "card",
+            "title": "E-Gift Cards",
+            "text": "Not sure which set to choose? Give the gift of choice with a Luméa e-gift card — delivered instantly to their inbox in our signature design.",
+            "list": "Available in any amount\nSent instantly by email\nNever expires\nRedeemable on anything",
+            "button_label": "Buy a Gift Card"
+          }
+        }
+      },
+      "block_order": [
+        "gift_1",
+        "gift_2"
+      ],
+      "settings": {
+        "eyebrow": "Gifting",
+        "title": "Made to be given"
+      }
+    },
+    "cta": {
+      "type": "full-screen-cta",
+      "settings": {
+        "label": "Need help choosing?",
+        "heading_start": "The perfect set,\nfor anyone.",
+        "heading_end": "",
+        "button_label": "Get Personalised Advice",
+        "heading_emphasis": "",
+        "button_fallback": "contact"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "sets",
+    "gifting",
+    "cta"
+  ]
+}

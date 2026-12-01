@@ -1,0 +1,174 @@
+{%- doc -%}
+  Renders one journal article card: image, first tag, title, excerpt, and a read link.
+
+  @param {article} article - The article to show.
+  @param {string} [heading_tag] - Heading element for the title. Default h2.
+  @param {boolean} [compact] - Leaves out the date and reading time row, as the related articles do.
+  @param {string} [reveal] - Reveal class on the card. Default reveal--card-js.
+{%- enddoc -%}
+
+{%- liquid
+  assign heading_tag = heading_tag | default: 'h2'
+  assign reveal = reveal | default: 'reveal--card-js'
+  assign read_minutes = article.content | strip_html | split: ' ' | size | divided_by: 200.0 | round | at_least: 1
+-%}
+
+<article class="blog-card reveal-js {{ reveal }}">
+  <a href="{{ article.url }}" class="blog-card-img-wrap" tabindex="-1" aria-label="{{ article.title | escape }}">
+    {%- if article.image != blank -%}
+      {{
+        article.image
+        | image_url: width: 900
+        | image_tag:
+          widths: '300, 450, 600, 750, 900',
+          sizes: '(min-width: 1025px) 33vw, (min-width: 769px) 50vw, 100vw',
+          alt: article.image.alt,
+          loading: 'lazy',
+          class: 'blog-card-img'
+      }}
+    {%- else -%}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'blog-card-img blog-card-placeholder' }}
+    {%- endif -%}
+  </a>
+  <div class="blog-card-body">
+    {%- if article.tags.size > 0 -%}
+      <p class="blog-card-cat">{{ article.tags.first | escape }}</p>
+    {%- endif -%}
+    <{{ heading_tag }} class="blog-card-title">
+      <a href="{{ article.url }}">{{ article.title | escape }}</a>
+    </{{ heading_tag }}>
+    <p class="blog-card-excerpt">{{ article.excerpt_or_content | strip_html | truncatewords: 18, '…' }}</p>
+    {%- if compact -%}
+      <a href="{{ article.url }}" class="blog-card-link">
+        {{- 'blog.read' | t -}}
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" focusable="false"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </a>
+    {%- else -%}
+      <div class="blog-card-footer">
+        <div class="blog-card-meta">
+          <span class="blog-card-date">{{ article.published_at | time_tag: format: 'abbreviated_date' }}</span>
+          <span aria-hidden="true">&middot;</span>
+          <span class="blog-card-read">{{ 'blog.read_time' | t: minutes: read_minutes }}</span>
+        </div>
+        <a href="{{ article.url }}" class="blog-card-link">
+          {{- 'blog.read' | t -}}
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" focusable="false"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+      </div>
+    {%- endif -%}
+  </div>
+</article>
+
+{% stylesheet %}
+  .blog-card {
+    background: var(--surface);
+    border: 0.0625rem solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: box-shadow 0.2s, transform 0.2s;
+  }
+
+  .blog-card:hover {
+    box-shadow: 0 0.75rem 3rem rgba(var(--ink-rgb), 0.08);
+    transform: translateY(-0.1875rem);
+  }
+
+  .blog-card-img-wrap {
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 5 / 3;
+    background: linear-gradient(145deg, var(--surface-dark) 0%, var(--accent-hover) 120%);
+  }
+
+  .blog-card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s ease;
+  }
+
+  .blog-card:hover .blog-card-img {
+    transform: scale(1.04);
+  }
+
+  .blog-card-body {
+    padding: var(--space-24);
+  }
+
+  .blog-card-cat {
+    margin: 0 0 var(--space-8);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent-dark);
+  }
+
+  .blog-card-title {
+    margin: 0 0 var(--space-12);
+    font-family: var(--font-heading);
+    font-size: var(--text-20);
+    font-weight: var(--weight-regular);
+    letter-spacing: -0.02em;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .blog-card-title a {
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .blog-card-title a:hover {
+    color: var(--accent-dark);
+  }
+
+  .blog-card-excerpt {
+    margin: 0 0 var(--space-16);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  .blog-card-footer {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-12);
+    padding-top: var(--space-16);
+    border-top: 0.0625rem solid var(--border);
+  }
+
+  .blog-card-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    flex-wrap: wrap;
+  }
+
+  .blog-card-date,
+  .blog-card-read {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    color: var(--muted);
+  }
+
+  .blog-card-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    color: var(--text);
+    text-decoration: none;
+    transition: color 0.18s;
+  }
+
+  .blog-card-link:hover {
+    color: var(--accent-dark);
+  }
+{% endstylesheet %}

@@ -1,0 +1,30 @@
+{%- if page.content != blank -%}
+  <div class="page-content">
+    <div class="page-content-inner rte">
+      {{ page.content }}
+    </div>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .page-content {
+    padding: var(--space-48) var(--space-24);
+  }
+
+  .page-content-inner {
+    max-width: 48rem;
+    margin: 0 auto;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.page_content.name",
+  "settings": [],
+  "presets": [
+    {
+      "name": "t:sections.page_content.presets.name"
+    }
+  ]
+}
+{% endschema %}

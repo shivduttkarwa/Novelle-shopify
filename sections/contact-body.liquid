@@ -1,0 +1,736 @@
+{%- liquid
+  assign s = section.settings
+  assign support_email = s.email | default: shop.email
+  assign subject_options = s.subject_options | newline_to_br | strip_newlines | split: '<br />'
+  assign form_id = 'ContactForm-' | append: section.id
+-%}
+
+<div class="contact-body">
+  <div class="contact-body-inner">
+    <div class="contact-form-col reveal-js reveal--static-js">
+      <div class="contact-card">
+        <contact-form>
+          {%- form 'contact', id: form_id, class: 'contact-form' -%}
+            {%- if form.posted_successfully? -%}
+              <div class="contact-success" role="status">
+                <div class="contact-success-icon">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                {%- if s.success_title != blank -%}
+                  <h2 class="contact-success-title">{{ s.success_title | escape }}</h2>
+                {%- endif -%}
+                {%- if s.success_text != blank -%}
+                  <p class="contact-success-text">{{ s.success_text | escape }}</p>
+                {%- endif -%}
+              </div>
+            {%- else -%}
+              {%- if form.errors -%}
+                <div class="contact-errors" role="alert" tabindex="-1">
+                  {%- for error in form.errors -%}
+                    {%- if error == 'form' -%}
+                      <p>{{ form.errors.messages[error] }}</p>
+                    {%- else -%}
+                      <p>{{ form.errors.translated_fields[error] }} {{ form.errors.messages[error] }}</p>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </div>
+              {%- endif -%}
+
+              {%- if s.form_title != blank -%}
+                <h2 class="contact-card-title">{{ s.form_title | escape }}</h2>
+              {%- endif -%}
+
+              <div class="contact-row contact-row--2col">
+                <div class="contact-field">
+                  <label for="ContactName-{{ section.id }}">{{ s.name_label | escape }} <span aria-hidden="true">*</span></label>
+                  <input
+                    type="text"
+                    id="ContactName-{{ section.id }}"
+                    name="contact[name]"
+                    class="contact-input"
+                    autocomplete="name"
+                    placeholder="{{ s.name_placeholder | escape }}"
+                    value="{{ form.name | escape }}"
+                    required
+                  >
+                </div>
+                <div class="contact-field">
+                  <label for="ContactEmail-{{ section.id }}">{{ s.email_label | escape }} <span aria-hidden="true">*</span></label>
+                  <input
+                    type="email"
+                    id="ContactEmail-{{ section.id }}"
+                    name="contact[email]"
+                    class="contact-input"
+                    autocomplete="email"
+                    placeholder="{{ s.email_placeholder | escape }}"
+                    value="{{ form.email | escape }}"
+                    required
+                  >
+                </div>
+              </div>
+
+              {%- if subject_options.size > 0 and subject_options.first != blank -%}
+                <div class="contact-field">
+                  <label for="ContactSubject-{{ section.id }}">{{ s.subject_label | escape }}</label>
+                  <select id="ContactSubject-{{ section.id }}" name="contact[subject]" class="contact-input contact-select">
+                    <option value="">{{ s.subject_placeholder | escape }}</option>
+                    {%- for option in subject_options -%}
+                      {%- assign option_text = option | strip -%}
+                      {%- if option_text != blank -%}
+                        <option value="{{ option_text | escape }}">{{ option_text | escape }}</option>
+                      {%- endif -%}
+                    {%- endfor -%}
+                  </select>
+                </div>
+              {%- endif -%}
+
+              <div class="contact-field">
+                <label for="ContactMessage-{{ section.id }}">{{ s.message_label | escape }} <span aria-hidden="true">*</span></label>
+                <textarea
+                  id="ContactMessage-{{ section.id }}"
+                  name="contact[body]"
+                  class="contact-input contact-textarea"
+                  rows="5"
+                  placeholder="{{ s.message_placeholder | escape }}"
+                  required
+                >{{ form.body | escape }}</textarea>
+              </div>
+
+              <button type="submit" class="btn btn-black">
+                {{- s.button_text | escape }}
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </button>
+            {%- endif -%}
+          {%- endform -%}
+        </contact-form>
+      </div>
+    </div>
+
+    <div class="contact-info-col">
+      <div class="contact-info-card reveal-js reveal--static-js">
+        {%- if s.care_title != blank -%}
+          <h3 class="contact-info-title">{{ s.care_title | escape }}</h3>
+        {%- endif -%}
+        {%- if support_email != blank -%}
+          <div class="contact-info-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            <div>
+              <p class="contact-info-label">{{ s.email_info_label | escape }}</p>
+              <a href="mailto:{{ support_email | escape }}" class="contact-info-value">{{ support_email | escape }}</a>
+            </div>
+          </div>
+        {%- endif -%}
+        {%- if s.response_value != blank -%}
+          <div class="contact-info-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <div>
+              <p class="contact-info-label">{{ s.response_label | escape }}</p>
+              <p class="contact-info-value">{{ s.response_value | escape }}</p>
+            </div>
+          </div>
+        {%- endif -%}
+        {%- if s.hours_value != blank -%}
+          <div class="contact-info-item">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <div>
+              <p class="contact-info-label">{{ s.hours_label | escape }}</p>
+              <p class="contact-info-value">{{ s.hours_value | escape }}</p>
+            </div>
+          </div>
+        {%- endif -%}
+      </div>
+
+      {%- if section.blocks.size > 0 -%}
+        <div class="contact-info-card contact-info-card--dark reveal-js reveal--static-js">
+          {%- if s.quick_title != blank -%}
+            <h3 class="contact-info-title contact-info-title--light">{{ s.quick_title | escape }}</h3>
+          {%- endif -%}
+          <div class="contact-quick-links">
+            {%- for block in section.blocks -%}
+              {%- if block.settings.label != blank -%}
+                {%- liquid
+                  case forloop.index
+                    when 1
+                      assign fallback = pages.faq.url
+                    when 2
+                      assign fallback = routes.account_url
+                    else
+                      assign fallback = routes.all_products_collection_url
+                  endcase
+                  assign link = block.settings.link | default: fallback | default: routes.root_url
+                -%}
+                <a href="{{ link }}" class="contact-quick-link" {{ block.shopify_attributes }}>
+                  <span>{{ block.settings.label | escape }}</span>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+                </a>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+<script src="{{ 'contact-form.js' | asset_url }}" type="module"></script>
+
+{% stylesheet %}
+  .contact-body {
+    padding: var(--space-64) 0 var(--space-96);
+  }
+
+  .contact-body-inner {
+    width: min(100% - 3rem, var(--container));
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: 1fr 23.75rem;
+    gap: var(--space-48);
+    align-items: start;
+  }
+
+  .contact-card {
+    background: var(--surface);
+    border: 0.0625rem solid var(--border);
+    border-radius: var(--radius);
+    padding: var(--space-40);
+  }
+
+  .contact-card-title {
+    margin: 0 0 var(--space-32);
+    font-family: var(--font-heading);
+    font-size: var(--text-24);
+    font-weight: var(--weight-regular);
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .contact-row--2col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-16);
+  }
+
+  .contact-field {
+    margin-bottom: var(--space-20);
+  }
+
+  .contact-field label {
+    display: block;
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-bottom: var(--space-8);
+  }
+
+  .contact-field label span {
+    color: var(--accent-dark);
+  }
+
+  .contact-input {
+    width: 100%;
+    border: 0.0625rem solid rgba(var(--ink-rgb), 0.5);
+    border-radius: var(--radius);
+    padding: var(--space-12) var(--space-16);
+    font-family: var(--font-body);
+    font-size: var(--text-16);
+    color: var(--text);
+    background: var(--bg);
+    outline: 0.125rem solid transparent;
+    transition: border-color 0.18s, box-shadow 0.18s;
+    box-sizing: border-box;
+  }
+
+  .contact-input:focus {
+    border-color: var(--accent-dark);
+    box-shadow: none;
+    background: var(--surface);
+  }
+
+  .contact-select {
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.875rem center;
+    padding-right: var(--space-40);
+  }
+
+  .contact-select-native {
+    position: absolute;
+    width: 0.0625rem;
+    height: 0.0625rem;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .contact-select-ui {
+    position: relative;
+    z-index: 5;
+  }
+
+  .contact-select-button {
+    width: 100%;
+    min-height: 3.5rem;
+    border: 0.0625rem solid rgba(var(--ink-rgb), 0.5);
+    border-radius: var(--radius);
+    padding: var(--space-12) var(--space-16);
+    font-family: var(--font-body);
+    font-size: var(--text-16);
+    color: var(--text);
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-16);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.18s, background-color 0.18s;
+  }
+
+  .contact-select-button:focus,
+  .contact-select-button:focus-visible {
+    outline: none;
+    border-color: var(--accent-dark);
+    background: var(--surface);
+  }
+
+  .contact-select-icon {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-right: 0.09375rem solid var(--muted);
+    border-bottom: 0.09375rem solid var(--muted);
+    transform: rotate(45deg) translateY(-0.125rem);
+    transition: transform 0.18s, border-color 0.18s;
+    flex: 0 0 auto;
+  }
+
+  .contact-select-ui.is-open .contact-select-button {
+    border-color: var(--accent-dark);
+    background: var(--surface);
+  }
+
+  .contact-select-ui.is-open .contact-select-icon {
+    border-color: var(--accent-dark);
+    transform: rotate(225deg) translate(-0.125rem, -0.125rem);
+  }
+
+  .contact-select-list {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 0.375rem);
+    display: none;
+    max-height: 15rem;
+    overflow-y: auto;
+    padding: var(--space-8);
+    background: var(--surface);
+    border: 0.0625rem solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: 0 1rem 2.5rem rgba(var(--ink-rgb), 0.12);
+  }
+
+  .contact-select-ui.is-open .contact-select-list {
+    display: block;
+  }
+
+  .contact-select-option {
+    display: block;
+    width: 100%;
+    border: 0;
+    border-radius: var(--radius);
+    padding: var(--space-12) var(--space-16);
+    background: transparent;
+    font-family: var(--font-body);
+    font-size: var(--text-16);
+    line-height: 1.3;
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .contact-select-option:hover,
+  .contact-select-option:focus,
+  .contact-select-option:focus-visible {
+    outline: none;
+    background: rgba(var(--accent-rgb), 0.08);
+    color: var(--accent-dark);
+  }
+
+  .contact-select-option.is-selected {
+    background: var(--text);
+    color: var(--on-dark-cream);
+  }
+
+  .contact-textarea {
+    resize: vertical;
+    min-height: 7.5rem;
+    line-height: 1.6;
+  }
+
+  .contact-errors {
+    background: var(--error-surface);
+    border: 0.0625rem solid #fca5a5;
+    border-radius: var(--radius);
+    padding: var(--space-16) var(--space-20);
+    margin-bottom: var(--space-20);
+  }
+
+  .contact-errors p {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    color: var(--error);
+  }
+
+  .contact-success {
+    text-align: center;
+    padding: var(--space-40) 0;
+  }
+
+  .contact-success-icon {
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    background: var(--success-surface);
+    border: 0.0625rem solid #86efac;
+    color: var(--success);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto var(--space-20);
+  }
+
+  .contact-success-title {
+    margin: 0 0 var(--space-12);
+    font-family: var(--font-heading);
+    font-size: var(--text-24);
+    font-weight: var(--weight-regular);
+    color: var(--text);
+  }
+
+  .contact-success-text {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: var(--text-16);
+    color: var(--muted);
+  }
+
+  .contact-info-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-20);
+  }
+
+  .contact-info-card {
+    background: var(--surface);
+    border: 0.0625rem solid var(--border);
+    border-radius: var(--radius);
+    padding: var(--space-32);
+  }
+
+  .contact-info-card--dark {
+    background: var(--text);
+    border-color: var(--text);
+  }
+
+  .contact-info-title {
+    margin: 0 0 var(--space-24);
+    font-family: var(--font-heading);
+    font-size: var(--text-20);
+    font-weight: var(--weight-regular);
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .contact-info-title--light {
+    color: var(--on-dark-strong);
+  }
+
+  .contact-info-item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-16);
+    margin-bottom: var(--space-20);
+  }
+
+  .contact-info-item:last-child {
+    margin-bottom: 0;
+  }
+
+  .contact-info-item svg {
+    color: var(--accent-dark);
+    flex-shrink: 0;
+    margin-top: var(--space-4);
+  }
+
+  .contact-info-label {
+    font-family: var(--font-body);
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 var(--space-4);
+  }
+
+  .contact-info-value {
+    font-family: var(--font-body);
+    font-size: var(--text-16);
+    font-weight: var(--weight-medium);
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  a.contact-info-value:hover {
+    color: var(--accent-dark);
+  }
+
+  .contact-quick-links {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .contact-quick-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-12) 0;
+    border-bottom: 0.0625rem solid rgba(var(--white-rgb), 0.1);
+    font-family: var(--font-body);
+    font-size: var(--text-16);
+    font-weight: var(--weight-medium);
+    color: rgba(var(--white-rgb), 0.75);
+    text-decoration: none;
+    transition: color 0.18s;
+  }
+
+  .contact-quick-link:last-child {
+    border-bottom: none;
+  }
+
+  .contact-quick-link:hover {
+    color: var(--on-dark-strong);
+  }
+
+  .contact-quick-link svg {
+    color: rgba(var(--white-rgb), 0.35);
+  }
+
+  @media (max-width: 1024px) {
+    .contact-body-inner {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .contact-card {
+      padding: var(--space-32) var(--space-24);
+    }
+
+    .contact-row--2col {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .contact-info-label {
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.1em;
+  }
+
+  .contact-input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  contact-form {
+    display: block;
+  }
+
+  .contact-errors:focus {
+    outline: none;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.contact_body.name",
+  "tag": "section",
+  "class": "contact-body-section",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "text",
+      "id": "form_title",
+      "label": "t:sections.contact_body.settings.form_title.label",
+      "default": "Send a Message"
+    },
+    {
+      "type": "text",
+      "id": "name_label",
+      "label": "t:sections.contact_body.settings.name_label.label",
+      "default": "Your name"
+    },
+    {
+      "type": "text",
+      "id": "name_placeholder",
+      "label": "t:sections.contact_body.settings.name_placeholder.label",
+      "default": "Jane Doe"
+    },
+    {
+      "type": "text",
+      "id": "email_label",
+      "label": "t:sections.contact_body.settings.email_label.label",
+      "default": "Email address"
+    },
+    {
+      "type": "text",
+      "id": "email_placeholder",
+      "label": "t:sections.contact_body.settings.email_placeholder.label",
+      "default": "you@example.com"
+    },
+    {
+      "type": "text",
+      "id": "subject_label",
+      "label": "t:sections.contact_body.settings.subject_label.label",
+      "default": "Subject"
+    },
+    {
+      "type": "text",
+      "id": "subject_placeholder",
+      "label": "t:sections.contact_body.settings.subject_placeholder.label",
+      "default": "Select a topic..."
+    },
+    {
+      "type": "textarea",
+      "id": "subject_options",
+      "label": "t:sections.contact_body.settings.subject_options.label",
+      "default": "Order enquiry\nProduct recommendation\nReturns & exchanges\nPartnership\nOther",
+      "info": "t:sections.contact_body.settings.subject_options.info"
+    },
+    {
+      "type": "text",
+      "id": "message_label",
+      "label": "t:sections.contact_body.settings.message_label.label",
+      "default": "Message"
+    },
+    {
+      "type": "text",
+      "id": "message_placeholder",
+      "label": "t:sections.contact_body.settings.message_placeholder.label",
+      "default": "Tell us how we can help..."
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "t:sections.contact_body.settings.button_text.label",
+      "default": "Send Message"
+    },
+    {
+      "type": "text",
+      "id": "success_title",
+      "label": "t:sections.contact_body.settings.success_title.label",
+      "default": "Message sent!"
+    },
+    {
+      "type": "text",
+      "id": "success_text",
+      "label": "t:sections.contact_body.settings.success_text.label",
+      "default": "Thank you for reaching out. We will be in touch within 24 hours."
+    },
+    {
+      "type": "text",
+      "id": "care_title",
+      "label": "t:sections.contact_body.settings.care_title.label",
+      "default": "Customer Care"
+    },
+    {
+      "type": "text",
+      "id": "email_info_label",
+      "label": "t:sections.contact_body.settings.email_info_label.label",
+      "default": "Email"
+    },
+    {
+      "type": "text",
+      "id": "email",
+      "label": "t:sections.contact_body.settings.email.label",
+      "info": "t:sections.contact_body.settings.email.info"
+    },
+    {
+      "type": "text",
+      "id": "response_label",
+      "label": "t:sections.contact_body.settings.response_label.label",
+      "default": "Response time"
+    },
+    {
+      "type": "text",
+      "id": "response_value",
+      "label": "t:sections.contact_body.settings.response_value.label",
+      "default": "Within 24 hours"
+    },
+    {
+      "type": "text",
+      "id": "hours_label",
+      "label": "t:sections.contact_body.settings.hours_label.label",
+      "default": "Hours"
+    },
+    {
+      "type": "text",
+      "id": "hours_value",
+      "label": "t:sections.contact_body.settings.hours_value.label",
+      "default": "Mon–Fri, 9am–6pm AEST"
+    },
+    {
+      "type": "text",
+      "id": "quick_title",
+      "label": "t:sections.contact_body.settings.quick_title.label",
+      "default": "Quick Links"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "quick_link",
+      "name": "t:sections.contact_body.blocks.quick_link.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "t:sections.contact_body.blocks.quick_link.settings.label.label"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "t:sections.contact_body.blocks.quick_link.settings.link.label",
+          "info": "t:sections.contact_body.blocks.quick_link.settings.link.info"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.contact_body.presets.name",
+      "blocks": [
+        {
+          "type": "quick_link",
+          "settings": {
+            "label": "Browse FAQs"
+          }
+        },
+        {
+          "type": "quick_link",
+          "settings": {
+            "label": "Track your order"
+          }
+        },
+        {
+          "type": "quick_link",
+          "settings": {
+            "label": "Shop the Collection"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

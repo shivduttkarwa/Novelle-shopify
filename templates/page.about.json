@@ -1,0 +1,212 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "page-hero",
+      "settings": {
+        "line_1": "Pure ritual.",
+        "line_2": "Real results.",
+        "subtitle": "We create botanical skincare that feels sensorial, performs clinically, and fits real life."
+      }
+    },
+    "content": {
+      "type": "page-content",
+      "settings": {}
+    },
+    "manifesto": {
+      "type": "about-manifesto",
+      "settings": {
+        "quote": "The most transformative skincare is the kind you actually look forward to. Not a routine — a ritual.",
+        "cite": "Sophie Laurent, Founder & Cosmetic Chemist"
+      }
+    },
+    "stats": {
+      "type": "about-stats",
+      "settings": {},
+      "blocks": {
+        "stat_1": {
+          "type": "stat",
+          "settings": {
+            "number": "48+",
+            "label": "Botanical actives",
+            "outline": false
+          }
+        },
+        "stat_2": {
+          "type": "stat",
+          "settings": {
+            "number": "12",
+            "label": "Countries sourced",
+            "outline": true
+          }
+        },
+        "stat_3": {
+          "type": "stat",
+          "settings": {
+            "number": "100%",
+            "label": "Clean formulas",
+            "outline": false
+          }
+        },
+        "stat_4": {
+          "type": "stat",
+          "settings": {
+            "number": "2018",
+            "label": "Founded in Paris",
+            "outline": true
+          }
+        }
+      },
+      "block_order": [
+        "stat_1",
+        "stat_2",
+        "stat_3",
+        "stat_4"
+      ]
+    },
+    "story": {
+      "type": "about-story",
+      "settings": {
+        "badge_text": "Founded in Paris — 2018",
+        "founder_kicker": "Founder",
+        "founder_name": "Sophie Laurent",
+        "founder_role": "Founder & Cosmetic Chemist"
+      },
+      "blocks": {
+        "panel_1": {
+          "type": "panel",
+          "settings": {
+            "label": "The Beginning",
+            "heading": "A skincare line rooted in botanical science",
+            "text": "Luméa was born in a small Paris apartment, from years of frustration with formulas full of synthetic fillers and empty promises. Our founder, a trained cosmetic chemist, set out to create a line where every single ingredient earns its place.",
+            "link_label": "Explore formulas"
+          }
+        },
+        "panel_2": {
+          "type": "panel",
+          "settings": {
+            "label": "Our Process",
+            "heading": "From field to formula",
+            "text": "We partner directly with farmers and distilleries across twelve countries — from Bulgarian rose valleys to Japanese forest bathing reserves — to source actives that are as potent as they are pure.",
+            "text_2": "Every formula is stress-tested at the cellular level before it reaches you, with clinically measurable results visible within 28 days."
+          }
+        }
+      },
+      "block_order": [
+        "panel_1",
+        "panel_2"
+      ]
+    },
+    "values": {
+      "type": "about-values",
+      "settings": {
+        "eyebrow": "What We Stand For",
+        "heading": "Three principles. Every decision."
+      },
+      "blocks": {
+        "value_1": {
+          "type": "value",
+          "settings": {
+            "heading": "Botanical Purity",
+            "text": "We exclude over 1,400 controversial ingredients. If it isn't found in nature or proven safe by independent research, it doesn't enter our lab."
+          }
+        },
+        "value_2": {
+          "type": "value",
+          "settings": {
+            "heading": "Scientific Precision",
+            "text": "Botanicals alone are not enough. Each formula is stress-tested at the cellular level to deliver clinically measurable results — visible within 28 days."
+          }
+        },
+        "value_3": {
+          "type": "value",
+          "settings": {
+            "heading": "Mindful Luxury",
+            "text": "Premium should not cost the planet. We use ocean-bound glass packaging, carbon-neutral shipping, and donate 1% of every sale to reforestation."
+          }
+        }
+      },
+      "block_order": [
+        "value_1",
+        "value_2",
+        "value_3"
+      ]
+    },
+    "ingredients": {
+      "type": "about-ingredients",
+      "settings": {
+        "eyebrow": "Ingredient Philosophy",
+        "heading": "Pure by design.",
+        "description": "48 botanical actives, sourced from twelve countries, formulated without compromise.",
+        "bullets": "No synthetic fragrance\nNo parabens or sulfates\nCruelty-free formulation standard\nSustainably sourced, traceable supply chain"
+      },
+      "blocks": {
+        "ingredient_1": {
+          "type": "ingredient",
+          "settings": {
+            "name": "Bulgarian Rose Otto",
+            "description": "Sourced from the Rose Valley at peak bloom. 3.5 tonnes of petals yield one kilogram of oil."
+          }
+        },
+        "ingredient_2": {
+          "type": "ingredient",
+          "settings": {
+            "name": "Bakuchiol",
+            "description": "Nature's retinol alternative. Clinically proven to reduce fine lines without sensitivity."
+          }
+        },
+        "ingredient_3": {
+          "type": "ingredient",
+          "settings": {
+            "name": "Snow Mushroom",
+            "description": "Japanese forest extract. Holds 500× its weight in water — superior to hyaluronic acid."
+          }
+        }
+      },
+      "block_order": [
+        "ingredient_1",
+        "ingredient_2",
+        "ingredient_3"
+      ]
+    },
+    "press": {
+      "type": "about-press",
+      "settings": {
+        "label": "As Featured In",
+        "publications": "The Beauty Edit\nModern Ritual\nSkin Journal\nThe Glow Report\nBotanical Living\nDaily Formulas\nThe Wellness Review"
+      }
+    },
+    "cta": {
+      "type": "full-screen-cta",
+      "settings": {
+        "label": "Begin Your Ritual",
+        "button_label": "Shop All Products",
+        "button_2_label": "Get In Touch",
+        "heading_start": "Your ritual awaits.",
+        "heading_emphasis": "",
+        "heading_end": "",
+        "button_fallback": "products",
+        "button_2_fallback": "contact"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "content",
+    "manifesto",
+    "stats",
+    "story",
+    "values",
+    "ingredients",
+    "press",
+    "cta"
+  ]
+}

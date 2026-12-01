@@ -1,0 +1,65 @@
+{
+  "sections": {
+    "hero": {
+      "type": "contact-hero",
+      "settings": {
+        "eyebrow": "We'd Love to Hear From You",
+        "title": "Get in Touch"
+      }
+    },
+    "main": {
+      "type": "contact-body",
+      "blocks": {
+        "quick_link_1": {
+          "type": "quick_link",
+          "settings": {
+            "label": "Browse FAQs"
+          }
+        },
+        "quick_link_2": {
+          "type": "quick_link",
+          "settings": {
+            "label": "Track your order"
+          }
+        },
+        "quick_link_3": {
+          "type": "quick_link",
+          "settings": {
+            "label": "Shop the Collection"
+          }
+        }
+      },
+      "block_order": [
+        "quick_link_1",
+        "quick_link_2",
+        "quick_link_3"
+      ],
+      "settings": {
+        "form_title": "Send a Message",
+        "name_label": "Your name",
+        "name_placeholder": "Jane Doe",
+        "email_label": "Email address",
+        "email_placeholder": "you@example.com",
+        "subject_label": "Subject",
+        "subject_placeholder": "Select a topic...",
+        "subject_options": "Order enquiry\nProduct recommendation\nReturns & exchanges\nPartnership\nOther",
+        "message_label": "Message",
+        "message_placeholder": "Tell us how we can help...",
+        "button_text": "Send Message",
+        "success_title": "Message sent!",
+        "success_text": "Thank you for reaching out. We will be in touch within 24 hours.",
+        "care_title": "Customer Care",
+        "email_info_label": "Email",
+        "response_label": "Response time",
+        "response_value": "Within 24 hours",
+        "hours_label": "Hours",
+        "hours_value": "Mon–Fri, 9am–6pm AEST",
+        "quick_title": "Quick Links"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "main"
+  ]
+}

@@ -1,0 +1,69 @@
+{%- doc -%}
+  Renders the delivery estimate: the free delivery message, the arrival window counted in business days, and the time left to order for dispatch, all in the store's time zone. The browser recalculates the dates and the time left, so a cached page stays correct.
+
+  @param {string} id - Element ID, refreshed when the variant changes.
+  @param {string} [attributes] - Theme editor attributes of the block.
+  @param {string} [heading] - Free delivery message.
+  @param {boolean} [show_arrival] - Show the estimated arrival dates.
+  @param {number} min_days - Fastest delivery in business days.
+  @param {number} max_days - Slowest delivery in business days.
+  @param {boolean} [show_cutoff] - Show the time left to order for dispatch.
+  @param {number} cutoff_hour - Order cut-off hour, 0 to 23, in the store's time zone.
+{%- enddoc -%}
+
+{%- liquid
+  assign max_days = max_days | at_least: min_days
+  assign now_s = 'now' | date: '%s' | plus: 0
+  assign from_s = now_s
+  assign to_s = now_s
+  assign counted = 0
+  for i in (1..90)
+    if counted >= max_days
+      break
+    endif
+    assign to_s = to_s | plus: 86400
+    assign weekday = to_s | date: '%u' | plus: 0
+    if weekday < 6
+      assign counted = counted | plus: 1
+      if counted == min_days
+        assign from_s = to_s
+      endif
+    endif
+  endfor
+  assign from_label = from_s | date: '%a, %-d %b'
+  assign to_label = to_s | date: '%a, %-d %b'
+  assign from_day = from_s | date: '%Y-%m-%d'
+  assign to_day = to_s | date: '%Y-%m-%d'
+-%}
+<pdp-delivery
+  class="pdp-delivery"
+  id="{{ id }}"
+  data-pdp-swap
+  data-offset="{{ 'now' | date: '%z' }}"
+  data-min-days="{{ min_days }}"
+  data-max-days="{{ max_days }}"
+  data-cutoff-hour="{{ cutoff_hour }}"
+  data-label-one="{{ 'products.product.arrives' | t: date: '[from]' | escape }}"
+  data-label-range="{{ 'products.product.arrives_range' | t: from: '[from]', to: '[to]' | escape }}"
+  data-label-today="{{ 'products.product.cutoff_today' | t: time: '[time]' | escape }}"
+  data-label-tomorrow="{{ 'products.product.cutoff_tomorrow' | t: time: '[time]' | escape }}"
+  data-label-hours="{{ 'products.product.time_hours' | t: hours: '[hours]', minutes: '[minutes]' | escape }}"
+  data-label-minutes="{{ 'products.product.time_minutes' | t: minutes: '[minutes]' | escape }}"
+  {{ attributes }}
+>
+  {%- if heading != blank -%}
+    <strong>{{ heading | escape }}</strong>
+  {%- endif -%}
+  {%- if show_arrival -%}
+    <span class="pdp-delivery-eta" data-eta>
+      {%- if from_day == to_day -%}
+        {{- 'products.product.arrives' | t: date: from_label -}}
+      {%- else -%}
+        {{- 'products.product.arrives_range' | t: from: from_label, to: to_label -}}
+      {%- endif -%}
+    </span>
+  {%- endif -%}
+  {%- if show_cutoff -%}
+    <span class="pdp-cutoff" data-cutoff></span>
+  {%- endif -%}
+</pdp-delivery>

@@ -87,6 +87,13 @@
         "new_days": "New for",
         "new_collection": "New badge link"
       }
+    },
+    "breadcrumbs": {
+      "name": "Breadcrumbs",
+      "settings": {
+        "show": "Show breadcrumbs",
+        "show_info": "Shows the trail on every page except the home page"
+      }
     }
   },
   "sections": {
@@ -349,7 +356,9 @@
         "button_label": "Button label",
         "button_link": "Button link",
         "button_2_label": "Second button label",
-        "button_2_link": "Second button link"
+        "button_2_link": "Second button link",
+        "fallback": "Default link",
+        "fallback_info": "Used when the link is empty"
       },
       "blocks": {
         "hotspot": {
@@ -363,6 +372,10 @@
       },
       "presets": {
         "name": "Fullscreen call to action"
+      },
+      "options": {
+        "all_products": "All products",
+        "contact_page": "Contact page"
       }
     },
     "latest": {
@@ -633,6 +646,1118 @@
         "categories_menu": "Categories menu",
         "categories_menu_info": "Leave empty to list every collection that has products. Add or remove filters in the Search and Discovery app."
       }
+    },
+    "not_found": {
+      "name": "Not found",
+      "settings": {
+        "eyebrow": "Eyebrow",
+        "heading": "Heading",
+        "text": "Text",
+        "primary_label": "Primary button label",
+        "secondary_label": "Secondary button label"
+      }
+    },
+    "password": {
+      "name": "Password",
+      "settings": {
+        "image": "Background image",
+        "logo": "Logo",
+        "eyebrow": "Eyebrow",
+        "heading": "Heading",
+        "heading_info": "Leave empty to use the store name",
+        "text": "Text",
+        "text_info": "Leave empty to use the password page message from your store settings",
+        "show_email_form": "Show email signup",
+        "show_social": "Show social media icons"
+      }
+    },
+    "collections": {
+      "name": "Collections list",
+      "headers": {
+        "banner": "Banner",
+        "grid": "Collections"
+      },
+      "settings": {
+        "image": "Banner image",
+        "mobile_image": "Mobile banner image",
+        "eyebrow": "Eyebrow",
+        "heading": "Heading",
+        "text": "Text",
+        "per_page": "Collections per page"
+      }
+    },
+    "blog": {
+      "name": "Blog",
+      "headers": {
+        "banner": "Banner",
+        "articles": "Articles"
+      },
+      "settings": {
+        "image": "Banner image",
+        "mobile_image": "Mobile banner image",
+        "heading": "Heading",
+        "heading_info": "Shown on the blog page. Filtering by a tag shows the tag name instead.",
+        "subtitle": "Subheading",
+        "articles_per_page": "Articles per page"
+      }
+    },
+    "article": {
+      "name": "Article",
+      "headers": {
+        "banner": "Banner",
+        "related": "Related articles",
+        "comments": "Comments"
+      },
+      "settings": {
+        "image": "Banner image",
+        "mobile_image": "Mobile banner image",
+        "subtitle": "Subheading",
+        "show_related": "Show related articles",
+        "related_heading": "Heading",
+        "comments_per_page": "Comments per page"
+      }
+    },
+    "faq_hero": {
+      "name": "FAQ banner",
+      "settings": {
+        "image": {
+          "label": "Image",
+          "info": "Shown behind the heading. Use a wide image."
+        },
+        "mobile_image": {
+          "label": "Mobile image",
+          "info": "Optional portrait crop for phones."
+        },
+        "eyebrow": {
+          "label": "Eyebrow"
+        },
+        "title": {
+          "label": "Heading"
+        }
+      },
+      "blocks": {},
+      "presets": {
+        "name": "FAQ banner"
+      }
+    },
+    "faq_list": {
+      "name": "FAQ questions",
+      "settings": {
+        "email": {
+          "label": "Support email",
+          "info": "Replaces {email} in answers. Leave empty to use the store email."
+        }
+      },
+      "blocks": {
+        "category": {
+          "name": "Category",
+          "settings": {
+            "label": {
+              "label": "Label"
+            }
+          }
+        },
+        "question": {
+          "name": "Question",
+          "settings": {
+            "question": {
+              "label": "Question"
+            },
+            "answer": {
+              "label": "Answer",
+              "info": "Belongs to the category above it. Use {email} for the support email."
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "FAQ questions"
+      }
+    },
+    "faq_cta": {
+      "name": "FAQ help panel",
+      "settings": {
+        "title": {
+          "label": "Heading"
+        },
+        "text": {
+          "label": "Text"
+        },
+        "button_label": {
+          "label": "Button label"
+        },
+        "button_link": {
+          "label": "Button link",
+          "info": "Leave empty to link to the contact page"
+        }
+      },
+      "blocks": {},
+      "presets": {
+        "name": "FAQ help panel"
+      }
+    },
+    "shipping_hero": {
+      "name": "Shipping banner",
+      "settings": {
+        "image": {
+          "label": "Image",
+          "info": "Shown behind the heading. Use a wide image."
+        },
+        "mobile_image": {
+          "label": "Mobile image",
+          "info": "Optional portrait crop for phones."
+        },
+        "eyebrow": {
+          "label": "Eyebrow"
+        },
+        "title": {
+          "label": "Heading"
+        },
+        "description": {
+          "label": "Description"
+        }
+      },
+      "blocks": {},
+      "presets": {
+        "name": "Shipping banner"
+      }
+    },
+    "shipping_methods": {
+      "name": "Shipping options",
+      "settings": {
+        "eyebrow": {
+          "label": "Eyebrow"
+        },
+        "title": {
+          "label": "Heading"
+        },
+        "description": {
+          "label": "Description"
+        },
+        "featured_label": {
+          "label": "Featured label",
+          "info": "Shown on the first option"
+        },
+        "note": {
+          "label": "Note"
+        }
+      },
+      "blocks": {
+        "method": {
+          "name": "Shipping option",
+          "settings": {
+            "icon": {
+              "label": "Icon"
+            },
+            "title": {
+              "label": "Heading"
+            },
+            "text": {
+              "label": "Text"
+            },
+            "time": {
+              "label": "Delivery time"
+            },
+            "price": {
+              "label": "Rate",
+              "info": "Typed text, for example Free or From $19.95"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Shipping options"
+      }
+    },
+    "shipping_returns": {
+      "name": "Shipping returns",
+      "settings": {
+        "eyebrow": {
+          "label": "Eyebrow"
+        },
+        "title": {
+          "label": "Heading"
+        },
+        "text_1": {
+          "label": "First paragraph"
+        },
+        "text_2": {
+          "label": "Second paragraph"
+        }
+      },
+      "blocks": {
+        "step": {
+          "name": "Step",
+          "settings": {
+            "title": {
+              "label": "Heading"
+            },
+            "text": {
+              "label": "Text"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Shipping returns"
+      }
+    },
+    "shipping_faq": {
+      "name": "Shipping questions",
+      "settings": {
+        "eyebrow": {
+          "label": "Eyebrow"
+        },
+        "title": {
+          "label": "Heading"
+        }
+      },
+      "blocks": {
+        "question": {
+          "name": "Question",
+          "settings": {
+            "question": {
+              "label": "Question"
+            },
+            "answer": {
+              "label": "Answer"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Shipping questions"
+      }
+    },
+    "contact_hero": {
+      "name": "Contact banner",
+      "settings": {
+        "image": {
+          "label": "Image",
+          "info": "Shown behind the heading. Use a wide image."
+        },
+        "mobile_image": {
+          "label": "Mobile image",
+          "info": "Optional portrait crop for phones."
+        },
+        "eyebrow": {
+          "label": "Eyebrow"
+        },
+        "title": {
+          "label": "Heading"
+        }
+      },
+      "blocks": {},
+      "presets": {
+        "name": "Contact banner"
+      }
+    },
+    "contact_body": {
+      "name": "Contact form",
+      "settings": {
+        "form_title": {
+          "label": "Form heading"
+        },
+        "name_label": {
+          "label": "Name label"
+        },
+        "name_placeholder": {
+          "label": "Name placeholder"
+        },
+        "email_label": {
+          "label": "Email label"
+        },
+        "email_placeholder": {
+          "label": "Email placeholder"
+        },
+        "subject_label": {
+          "label": "Subject label"
+        },
+        "subject_placeholder": {
+          "label": "Subject placeholder"
+        },
+        "subject_options": {
+          "label": "Subject options",
+          "info": "One option per line"
+        },
+        "message_label": {
+          "label": "Message label"
+        },
+        "message_placeholder": {
+          "label": "Message placeholder"
+        },
+        "button_text": {
+          "label": "Button label"
+        },
+        "success_title": {
+          "label": "Success heading"
+        },
+        "success_text": {
+          "label": "Success text"
+        },
+        "care_title": {
+          "label": "Customer care heading"
+        },
+        "email_info_label": {
+          "label": "Email label in customer care"
+        },
+        "email": {
+          "label": "Support email",
+          "info": "Leave empty to use the store email"
+        },
+        "response_label": {
+          "label": "Response time label"
+        },
+        "response_value": {
+          "label": "Response time"
+        },
+        "hours_label": {
+          "label": "Hours label"
+        },
+        "hours_value": {
+          "label": "Hours"
+        },
+        "quick_title": {
+          "label": "Quick links heading"
+        }
+      },
+      "blocks": {
+        "quick_link": {
+          "name": "Quick link",
+          "settings": {
+            "label": {
+              "label": "Label"
+            },
+            "link": {
+              "label": "Link",
+              "info": "Leave empty for the default: the FAQ page, the account page, then all products"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Contact form"
+      }
+    },
+    "bundle_hero": {
+      "name": "Bundles banner",
+      "settings": {
+        "image": {
+          "label": "Image",
+          "info": "Shown behind the heading. Use a wide image."
+        },
+        "mobile_image": {
+          "label": "Mobile image",
+          "info": "Optional portrait crop for phones."
+        },
+        "eyebrow": {
+          "label": "Eyebrow"
+        },
+        "title": {
+          "label": "Heading"
+        },
+        "description": {
+          "label": "Description"
+        }
+      },
+      "blocks": {},
+      "presets": {
+        "name": "Bundles banner"
+      }
+    },
+    "bundle_sets": {
+      "name": "Bundle sets",
+      "settings": {
+        "eyebrow": {
+          "label": "Eyebrow"
+        },
+        "title": {
+          "label": "Heading"
+        },
+        "description": {
+          "label": "Description"
+        },
+        "cta_text": {
+          "label": "Button label"
+        }
+      },
+      "blocks": {
+        "bundle": {
+          "name": "Bundle",
+          "settings": {
+            "product": {
+              "label": "Product",
+              "info": "Price, compare-at price, and link come from this product"
+            },
+            "eyebrow": {
+              "label": "Eyebrow"
+            },
+            "name": {
+              "label": "Heading",
+              "info": "Leave empty to use the product title"
+            },
+            "description": {
+              "label": "Description"
+            },
+            "image": {
+              "label": "Image",
+              "info": "Leave empty to use the product image"
+            },
+            "included": {
+              "label": "Included products",
+              "info": "Listed on the card. With no compare-at price, their prices add up to the value."
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Bundle sets"
+      }
+    },
+    "bundle_gifting": {
+      "name": "Gift options",
+      "settings": {
+        "eyebrow": {
+          "label": "Eyebrow"
+        },
+        "title": {
+          "label": "Heading"
+        },
+        "button_link": {
+          "label": "Button link",
+          "info": "Leave empty to link to all products"
+        }
+      },
+      "blocks": {
+        "gift": {
+          "name": "Gift option",
+          "settings": {
+            "icon": {
+              "label": "Icon"
+            },
+            "title": {
+              "label": "Heading"
+            },
+            "text": {
+              "label": "Text"
+            },
+            "list": {
+              "label": "List",
+              "info": "One item per line"
+            },
+            "button_label": {
+              "label": "Button label"
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Gift options"
+      }
+    },
+    "page_hero": {
+      "name": "Page hero",
+      "settings": {
+        "image": "Image",
+        "mobile_image": "Mobile image",
+        "line_1": "Heading",
+        "line_2": "Second heading line",
+        "subtitle": "Subheading"
+      },
+      "presets": {
+        "name": "Page hero"
+      }
+    },
+    "page_content": {
+      "name": "Page content",
+      "settings": {},
+      "presets": {
+        "name": "Page content"
+      }
+    },
+    "page_cta": {
+      "name": "Page call to action",
+      "settings": {
+        "image": "Image",
+        "mobile_image": "Mobile image",
+        "label": "Eyebrow",
+        "heading": "Heading",
+        "button_label": "First button label",
+        "button_link": "First button link",
+        "button_link_info": "Leave empty to link to all products",
+        "button_2_label": "Second button label",
+        "button_2_link": "Second button link",
+        "button_2_link_info": "Leave empty to link to all products"
+      },
+      "presets": {
+        "name": "Page call to action"
+      }
+    },
+    "about_manifesto": {
+      "name": "About manifesto",
+      "settings": {
+        "quote": "Quote",
+        "cite": "Attribution"
+      },
+      "presets": {
+        "name": "About manifesto"
+      }
+    },
+    "about_stats": {
+      "name": "About stats",
+      "settings": {},
+      "blocks": {
+        "stat": {
+          "name": "Stat",
+          "settings": {
+            "number": "Number",
+            "label": "Label",
+            "outline": "Outline number"
+          }
+        }
+      },
+      "presets": {
+        "name": "About stats"
+      }
+    },
+    "about_story": {
+      "name": "About story",
+      "settings": {
+        "image": "Image",
+        "badge_text": "Badge text",
+        "founder_kicker": "Founder label",
+        "founder_name": "Founder name",
+        "founder_role": "Founder role"
+      },
+      "blocks": {
+        "panel": {
+          "name": "Panel",
+          "settings": {
+            "label": "Label",
+            "heading": "Heading",
+            "text": "Text",
+            "text_2": "Second text",
+            "link_label": "Link label",
+            "link": "Link",
+            "link_info": "Leave empty to link to all products"
+          }
+        }
+      },
+      "presets": {
+        "name": "About story"
+      }
+    },
+    "about_values": {
+      "name": "About values",
+      "settings": {
+        "image": "Background image",
+        "eyebrow": "Eyebrow",
+        "heading": "Heading"
+      },
+      "blocks": {
+        "value": {
+          "name": "Value",
+          "settings": {
+            "heading": "Heading",
+            "text": "Text"
+          }
+        }
+      },
+      "presets": {
+        "name": "About values"
+      }
+    },
+    "about_ingredients": {
+      "name": "About ingredients",
+      "settings": {
+        "eyebrow": "Eyebrow",
+        "heading": "Heading",
+        "description": "Description",
+        "bullets": "Checklist",
+        "bullets_info": "One item per line"
+      },
+      "blocks": {
+        "ingredient": {
+          "name": "Ingredient",
+          "settings": {
+            "name": "Name",
+            "description": "Description",
+            "image": "Image"
+          }
+        }
+      },
+      "presets": {
+        "name": "About ingredients"
+      }
+    },
+    "about_press": {
+      "name": "About press",
+      "settings": {
+        "label": "Label",
+        "publications": "Publications",
+        "publications_info": "One name per line"
+      },
+      "presets": {
+        "name": "About press"
+      }
+    },
+    "services_cards": {
+      "name": "Service cards",
+      "settings": {
+        "eyebrow": "Eyebrow",
+        "title": "Heading",
+        "description": "Description",
+        "card_link_text": "Card link label",
+        "link": "Link",
+        "link_info": "Leave empty to link to the contact page"
+      },
+      "blocks": {
+        "service": {
+          "name": "Service",
+          "settings": {
+            "icon": "Icon",
+            "label": "Details",
+            "heading": "Heading",
+            "text": "Text",
+            "image_1": "First image",
+            "image_2": "Second image",
+            "link": "Link",
+            "link_info": "Leave empty to use the section link"
+          }
+        }
+      },
+      "presets": {
+        "name": "Service cards"
+      }
+    },
+    "services_method": {
+      "name": "Service method",
+      "settings": {
+        "eyebrow": "Eyebrow",
+        "title": "Heading"
+      },
+      "blocks": {
+        "step": {
+          "name": "Step",
+          "settings": {
+            "title": "Heading",
+            "description": "Text",
+            "image": "Image"
+          }
+        }
+      },
+      "presets": {
+        "name": "Service method"
+      }
+    },
+    "ingredients_hero": {
+      "name": "Ingredients hero",
+      "settings": {
+        "image": "Image",
+        "mobile_image": "Mobile image",
+        "eyebrow": "Eyebrow",
+        "title": "Heading",
+        "description": "Subheading",
+        "ribbon": "Ribbon words",
+        "ribbon_info": "One word or phrase per line"
+      },
+      "presets": {
+        "name": "Ingredients hero"
+      }
+    },
+    "ingredients_story": {
+      "name": "Ingredients story",
+      "settings": {
+        "eyebrow": "Eyebrow",
+        "title": "Heading",
+        "copy": "Text",
+        "image": "Image",
+        "seal_text": "Seal text"
+      },
+      "blocks": {
+        "stat": {
+          "name": "Stat",
+          "settings": {
+            "number": "Number",
+            "label": "Label"
+          }
+        }
+      },
+      "presets": {
+        "name": "Ingredients story"
+      }
+    },
+    "ingredients_actives": {
+      "name": "Key ingredients",
+      "settings": {
+        "eyebrow": "Eyebrow",
+        "title": "Heading",
+        "description": "Description"
+      },
+      "blocks": {
+        "ingredient": {
+          "name": "Ingredient",
+          "settings": {
+            "name": "Name",
+            "origin": "Origin",
+            "badge": "Badge",
+            "benefit": "Benefit",
+            "image": "Image"
+          }
+        }
+      },
+      "presets": {
+        "name": "Key ingredients"
+      }
+    },
+    "ingredients_never": {
+      "name": "Excluded ingredients",
+      "settings": {
+        "eyebrow": "Eyebrow",
+        "title": "Heading",
+        "subtitle": "Subheading",
+        "list": "List",
+        "list_info": "One item per line",
+        "watermark": "Watermark word"
+      },
+      "presets": {
+        "name": "Excluded ingredients"
+      }
+    },
+    "ingredients_commitments": {
+      "name": "Commitments",
+      "settings": {
+        "eyebrow": "Eyebrow",
+        "title": "Heading"
+      },
+      "blocks": {
+        "commitment": {
+          "name": "Commitment",
+          "settings": {
+            "icon": "Icon",
+            "title": "Heading",
+            "text": "Text"
+          }
+        }
+      },
+      "options": {},
+      "presets": {
+        "name": "Commitments"
+      }
+    },
+    "page": {
+      "name": "Page",
+      "settings": {}
+    },
+    "page_blank": {
+      "name": "Blank page",
+      "settings": {}
+    },
+    "search": {
+      "name": "Search",
+      "headers": {
+        "banner": "Banner",
+        "results": "Results",
+        "no_results": "No results"
+      },
+      "settings": {
+        "image": "Banner image",
+        "mobile_image": "Mobile banner image",
+        "filters_info": "Add or remove filters in the Search and Discovery app.",
+        "results_per_page": "Results per page",
+        "columns": "Desktop layout",
+        "columns_options": {
+          "two": "Two columns",
+          "three": "Three columns",
+          "four": "Four columns",
+          "five": "Five columns",
+          "list": "List"
+        },
+        "show_layout_switch": "Show layout switcher",
+        "empty_link": "Shop all button link",
+        "empty_link_info": "Leave empty to link to all products.",
+        "blog": "Blog for the articles button",
+        "blog_info": "Leave empty to use the blog named News."
+      }
+    },
+    "cart": {
+      "name": "Cart",
+      "headers": {
+        "summary": "Order summary",
+        "suggestions": "Product suggestions",
+        "empty": "Empty cart"
+      },
+      "settings": {
+        "returns_text": "Returns text",
+        "returns_text_info": "Also shown on the empty cart image",
+        "shipping_text": "Shipping text",
+        "free_shipping_threshold": "Free shipping threshold",
+        "free_shipping_threshold_info": "Shown in place of the shipping text when set. Enter an amount in your store's currency. Shoppers using another currency see the shipping text.",
+        "show_note": "Show order note",
+        "show_suggestions": "Show product suggestions",
+        "suggestions_title": "Heading",
+        "suggestions_collection": "Collection",
+        "suggestions_collection_info": "Leave empty to suggest your newest products",
+        "empty_image": "Image",
+        "empty_heading": "Heading",
+        "empty_text": "Text",
+        "recommend_eyebrow": "Products eyebrow",
+        "recommend_heading": "Products heading",
+        "recommend_collection": "Products collection",
+        "recommend_collection_info": "Leave empty to use the bestsellers collection from Product badges, then all products"
+      }
+    },
+    "cart_drawer": {
+      "name": "Cart drawer",
+      "group": "Cart drawer",
+      "headers": {
+        "empty": "Empty cart",
+        "rewards": "Rewards progress bar",
+        "upsell": "Product suggestions",
+        "checkout": "Checkout"
+      },
+      "settings": {
+        "mark": "Logo mark",
+        "mark_info": "Shown beside the heading. 68 x 68px .png recommended",
+        "announcement": "Announcement",
+        "announcement_info": "Shown as a strip below the heading. Leave empty to hide.",
+        "empty_heading": "Heading",
+        "empty_text": "Text",
+        "rewards_info": "The bar is informational. Set up the matching discounts and gifts in Shopify admin. Amounts use your store's currency, and the bar is hidden for shoppers using another currency.",
+        "show_rewards": "Show rewards progress bar",
+        "reward_1_amount": "First reward spend amount",
+        "reward_1_label": "First reward",
+        "reward_2_amount": "Second reward spend amount",
+        "reward_2_label": "Second reward",
+        "reward_3_amount": "Third reward spend amount",
+        "reward_3_label": "Third reward",
+        "rewards_congrats": "Message when every reward is unlocked",
+        "show_upsell": "Show product suggestions",
+        "upsell_title": "Heading",
+        "upsell_collection": "Collection",
+        "upsell_collection_info": "Leave empty to suggest your newest products. Only products without options are shown.",
+        "show_terms": "Require terms agreement before checkout",
+        "show_terms_info": "Links go to your terms of service and privacy policy"
+      }
+    },
+    "product": {
+      "name": "Product information",
+      "settings": {
+        "show_sticky_bar": "Show sticky buy bar",
+        "show_sticky_bar_info": "Keeps Add to Bag and the dynamic checkout button at the bottom of the screen on tablets and phones."
+      },
+      "blocks": {
+        "meta": {
+          "name": "Product type and stock",
+          "settings": {
+            "show_category": "Show product type",
+            "show_category_info": "Uses the product type set in Shopify admin.",
+            "show_stock": "Show stock status",
+            "show_stock_info": "Shows In stock, Out of stock, or the quantity left when inventory is tracked and at or below the low stock level in theme settings."
+          }
+        },
+        "title": {
+          "name": "Title"
+        },
+        "rating": {
+          "name": "Rating",
+          "settings": {
+            "info": "Shows stars when a product reviews app fills the product's standard rating metafields."
+          }
+        },
+        "price": {
+          "name": "Price",
+          "settings": {
+            "info": "In the product details, the price shows the saving, unit price, tax note, and Shop Pay Installments banner. Below the buy box block, it shows a compact price."
+          }
+        },
+        "vendor": {
+          "name": "Vendor"
+        },
+        "description": {
+          "name": "Description"
+        },
+        "benefits": {
+          "name": "Benefits",
+          "settings": {
+            "info": "Reads the product metafield custom.benefits first, a JSON list such as [{\"icon\": \"leaf\", \"label\": \"Cold pressed oils\"}]. Without it, the labels below are used. Labels can be connected to product metafields.",
+            "benefit_1_label": "Benefit 1 label",
+            "benefit_1_icon": "Benefit 1 icon",
+            "benefit_2_label": "Benefit 2 label",
+            "benefit_2_icon": "Benefit 2 icon",
+            "benefit_3_label": "Benefit 3 label",
+            "benefit_3_icon": "Benefit 3 icon"
+          }
+        },
+        "text": {
+          "name": "Text",
+          "settings": {
+            "text": "Text",
+            "text_info": "Connect a product metafield to show a different text on each product."
+          }
+        },
+        "trust": {
+          "name": "Trust badges",
+          "headers": {
+            "item_1": "Badge 1",
+            "item_2": "Badge 2",
+            "item_3": "Badge 3",
+            "item_4": "Badge 4"
+          },
+          "settings": {
+            "heading": "Heading",
+            "text": "Text"
+          }
+        },
+        "specs": {
+          "name": "Specifications",
+          "settings": {
+            "show_sku": "Show SKU"
+          }
+        },
+        "complementary": {
+          "name": "Complementary products",
+          "settings": {
+            "info": "Choose complementary products in the Search and Discovery app. Nothing shows until they are set up.",
+            "heading": "Heading",
+            "products_to_show": "Products to show"
+          }
+        },
+        "custom_liquid": {
+          "name": "Custom Liquid",
+          "settings": {
+            "custom_liquid": "Custom Liquid",
+            "custom_liquid_info": "Add app snippets or other Liquid code to create advanced customizations."
+          }
+        },
+        "buy_box": {
+          "name": "Buy box",
+          "settings": {
+            "info": "Blocks below this one appear in the buy box beside the product details. Remove it to show every block in the product details."
+          }
+        },
+        "delivery": {
+          "name": "Delivery estimate",
+          "settings": {
+            "heading": "Free delivery message",
+            "heading_info": "Shipping rates are set in Shopify admin. Keep this message in line with them.",
+            "show_arrival": "Show estimated arrival",
+            "min_days": "Fastest delivery in business days",
+            "max_days": "Slowest delivery in business days",
+            "show_cutoff": "Show time left to order for same-day dispatch",
+            "cutoff_hour": "Order cut-off hour",
+            "cutoff_hour_info": "24-hour clock in your store's time zone. Orders placed before this hour are dispatched the same day."
+          }
+        },
+        "stock": {
+          "name": "Stock message",
+          "settings": {
+            "info": "Shows only when the selected variant is unavailable, or when inventory is tracked and at or below the low stock level in theme settings."
+          }
+        },
+        "variant_picker": {
+          "name": "Variant picker",
+          "settings": {
+            "picker_style": "Style",
+            "picker_style_buttons": "Buttons",
+            "picker_style_dropdown": "Dropdown",
+            "show_swatches": "Show swatches",
+            "show_swatches_info": "Shows the colors and images set on option values in Shopify admin. Buttons style only."
+          }
+        },
+        "purchase_options": {
+          "name": "Purchase options",
+          "settings": {
+            "info": "Shows subscription and other purchase options when an app adds selling plans to the product."
+          }
+        },
+        "buy_buttons": {
+          "name": "Buy buttons",
+          "settings": {
+            "show_quantity": "Show quantity selector",
+            "show_quantity_info": "When turned off, the quantity selector appears only once the product is in the cart.",
+            "show_dynamic_checkout": "Show dynamic checkout button",
+            "show_dynamic_checkout_info": "Shows a buy now button for the customer's preferred payment method, such as Shop Pay or PayPal.",
+            "show_gift_card_recipient": "Show recipient information form for gift cards",
+            "show_gift_card_recipient_info": "Lets customers send a gift card to someone else on a set date with a personal message."
+          }
+        },
+        "pickup": {
+          "name": "Pickup availability",
+          "settings": {
+            "info": "Shows when the selected variant can be picked up at a location with local pickup turned on."
+          }
+        },
+        "payment": {
+          "name": "Payment methods",
+          "settings": {
+            "label": "Label",
+            "methods": "Payment methods",
+            "methods_info": "Separate methods with commas."
+          }
+        }
+      }
+    },
+    "product_ritual_set": {
+      "name": "Ritual set contents",
+      "settings": {
+        "info": "Lists the products inside a set, with their combined price and the saving. Shows only when the product list has products.",
+        "eyebrow": "Eyebrow",
+        "products": "Products in the set",
+        "products_info": "Connect a product list metafield on the set product, so the list appears only on that product."
+      },
+      "presets": {
+        "name": "Ritual set contents"
+      }
+    },
+    "product_details": {
+      "name": "Product details",
+      "blocks": {
+        "description": {
+          "name": "Description",
+          "settings": {
+            "heading": "Heading",
+            "open": "Open by default"
+          }
+        },
+        "tab": {
+          "name": "Collapsible tab",
+          "settings": {
+            "heading": "Heading",
+            "content": "Content",
+            "content_info": "Connect a product metafield to show different content on each product. Empty tabs are hidden.",
+            "open": "Open by default"
+          }
+        }
+      },
+      "presets": {
+        "name": "Product details"
+      }
+    },
+    "product_reviews": {
+      "name": "Product reviews",
+      "settings": {
+        "info": "Shopify has no built-in product reviews. Add a reviews app block here. The rating summary shows when the app fills the product's standard rating metafields.",
+        "heading": "Heading"
+      },
+      "presets": {
+        "name": "Product reviews"
+      }
+    },
+    "product_recommendations": {
+      "name": "Related products",
+      "settings": {
+        "info": "Shopify picks related products automatically. Fine-tune them in the Search and Discovery app.",
+        "eyebrow": "Eyebrow",
+        "heading": "Heading",
+        "products_to_show": "Products to show"
+      },
+      "presets": {
+        "name": "Related products"
+      }
+    },
+    "product_pickup": {
+      "name": "Pickup availability"
     }
   },
   "general": {
@@ -667,7 +1792,25 @@
     "sidebar": "Sidebar",
     "text": "Text",
     "theme": "Theme",
-    "typography": "Typography"
+    "typography": "Typography",
+    "ingredient_icons": {
+      "shield": "Shield",
+      "leaf": "Leaf",
+      "recycle": "Recycle",
+      "heart": "Heart",
+      "droplet": "Droplet",
+      "flask": "Flask",
+      "globe": "Globe",
+      "sprout": "Sprout",
+      "sun": "Sun",
+      "award": "Award",
+      "chart": "Chart",
+      "smile": "Smile",
+      "gift": "Gift",
+      "truck": "Truck",
+      "clock": "Clock",
+      "card": "Card"
+    }
   },
   "labels": {
     "alignment": "Alignment",

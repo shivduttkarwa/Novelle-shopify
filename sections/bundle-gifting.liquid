@@ -1,0 +1,328 @@
+{%- liquid
+  assign s = section.settings
+  assign has_gifts = false
+  for block in section.blocks
+    if block.settings.title != blank
+      assign has_gifts = true
+      break
+    endif
+  endfor
+  assign link = s.button_link | default: routes.all_products_collection_url
+-%}
+
+{%- if has_gifts -%}
+  <section class="bundle-gifting">
+    {%- render 'section-intro',
+      eyebrow: s.eyebrow,
+      title: s.title,
+      class: 'section-intro--flush'
+    -%}
+    <div class="bundle-inner">
+      <div class="gift-grid">
+        {%- for block in section.blocks -%}
+          {%- if block.settings.title != blank -%}
+            {%- assign lines = block.settings.list | newline_to_br | strip_newlines | split: '<br />' -%}
+            <div class="ing-commit-card gift-card reveal-js reveal--static-js" {{ block.shopify_attributes }}>
+              {%- render 'ingredient-icon', icon: block.settings.icon -%}
+              <h3>{{ block.settings.title | escape }}</h3>
+              {%- if block.settings.text != blank -%}
+                <p>{{ block.settings.text | escape }}</p>
+              {%- endif -%}
+              {%- if block.settings.list != blank -%}
+                <ul class="gift-list">
+                  {%- for line in lines -%}
+                    {%- assign line_text = line | strip -%}
+                    {%- if line_text != blank -%}
+                      <li>{{ line_text | escape }}</li>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </ul>
+              {%- endif -%}
+              {%- if block.settings.button_label != blank -%}
+                <a href="{{ link }}" class="bundle-cta gift-cta">
+                  {{- block.settings.button_label | escape }}
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </a>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </section>
+{%- endif -%}
+
+{% stylesheet %}
+  .bundle-gifting {
+    position: relative;
+    padding: 0 0 clamp(4.5rem, 9vw, 7rem);
+    background: var(--bg);
+  }
+
+  .bundle-inner {
+    position: relative;
+    width: 100%;
+    max-width: var(--container-wide);
+    margin-inline: auto;
+    padding-inline: var(--container-gutter);
+  }
+
+  .bundle-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    padding-bottom: var(--space-4);
+    border-bottom: 0.0625rem solid var(--accent);
+    font-family: var(--font-body);
+    text-transform: uppercase;
+    color: var(--text);
+    text-decoration: none;
+    transition: color 0.25s ease, gap 0.3s cubic-bezier(0.19, 1, 0.22, 1);
+  }
+
+  .bundle-cta:hover {
+    color: var(--accent);
+    gap: var(--space-12);
+  }
+
+  .gift-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(1.5rem, 3vw, 2.75rem);
+  }
+
+  .gift-card {
+    padding: var(--space-40) var(--space-32) var(--space-32);
+  }
+
+  .gift-list {
+    list-style: none;
+    margin: var(--space-8) 0 0;
+    padding: 0;
+  }
+
+  .gift-list li {
+    position: relative;
+    padding: var(--space-8) 0 var(--space-8) var(--space-20);
+    font-size: var(--text-16);
+    color: var(--muted);
+  }
+
+  .gift-list li::before {
+    content: '';
+    position: absolute;
+    left: 0.125rem;
+    top: 50%;
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .gift-cta {
+    margin-top: var(--space-20);
+    align-self: flex-start;
+  }
+
+  @media (max-width: 768px) {
+    .gift-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .ing-commit-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    padding: var(--space-32) var(--space-24) var(--space-32);
+    border-radius: var(--radius);
+    border: 0.0625rem solid transparent;
+    background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(150deg, rgba(var(--ink-rgb), 0.14), rgba(var(--ink-rgb), 0.05) 55%) border-box;
+    transition: transform 0.5s var(--anim-primary), box-shadow 0.5s var(--anim-primary), background 0.5s var(--anim-primary);
+  }
+
+  .ing-commit-card:hover {
+    transform: translateY(-0.375rem);
+    box-shadow: 0 1.5rem 3rem rgba(var(--ink-rgb), 0.1);
+    background: linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(150deg, var(--accent), rgba(var(--accent-soft-rgb), 0.5) 90%) border-box;
+  }
+
+  .ing-commit-card h3 {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-20);
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .ing-commit-card p {
+    margin: 0;
+    font-size: var(--text-16);
+    line-height: 1.65;
+    color: var(--muted);
+  }
+
+  .bundle-cta {
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.1em;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.bundle_gifting.name",
+  "tag": "section",
+  "class": "bundle-gifting-section",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.bundle_gifting.settings.eyebrow.label",
+      "default": "Gifting"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "t:sections.bundle_gifting.settings.title.label",
+      "default": "Made to be given"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "t:sections.bundle_gifting.settings.button_link.label",
+      "info": "t:sections.bundle_gifting.settings.button_link.info"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "gift",
+      "name": "t:sections.bundle_gifting.blocks.gift.name",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "t:sections.bundle_gifting.blocks.gift.settings.icon.label",
+          "default": "gift",
+          "options": [
+            {
+              "value": "shield",
+              "label": "t:general.ingredient_icons.shield"
+            },
+            {
+              "value": "leaf",
+              "label": "t:general.ingredient_icons.leaf"
+            },
+            {
+              "value": "recycle",
+              "label": "t:general.ingredient_icons.recycle"
+            },
+            {
+              "value": "heart",
+              "label": "t:general.ingredient_icons.heart"
+            },
+            {
+              "value": "droplet",
+              "label": "t:general.ingredient_icons.droplet"
+            },
+            {
+              "value": "flask",
+              "label": "t:general.ingredient_icons.flask"
+            },
+            {
+              "value": "globe",
+              "label": "t:general.ingredient_icons.globe"
+            },
+            {
+              "value": "sprout",
+              "label": "t:general.ingredient_icons.sprout"
+            },
+            {
+              "value": "sun",
+              "label": "t:general.ingredient_icons.sun"
+            },
+            {
+              "value": "award",
+              "label": "t:general.ingredient_icons.award"
+            },
+            {
+              "value": "chart",
+              "label": "t:general.ingredient_icons.chart"
+            },
+            {
+              "value": "smile",
+              "label": "t:general.ingredient_icons.smile"
+            },
+            {
+              "value": "gift",
+              "label": "t:general.ingredient_icons.gift"
+            },
+            {
+              "value": "truck",
+              "label": "t:general.ingredient_icons.truck"
+            },
+            {
+              "value": "clock",
+              "label": "t:general.ingredient_icons.clock"
+            },
+            {
+              "value": "card",
+              "label": "t:general.ingredient_icons.card"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:sections.bundle_gifting.blocks.gift.settings.title.label"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "t:sections.bundle_gifting.blocks.gift.settings.text.label"
+        },
+        {
+          "type": "textarea",
+          "id": "list",
+          "label": "t:sections.bundle_gifting.blocks.gift.settings.list.label",
+          "info": "t:sections.bundle_gifting.blocks.gift.settings.list.info"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "t:sections.bundle_gifting.blocks.gift.settings.button_label.label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.bundle_gifting.presets.name",
+      "blocks": [
+        {
+          "type": "gift",
+          "settings": {
+            "icon": "gift",
+            "title": "Complimentary Gift Wrapping",
+            "text": "Every bundle ships in our signature kraft-and-ribbon gift box with tissue paper and a personalised message card — at no extra cost. Add your message at checkout.",
+            "list": "Recycled kraft gift box\nTissue paper & ribbon\nHandwritten message card\nAlways free on bundles"
+          }
+        },
+        {
+          "type": "gift",
+          "settings": {
+            "icon": "card",
+            "title": "E-Gift Cards",
+            "text": "Not sure which set to choose? Give the gift of choice with a Luméa e-gift card — delivered instantly to their inbox in our signature design.",
+            "list": "Available in any amount\nSent instantly by email\nNever expires\nRedeemable on anything",
+            "button_label": "Buy a Gift Card"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

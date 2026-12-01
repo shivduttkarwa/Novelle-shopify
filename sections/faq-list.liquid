@@ -1,0 +1,463 @@
+{%- liquid
+  assign email = section.settings.email | default: shop.email
+  assign valid = ','
+  assign current_id = ''
+  assign current_count = 0
+  for block in section.blocks
+    if block.type == 'category'
+      if current_count > 0
+        assign valid = valid | append: current_id | append: ','
+      endif
+      assign current_id = ''
+      assign current_count = 0
+      if block.settings.label != blank
+        assign current_id = block.id
+      endif
+    elsif current_id != blank and block.settings.question != blank and block.settings.answer != blank
+      assign current_count = current_count | plus: 1
+    endif
+  endfor
+  if current_count > 0
+    assign valid = valid | append: current_id | append: ','
+  endif
+  assign has_faq = false
+  if valid.size > 1
+    assign has_faq = true
+  endif
+-%}
+
+{%- if has_faq or page.content != blank -%}
+  <faq-list class="faq-body">
+    <div class="faq-body-inner">
+      {%- if page.content != blank -%}
+        <div class="faq-intro rte">{{ page.content }}</div>
+      {%- endif -%}
+
+      {%- if has_faq -%}
+        <div class="faq-tabs reveal-js reveal--static-js" role="tablist" aria-label="{{ 'sections.faq_list.tabs_label' | t }}">
+          {%- assign tab_first = true -%}
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'category' -%}
+              {%- capture needle -%},{{ block.id }},{%- endcapture -%}
+              {%- if valid contains needle -%}
+                <button
+                  type="button"
+                  class="pill{% if tab_first %} is-active{% endif %}"
+                  role="tab"
+                  aria-selected="{% if tab_first %}true{% else %}false{% endif %}"
+                  tabindex="{% if tab_first %}0{% else %}-1{% endif %}"
+                  aria-controls="FaqPanel-{{ block.id }}"
+                  id="FaqTab-{{ block.id }}"
+                  data-faq-tab
+                  {{ block.shopify_attributes }}
+                >
+                  {{- block.settings.label | escape -}}
+                </button>
+                {%- assign tab_first = false -%}
+              {%- endif -%}
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+
+        {%- assign panel_first = true -%}
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'category' -%}
+            {%- capture needle -%},{{ block.id }},{%- endcapture -%}
+            {%- if valid contains needle -%}
+              <div
+                class="faq-panel{% if panel_first %} is-active{% endif %}"
+                id="FaqPanel-{{ block.id }}"
+                role="tabpanel"
+                aria-labelledby="FaqTab-{{ block.id }}"
+              >
+                <h3 class="faq-panel-label">{{ block.settings.label | escape }}</h3>
+                {%- assign panel_first = false -%}
+                {%- for item in section.blocks offset: forloop.index -%}
+                  {%- if item.type == 'category' -%}
+                    {%- break -%}
+                  {%- endif -%}
+                  {%- if item.settings.question != blank and item.settings.answer != blank -%}
+                    <div class="faq-item" data-faq-item {{ item.shopify_attributes }}>
+                      <button
+                        type="button"
+                        class="faq-question"
+                        aria-expanded="false"
+                        aria-controls="FaqAnswer-{{ item.id }}"
+                        id="FaqQuestion-{{ item.id }}"
+                      >
+                        <span>{{ item.settings.question | escape }}</span>
+                        <svg class="faq-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+                      </button>
+                      <div class="faq-answer" id="FaqAnswer-{{ item.id }}" role="region" aria-labelledby="FaqQuestion-{{ item.id }}">
+                        <div class="faq-answer-inner">
+                          {%- assign answer = item.settings.answer | escape | replace: '{email}', email | newline_to_br -%}
+                          <p>{{ answer }}</p>
+                        </div>
+                      </div>
+                    </div>
+                  {%- endif -%}
+                {%- endfor -%}
+              </div>
+            {%- endif -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+  </faq-list>
+
+  {%- if has_faq -%}
+    <script src="{{ 'faq-list.js' | asset_url }}" type="module"></script>
+  {%- endif -%}
+{%- endif -%}
+
+{% stylesheet %}
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    border-radius: var(--radius);
+    border: 0.0625rem solid var(--border);
+    background: transparent;
+    font-family: var(--font-body);
+    color: var(--muted);
+    white-space: nowrap;
+    cursor: pointer;
+    text-decoration: none;
+    letter-spacing: 0.01em;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  }
+
+  .pill {
+    padding: var(--space-8) var(--space-20);
+    font-size: var(--text-12);
+    font-weight: var(--weight-medium);
+  }
+
+  .pill:hover:not(.is-active) {
+    border-color: var(--text);
+    color: var(--text);
+    background: rgba(var(--ink-rgb), 0.035);
+  }
+
+  .pill.is-active {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--on-dark-strong);
+    box-shadow: 0 0.375rem 1rem rgba(var(--ink-rgb), 0.16);
+  }
+
+  .pill:focus-visible {
+    outline: 0.125rem solid var(--accent);
+    outline-offset: 0.125rem;
+  }
+
+  .pill.is-active .pill-count {
+    background: rgba(var(--white-rgb), 0.22);
+    color: var(--on-dark-strong);
+  }
+
+  .faq-body {
+    padding: var(--space-64) 0 var(--space-80);
+  }
+
+  .faq-body-inner {
+    width: min(100% - 3rem, 51.25rem);
+    margin-inline: auto;
+  }
+
+  .faq-tabs {
+    display: flex;
+    gap: var(--space-8);
+    margin-bottom: var(--space-40);
+    flex-wrap: wrap;
+  }
+
+  .faq-panel {
+    display: none;
+  }
+
+  .faq-panel.is-active {
+    display: block;
+  }
+
+  .faq-item {
+    border-bottom: 0.0625rem solid var(--border);
+  }
+
+  .faq-item:first-child {
+    border-top: 0.0625rem solid var(--border);
+  }
+
+  .faq-question {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-20);
+    padding: var(--space-24) 0;
+    background: transparent;
+    border: none;
+    text-align: left;
+    font-family: var(--font-body);
+    font-size: var(--text-16);
+    font-weight: var(--weight-semibold);
+    color: var(--text);
+    cursor: pointer;
+    transition: color 0.18s;
+  }
+
+  .faq-question:hover {
+    color: var(--accent-dark);
+  }
+
+  .faq-icon {
+    flex-shrink: 0;
+    color: var(--muted);
+    transition: transform 0.25s ease, color 0.18s;
+  }
+
+  .faq-item.is-open .faq-icon {
+    transform: rotate(180deg);
+    color: var(--accent-dark);
+  }
+
+  .faq-answer {
+    height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: height 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+  }
+
+  .faq-item.is-open .faq-answer {
+    opacity: 1;
+  }
+
+  .faq-answer-inner {
+    padding: 0 0 var(--space-24);
+    font-family: var(--font-body);
+    font-size: var(--text-16);
+    line-height: 1.8;
+    color: var(--muted);
+  }
+
+  .faq-answer-inner p {
+    margin: 0;
+  }
+
+  .faq-intro {
+    margin-bottom: var(--space-40);
+  }
+
+  faq-list {
+    display: block;
+  }
+
+  .faq-panel-label {
+    display: none;
+  }
+
+  html:not(.js) .faq-tabs {
+    display: none;
+  }
+
+  html:not(.js) .faq-panel {
+    display: block;
+  }
+
+  html:not(.js) .faq-panel-label {
+    display: block;
+    margin: var(--space-32) 0 var(--space-12);
+    font-family: var(--font-heading);
+    font-size: var(--text-20);
+    font-weight: var(--weight-regular);
+    color: var(--text);
+  }
+
+  html:not(.js) .faq-answer {
+    height: auto;
+    opacity: 1;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.faq_list.name",
+  "tag": "section",
+  "class": "faq-list-section",
+  "max_blocks": 50,
+  "settings": [
+    {
+      "type": "text",
+      "id": "email",
+      "label": "t:sections.faq_list.settings.email.label",
+      "info": "t:sections.faq_list.settings.email.info"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "t:sections.faq_list.blocks.category.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "t:sections.faq_list.blocks.category.settings.label.label"
+        }
+      ]
+    },
+    {
+      "type": "question",
+      "name": "t:sections.faq_list.blocks.question.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "t:sections.faq_list.blocks.question.settings.question.label"
+        },
+        {
+          "type": "textarea",
+          "id": "answer",
+          "label": "t:sections.faq_list.blocks.question.settings.answer.label",
+          "info": "t:sections.faq_list.blocks.question.settings.answer.info"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.faq_list.presets.name",
+      "blocks": [
+        {
+          "type": "category",
+          "settings": {
+            "label": "Products"
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "How do I know which products are right for my skin type?",
+            "answer": "Browse by skin concern in the shop, or email us at {email} and our team will recommend a routine for you."
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "Are your products suitable for sensitive skin?",
+            "answer": "Our formulas are made without synthetic fragrance, drying alcohol, parabens or sulphates. If you have a known sensitivity, check the full ingredient list on each product page first."
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "How long before I see results?",
+            "answer": "Most people notice smoother, brighter skin within two weeks of consistent use. Deeper changes are usually visible after a full 28-day skin cycle."
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "Can I use your products during pregnancy?",
+            "answer": "Please check with your healthcare provider before adding new skincare during pregnancy or breastfeeding, especially products with retinoids or strong actives."
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "Are your products vegan?",
+            "answer": "Yes. None of our formulas contain animal-derived ingredients, and we never test on animals."
+          }
+        },
+        {
+          "type": "category",
+          "settings": {
+            "label": "Shipping"
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "How long does delivery take?",
+            "answer": "Standard orders arrive within 3–5 business days and express orders within 1–2. International delivery estimates are shown at checkout."
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "Do you offer free shipping?",
+            "answer": "Yes. Free standard shipping applies once your order reaches the threshold shown in your bag. Rates for other regions are calculated at checkout."
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "Can I track my order?",
+            "answer": "You will receive a shipping confirmation with a tracking link as soon as your order leaves us. You can also check the status any time under My Account."
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "Do you ship internationally?",
+            "answer": "We ship to most countries. Costs and delivery estimates are calculated at checkout. Customs duties and import taxes are the responsibility of the recipient."
+          }
+        },
+        {
+          "type": "category",
+          "settings": {
+            "label": "Returns"
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "What is your return policy?",
+            "answer": "If you are not happy with a product, contact us within 30 days of delivery for a refund or exchange."
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "How do I start a return?",
+            "answer": "Email {email} with your order number and the reason for the return. We reply within one business day with instructions."
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "When will I receive my refund?",
+            "answer": "Refunds are issued within a few business days of receiving your return and usually appear on your statement within 5–7 business days."
+          }
+        },
+        {
+          "type": "category",
+          "settings": {
+            "label": "Account & Orders"
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "How do I create an account?",
+            "answer": "Visit the My Account page and choose Create Account, or tick the option during checkout."
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "I forgot my password. How do I reset it?",
+            "answer": "On the login page choose Forgot password? and enter your email address. A reset link arrives within a few minutes; check your spam folder if it does not."
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "Can I modify or cancel my order?",
+            "answer": "Contact us at {email} as soon as possible. Once an order has been packed it can no longer be changed, but you can return it after delivery."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

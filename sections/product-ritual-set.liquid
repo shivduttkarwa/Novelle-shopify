@@ -1,0 +1,340 @@
+{%- liquid
+  assign items = section.settings.products
+  assign item_count = items.size
+  assign value = 0
+  for item in items
+    assign value = value | plus: item.selected_or_first_available_variant.price
+  endfor
+  assign set_price = product.selected_or_first_available_variant.price
+  assign saving = 0
+  if value > set_price
+    assign saving = value | minus: set_price
+  endif
+-%}
+
+{%- if item_count > 0 -%}
+  <section class="bundle-contents" aria-label="{{ 'products.ritual_set.label' | t }}">
+    <div class="bundle-contents-inner">
+      <div class="bundle-contents-head">
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="bundle-contents-eyebrow">{{ section.settings.eyebrow | escape }}</span>
+        {%- endif -%}
+        <h2 class="bundle-contents-title">{{ 'products.ritual_set.title' | t: count: item_count }}</h2>
+      </div>
+
+      <ol class="bundle-steps">
+        {%- for item in items -%}
+          {%- liquid
+            assign step_number = forloop.index | prepend: '0' | slice: -2, 2
+            assign step_text = item.metafields.custom.short_description.value | default: item.description | strip_html | strip_newlines | truncatewords: 24
+          -%}
+          <li class="bundle-step reveal-js reveal--fade-js">
+            <a class="bundle-step-link" href="{{ item.url }}">
+              <span class="bundle-step-media">
+                {%- if item.featured_media -%}
+                  {{
+                    item.featured_media.preview_image
+                    | image_url: width: 264
+                    | image_tag: widths: '132, 198, 264', sizes: '5.5rem', alt: item.title, loading: 'lazy'
+                  }}
+                {%- else -%}
+                  {{ 'product-1' | placeholder_svg_tag: 'bundle-step-placeholder' }}
+                {%- endif -%}
+                <span class="bundle-step-num" aria-hidden="true">{{ step_number }}</span>
+              </span>
+              <span class="bundle-step-body">
+                {%- if item.type != blank -%}
+                  <span class="bundle-step-label">{{ item.type | escape }}</span>
+                {%- endif -%}
+                <span class="bundle-step-name">{{ item.title | escape }}</span>
+                {%- if step_text != blank -%}
+                  <span class="bundle-step-desc">{{ step_text | escape }}</span>
+                {%- endif -%}
+                <span class="bundle-step-price">{%- render 'price', product: item -%}</span>
+              </span>
+            </a>
+          </li>
+        {%- endfor -%}
+      </ol>
+
+      {%- if saving > 0 -%}
+        <div class="bundle-total">
+          <div class="bundle-total-row">
+            <span class="bundle-total-label">{{ 'products.ritual_set.bought_separately' | t }}</span>
+            <span class="bundle-total-value">{{ value | money }}</span>
+          </div>
+          <div class="bundle-total-row">
+            <span class="bundle-total-label">{{ 'products.ritual_set.as_a_ritual' | t }}</span>
+            <span class="bundle-total-now">{{ set_price | money }}</span>
+          </div>
+          {%- capture saving_html -%}{{ saving | money }}{%- endcapture -%}
+          <p class="bundle-total-saving">{{ 'products.product.you_save_html' | t: amount: saving_html }}</p>
+        </div>
+      {%- endif -%}
+    </div>
+  </section>
+{%- endif -%}
+
+{% stylesheet %}
+  .bundle-contents {
+    background: var(--bg);
+    padding: 0 0 var(--space-80);
+  }
+
+  .bundle-contents-inner {
+    width: min(100% - 3rem, 50rem);
+    margin-inline: auto;
+  }
+
+  .bundle-contents-head {
+    margin-bottom: var(--space-40);
+  }
+
+  .bundle-contents-eyebrow {
+    display: block;
+    margin-bottom: var(--space-20);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(var(--heading-rgb), 0.58);
+  }
+
+  .bundle-contents-title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--display-48);
+    font-weight: var(--weight-light);
+    line-height: 1.02;
+    letter-spacing: -0.045em;
+    color: var(--text);
+  }
+
+  .bundle-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 0.0625rem solid var(--border);
+  }
+
+  .bundle-step {
+    border-bottom: 0.0625rem solid var(--border);
+  }
+
+  .bundle-step-link {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    align-items: center;
+    gap: var(--space-20);
+    padding: var(--space-20) 0;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .bundle-step-media {
+    position: relative;
+    display: block;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .bundle-step-media img,
+  .bundle-step-media .bundle-step-placeholder {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.55s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .bundle-step-placeholder {
+    background: #f6e9e6;
+    fill: rgba(118, 103, 83, 0.24);
+  }
+
+  .bundle-step-link:hover .bundle-step-media img {
+    transform: scale(1.06);
+  }
+
+  .bundle-step-num {
+    position: absolute;
+    left: 0.4375rem;
+    top: 0.3125rem;
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+
+  .bundle-step-body {
+    display: block;
+    min-width: 0;
+  }
+
+  .bundle-step-label {
+    display: block;
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .bundle-step-name {
+    display: block;
+    margin-top: var(--space-4);
+    font-family: var(--font-heading);
+    font-size: var(--text-16);
+    letter-spacing: -0.01em;
+    color: var(--text);
+    transition: color 0.2s ease;
+  }
+
+  .bundle-step-link:hover .bundle-step-name {
+    color: var(--accent-dark);
+  }
+
+  .bundle-step-desc {
+    display: block;
+    margin-top: var(--space-4);
+    font-size: var(--text-16);
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  .bundle-step-price {
+    display: block;
+    margin-top: var(--space-8);
+    font-size: var(--text-16);
+    font-weight: var(--weight-medium);
+    color: var(--text);
+  }
+
+  .bundle-step-price ins {
+    text-decoration: none;
+  }
+
+  .bundle-step-price del {
+    margin-right: var(--space-4);
+    color: var(--muted);
+  }
+
+  .bundle-step-price .unit-price {
+    display: block;
+    font-size: var(--text-12);
+    font-weight: var(--weight-regular);
+    color: var(--muted);
+  }
+
+  .bundle-total {
+    margin-top: var(--space-32);
+    padding: var(--space-24) var(--space-24);
+    border: 0.0625rem solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .bundle-total-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-16);
+  }
+
+  .bundle-total-row + .bundle-total-row {
+    margin-top: var(--space-12);
+  }
+
+  .bundle-total-label {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .bundle-total-value {
+    font-size: var(--text-16);
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+
+  .bundle-total-now {
+    font-family: var(--font-heading);
+    font-size: var(--text-24);
+    letter-spacing: -0.03em;
+    color: var(--text);
+  }
+
+  .bundle-total-saving {
+    margin: var(--space-16) 0 0;
+    padding-top: var(--space-16);
+    border-top: 0.0625rem solid var(--border);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.06em;
+    color: var(--accent-dark);
+  }
+
+  @media (max-width: 575.98px) {
+    .bundle-step-link {
+      grid-template-columns: 4.25rem 1fr;
+      gap: var(--space-16);
+    }
+
+    .bundle-step-desc {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bundle-step-media img {
+      transition: none;
+    }
+
+    .bundle-step-link:hover .bundle-step-media img {
+      transform: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.product_ritual_set.name",
+  "tag": "div",
+  "class": "pdp-ritual-set-section",
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:sections.product_ritual_set.settings.info"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.product_ritual_set.settings.eyebrow",
+      "default": "What's inside"
+    },
+    {
+      "type": "product_list",
+      "id": "products",
+      "label": "t:sections.product_ritual_set.settings.products",
+      "info": "t:sections.product_ritual_set.settings.products_info",
+      "limit": 6
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.product_ritual_set.presets.name"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,1293 @@
+{%- liquid
+  assign s = section.settings
+  assign form_id = 'CartDrawerForm-' | append: section.id
+  assign bag_icon = '<path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/>'
+-%}
+
+<cart-drawer class="cart-drawer-root" data-cart-section="{{ section.id }}">
+  <script type="application/json" data-cart-strings>
+    {
+      "error": {{ 'sections.cart_drawer.update_error_html' | t | json }},
+      "capped": {{ 'cart.capped_html' | t: quantity: '[quantity]', title: '[title]' | json }}
+    }
+  </script>
+
+  <div class="cart-overlay" data-cart-overlay aria-hidden="true"></div>
+
+  <div
+    class="cart-drawer"
+    id="CartDrawer-{{ section.id }}"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="CartDrawerTitle-{{ section.id }}"
+    aria-hidden="true"
+    inert
+    data-cart-drawer
+  >
+    <s-view-event
+      hidden
+      view-event-trigger="manual"
+      view-event-payload="{{ cart | standard_event_data: 'view', context: 'dialog' | escape }}"
+    ></s-view-event>
+
+    <div class="drawer-head">
+      {%- if s.mark != blank -%}
+        <span class="drawer-mark" aria-hidden="true">
+          {{- s.mark | image_url: width: 136 | image_tag: alt: '', class: 'drawer-mark-img', widths: '68, 136', sizes: '34px', loading: 'lazy' -}}
+        </span>
+      {%- endif -%}
+      <h2 class="drawer-title" id="CartDrawerTitle-{{ section.id }}">
+        {{- 'sections.cart_drawer.title' | t }}
+        <span class="drawer-count" data-drawer-part="count">
+          {%- if cart.item_count > 0 -%}
+            {{- 'sections.cart_drawer.count' | t: count: cart.item_count -}}
+          {%- endif -%}
+        </span>
+      </h2>
+      <button type="button" class="drawer-close" aria-label="{{ 'sections.cart_drawer.close' | t }}" data-cart-close>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    {%- if s.announcement != blank -%}
+      <p class="drawer-announce">{{ s.announcement | escape }}</p>
+    {%- endif -%}
+
+    <p class="drawer-notice" data-drawer-notice role="status" hidden></p>
+
+    <div class="drawer-body" data-drawer-part="body">
+      {%- if s.show_rewards and cart.item_count > 0 and cart.currency.iso_code == shop.currency -%}
+        {%- liquid
+          assign marks = ''
+          for n in (1..3)
+            assign amount_id = 'reward_' | append: n | append: '_amount'
+            assign label_id = 'reward_' | append: n | append: '_label'
+            assign mark_cents = s[amount_id] | default: 0 | times: 100 | round
+            assign mark_label = s[label_id] | strip
+            if mark_cents > 0 and mark_label != blank
+              assign padded = '0000000000' | append: mark_cents | slice: -10, 10
+              assign marks = marks | append: padded | append: '-' | append: n | append: ','
+            endif
+          endfor
+          assign marks = marks | split: ',' | sort
+        -%}
+        {%- if marks.size > 0 -%}
+          {%- liquid
+            assign subtotal = cart.items_subtotal_price
+            assign top_cents = marks | last | split: '-' | first | plus: 0
+            assign fill = subtotal | times: 100.0 | divided_by: top_cents | at_most: 100 | round: 2
+            assign next_cents = 0
+            assign next_n = ''
+            for mark in marks
+              assign parts = mark | split: '-'
+              assign mark_cents = parts[0] | plus: 0
+              if subtotal < mark_cents
+                assign next_cents = mark_cents
+                assign next_n = parts[1]
+                break
+              endif
+            endfor
+          -%}
+          <div class="drawer-rewards">
+            <p class="rewards-msg">
+              {%- if next_cents > 0 -%}
+                {%- liquid
+                  assign need = next_cents | minus: subtotal | money
+                  assign label_id = 'reward_' | append: next_n | append: '_label'
+                  assign reward = s[label_id] | escape | prepend: '<strong>' | append: '</strong>'
+                -%}
+                {{- 'sections.cart_drawer.rewards_next_html' | t: amount: need, reward: reward -}}
+              {%- else -%}
+                {{- s.rewards_congrats | escape -}}
+              {%- endif -%}
+            </p>
+            <div class="rewards-bar">
+              <div class="rewards-track"><span class="rewards-fill" style="width: {{ fill }}%"></span></div>
+              {%- for mark in marks -%}
+                {%- liquid
+                  assign parts = mark | split: '-'
+                  assign mark_cents = parts[0] | plus: 0
+                  assign label_id = 'reward_' | append: parts[1] | append: '_label'
+                  assign position = mark_cents | times: 100.0 | divided_by: top_cents | round: 2
+                -%}
+                <div class="rewards-mark{% if subtotal >= mark_cents %} is-hit{% endif %}" style="left: {{ position }}%">
+                  <span class="rewards-amt">{{ mark_cents | money }}</span>
+                  <span class="rewards-dot" aria-hidden="true">
+                    {%- if subtotal >= mark_cents -%}
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" focusable="false"><polyline points="20 6 9 17 4 12"/></svg>
+                    {%- endif -%}
+                  </span>
+                  <span class="rewards-lbl">{{ s[label_id] | escape }}</span>
+                </div>
+              {%- endfor -%}
+            </div>
+          </div>
+        {%- endif -%}
+      {%- endif -%}
+
+      <div class="drawer-items">
+        {%- if cart.item_count == 0 -%}
+          {%- liquid
+            assign best_url = settings.badge_bestseller_collection.url
+            assign new_url = settings.badge_new_collection.url
+          -%}
+          <div class="drawer-empty-state">
+            <span class="drawer-orb" aria-hidden="true">
+              <i></i>
+              <span class="drawer-orb-mark">
+                <svg class="drawer-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" focusable="false">{{ bag_icon }}</svg>
+              </span>
+            </span>
+            {%- if s.empty_heading != blank -%}
+              <p class="drawer-empty-title">{{ s.empty_heading | escape }}</p>
+            {%- endif -%}
+            {%- if s.empty_text != blank -%}
+              <p class="drawer-empty">{{ s.empty_text | escape }}</p>
+            {%- endif -%}
+            <a href="{{ routes.all_products_collection_url }}" class="drawer-empty-btn btn btn-black">
+              {{- 'sections.cart_drawer.explore' | t -}}
+            </a>
+            <div class="drawer-empty-links">
+              {%- if best_url != blank -%}
+                <a href="{{ best_url }}">{{ 'sections.cart_drawer.bestsellers' | t }}</a>
+              {%- endif -%}
+              {%- if new_url != blank -%}
+                <a href="{{ new_url }}">{{ 'sections.cart_drawer.new_in' | t }}</a>
+              {%- endif -%}
+              {%- if best_url == blank and new_url == blank -%}
+                <a href="{{ routes.all_products_collection_url }}">{{ 'sections.cart_drawer.bestsellers' | t }}</a>
+              {%- endif -%}
+            </div>
+          </div>
+        {%- else -%}
+          {%- for item in cart.items -%}
+            {%- liquid
+              assign was = item.original_price
+              if item.variant.compare_at_price > was
+                assign was = item.variant.compare_at_price
+              endif
+            -%}
+            <div class="drawer-item" data-line-key="{{ item.key }}">
+              <a href="{{ item.url }}" class="drawer-item-media" tabindex="-1" aria-hidden="true">
+                {%- if item.image != blank -%}
+                  {{- item.image | image_url: width: 216 | image_tag: class: 'drawer-item-img', alt: item.product.title, widths: '72, 144, 216', sizes: '72px', loading: 'lazy' -}}
+                {%- else -%}
+                  {{- 'product-1' | placeholder_svg_tag: 'drawer-item-img drawer-item-placeholder' -}}
+                {%- endif -%}
+              </a>
+              <div class="drawer-item-info">
+                <p class="drawer-item-name">
+                  <a href="{{ item.url }}">{{ item.product.title | escape }}</a>
+                </p>
+                {%- render 'cart-line-meta', item: item, class: 'drawer-item-meta' -%}
+                <p class="drawer-item-price">
+                  {%- if was > item.final_price -%}
+                    {%- assign kept = item.final_price | times: 100.0 | divided_by: was | round -%}
+                    {%- assign percent_off = 100 | minus: kept -%}
+                    <del><span class="visually-hidden">{{ 'products.regular_price' | t }}</span>{{ was | money }}</del>
+                    <span class="drawer-item-now"><span class="visually-hidden">{{ 'products.sale_price' | t }}</span>{{ item.final_price | money }}</span>
+                    {%- if percent_off > 0 -%}
+                      <span class="drawer-item-off">{{ 'sections.cart_drawer.item_off' | t: percent: percent_off }}</span>
+                    {%- endif -%}
+                  {%- else -%}
+                    {{- item.final_price | money -}}
+                  {%- endif -%}
+                </p>
+                {%- render 'stepper', class: 'drawer-item-qty stepper--ink stepper--fluid', value: item.quantity -%}
+              </div>
+              <a
+                href="{{ item.url_to_remove }}"
+                class="drawer-item-remove"
+                aria-label="{{ 'sections.cart_drawer.remove' | t: title: item.product.title }}"
+                data-line-remove
+              >
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+              </a>
+            </div>
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+
+      {%- if s.show_upsell and cart.item_count > 0 -%}
+        {%- liquid
+          assign in_cart = ','
+          for item in cart.items
+            assign in_cart = in_cart | append: item.product_id | append: ','
+          endfor
+          if s.upsell_collection != blank
+            assign pool = s.upsell_collection.products
+          else
+            assign pool = collections.all.products | sort: 'created_at' | reverse
+          endif
+          assign shown = 0
+        -%}
+        {%- capture upsell_cards -%}
+          {%- for product in pool -%}
+            {%- liquid
+              assign key = ',' | append: product.id | append: ','
+              if in_cart contains key or product.available == false or product.has_only_default_variant == false or product.requires_selling_plan
+                continue
+              endif
+              assign variant = product.selected_or_first_available_variant
+              assign percent_off = 0
+              if product.compare_at_price > product.price
+                assign kept = product.price | times: 100.0 | divided_by: product.compare_at_price | round
+                assign percent_off = 100 | minus: kept
+              endif
+              assign shown = shown | plus: 1
+            -%}
+            <div class="upsell-card">
+              <a class="upsell-thumb" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
+                {%- if product.featured_media != blank -%}
+                  {{- product.featured_media.preview_image | image_url: width: 164 | image_tag: alt: product.title, widths: '55, 110, 164', sizes: '55px', loading: 'lazy' -}}
+                {%- else -%}
+                  {{- 'product-2' | placeholder_svg_tag: 'upsell-placeholder' -}}
+                {%- endif -%}
+              </a>
+              <div class="upsell-info">
+                <a class="upsell-name" href="{{ product.url }}">{{ product.title | escape }}</a>
+                <span class="upsell-price">{% render 'price', product: product %}</span>
+              </div>
+              <div class="upsell-foot">
+                {%- if percent_off > 0 -%}
+                  <span class="upsell-badge">{{ 'products.badges.sale_percent' | t: percent: percent_off }}</span>
+                {%- endif -%}
+                <button
+                  type="button"
+                  class="upsell-add"
+                  data-upsell-add="{{ variant.id }}"
+                  aria-label="{{ 'products.add_product_to_cart' | t: title: product.title }}"
+                >
+                  &#43; {{ 'sections.cart_drawer.add' | t }}
+                </button>
+              </div>
+            </div>
+            {%- if shown >= 4 -%}{%- break -%}{%- endif -%}
+          {%- endfor -%}
+        {%- endcapture -%}
+        {%- if shown > 0 -%}
+          <div class="drawer-upsell">
+            {%- if s.upsell_title != blank -%}
+              <h3 class="upsell-title">{{ s.upsell_title | escape }}</h3>
+            {%- endif -%}
+            <div class="upsell-rail">{{ upsell_cards }}</div>
+          </div>
+        {%- endif -%}
+      {%- endif -%}
+    </div>
+
+    <div class="drawer-footer" data-drawer-part="footer">
+      {%- if cart.item_count > 0 -%}
+        {%- liquid
+          assign saved = 0
+          for item in cart.items
+            if item.variant.compare_at_price > item.original_price
+              assign line_saved = item.variant.compare_at_price | minus: item.original_price | times: item.quantity
+              assign saved = saved | plus: line_saved
+            endif
+          endfor
+          assign saved = saved | plus: cart.total_discount
+        -%}
+        {%- if saved > 0 -%}
+          {%- assign saved_money = saved | money -%}
+          <div class="drawer-saved">{{ 'sections.cart_drawer.saved_html' | t: amount: saved_money }}</div>
+        {%- endif -%}
+        <div class="drawer-lines">
+          <div class="drawer-line">
+            <span>{{ 'cart.subtotal' | t }}</span>
+            <span>{{ cart.items_subtotal_price | money }}</span>
+          </div>
+          {%- for discount in cart.cart_level_discount_applications -%}
+            <div class="drawer-line">
+              <span>{{ discount.title | escape }}</span>
+              <span>-{{ discount.total_allocated_amount | money }}</span>
+            </div>
+          {%- endfor -%}
+        </div>
+        <div class="drawer-total">
+          <span class="drawer-total-label">{{ 'sections.cart_drawer.estimated_total' | t }}</span>
+          <span class="drawer-total-val">
+            {%- if saved > 0 -%}
+              <del><span class="visually-hidden">{{ 'products.regular_price' | t }}</span>{{ cart.total_price | plus: saved | money }}</del>
+            {%- endif -%}
+            <span class="drawer-total-now">{{ cart.total_price | money }}</span>
+          </span>
+        </div>
+        <p class="drawer-taxnote">
+          {%- if cart.taxes_included -%}
+            {{- 'cart.taxes_included' | t -}}
+          {%- else -%}
+            {{- 'cart.taxes_excluded' | t -}}
+          {%- endif -%}
+        </p>
+        {%- if s.show_terms -%}
+          {%- liquid
+            assign new_window = 'sections.cart_drawer.new_window' | t
+            assign terms_label = 'sections.cart_drawer.terms' | t
+            assign privacy_label = 'sections.cart_drawer.privacy' | t
+            if shop.terms_of_service != blank
+              assign terms_link = '<a href="' | append: shop.terms_of_service.url | append: '" target="_blank" rel="noopener">' | append: terms_label | append: '<span class="visually-hidden"> ' | append: new_window | append: '</span></a>'
+            else
+              assign terms_link = terms_label
+            endif
+            if shop.privacy_policy != blank
+              assign privacy_link = '<a href="' | append: shop.privacy_policy.url | append: '" target="_blank" rel="noopener">' | append: privacy_label | append: '<span class="visually-hidden"> ' | append: new_window | append: '</span></a>'
+            else
+              assign privacy_link = privacy_label
+            endif
+          -%}
+          <label class="drawer-terms" for="CartDrawerTerms-{{ section.id }}">
+            <input type="checkbox" id="CartDrawerTerms-{{ section.id }}" data-cart-terms>
+            <span>{{ 'sections.cart_drawer.terms_html' | t: terms: terms_link, privacy: privacy_link }}</span>
+          </label>
+        {%- endif -%}
+        {%- form 'cart', cart, id: form_id, class: 'drawer-actions' -%}
+          <a href="{{ routes.cart_url }}" class="drawer-cart-btn btn btn-outline">{{ 'sections.cart_drawer.view_cart' | t }}</a>
+          <button
+            type="submit"
+            name="checkout"
+            class="drawer-checkout-btn btn btn-black{% if s.show_terms %} is-locked{% endif %}"
+            {% if s.show_terms %}
+              aria-disabled="true"
+            {% endif %}
+            data-checkout
+          >
+            {{- 'sections.cart_drawer.checkout' | t -}}
+          </button>
+        {%- endform -%}
+      {%- endif -%}
+    </div>
+  </div>
+</cart-drawer>
+
+<script src="{{ 'cart-drawer.js' | asset_url }}" type="module"></script>
+
+{% stylesheet %}
+  cart-drawer {
+    display: contents;
+  }
+
+  .cart-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 10, 8, 0.45);
+    z-index: 998;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+  }
+
+  .cart-overlay.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .cart-drawer {
+    --cart-origin-x: calc(100% - 2.8125rem);
+    --cart-origin-y: 2.375rem;
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 26.25rem;
+    max-width: 100vw;
+    background: var(--surface);
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    -webkit-clip-path: circle(0 at var(--cart-origin-x) var(--cart-origin-y));
+    clip-path: circle(0 at var(--cart-origin-x) var(--cart-origin-y));
+    visibility: hidden;
+    will-change: clip-path;
+    contain: paint;
+    transition:
+      -webkit-clip-path 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+      clip-path 0.45s cubic-bezier(0.4, 0, 0.2, 1),
+      visibility 0s linear 0.45s;
+    box-shadow: -0.5rem 0 2.5rem rgba(var(--black-rgb), 0.12);
+  }
+
+  .cart-drawer.is-open {
+    -webkit-clip-path: circle(150vmax at var(--cart-origin-x) var(--cart-origin-y));
+    clip-path: circle(150vmax at var(--cart-origin-x) var(--cart-origin-y));
+    visibility: visible;
+    transition:
+      -webkit-clip-path 0.72s cubic-bezier(0.76, 0, 0.24, 1),
+      clip-path 0.72s cubic-bezier(0.76, 0, 0.24, 1),
+      visibility 0s;
+  }
+
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    min-height: calc(var(--cart-origin-y) * 2);
+    padding: 0 var(--space-32);
+    border-bottom: 0.0625rem solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .drawer-title {
+    margin: 0 auto 0 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-24);
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .drawer-count {
+    font-size: 0.8em;
+    font-weight: var(--weight-regular);
+    color: var(--muted);
+  }
+
+  .drawer-close {
+    position: absolute;
+    top: var(--cart-origin-y);
+    left: var(--cart-origin-x);
+    z-index: 2;
+    width: 2.5rem;
+    height: 2.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0.0625rem solid var(--border);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    transform: translate(-50%, -50%);
+    transition:
+      background 0.3s ease,
+      border-color 0.3s ease,
+      color 0.3s ease;
+  }
+
+  .drawer-close svg {
+    width: 1.3125rem;
+    height: 1.3125rem;
+    display: block;
+  }
+
+  .drawer-close:hover {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--on-dark-strong);
+  }
+
+  .drawer-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    flex-shrink: 0;
+    color: var(--text);
+  }
+
+  .drawer-mark-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .drawer-announce {
+    margin: 0;
+    padding: var(--space-8) var(--space-12);
+    background: var(--text);
+    color: var(--on-dark-strong);
+    text-align: center;
+    text-transform: uppercase;
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.16em;
+  }
+
+  .drawer-notice {
+    margin: 0;
+    padding: var(--space-12) var(--space-32);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    line-height: 1.5;
+    color: var(--text);
+    background: #f7eee9;
+  }
+
+  .drawer-notice.is-error {
+    color: var(--accent-dark);
+  }
+
+  .drawer-notice[hidden] {
+    display: none;
+  }
+
+  .drawer-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: var(--space-8) 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    background: var(--bg);
+  }
+
+  .drawer-empty-state {
+    padding: var(--space-40) var(--space-40) var(--space-48);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .drawer-orb {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 6.5rem;
+    height: 6.5rem;
+    margin-bottom: var(--space-24);
+  }
+
+  .drawer-orb::before {
+    content: "";
+    position: absolute;
+    inset: -6%;
+    border-radius: 50%;
+    background:
+      radial-gradient(closest-side at 36% 30%, rgba(var(--accent-soft-rgb), 0.34), rgba(var(--accent-soft-rgb), 0) 72%),
+      radial-gradient(closest-side at 68% 72%, rgba(var(--accent-rgb), 0.14), rgba(var(--accent-rgb), 0) 70%);
+    filter: blur(0.4375rem);
+    animation: orb-drift 14s ease-in-out infinite;
+  }
+
+  .drawer-orb i {
+    position: absolute;
+    inset: 7%;
+    border-radius: 50%;
+    border: 0.0625rem solid rgba(var(--ink-rgb), 0.11);
+  }
+
+  @keyframes orb-drift {
+    0%,
+    100% {
+      transform: scale(1) translate3d(0, 0, 0);
+      opacity: 0.88;
+    }
+
+    50% {
+      transform: scale(1.08) translate3d(3%, -2%, 0);
+      opacity: 1;
+    }
+  }
+
+  .drawer-orb-mark {
+    position: relative;
+    display: block;
+    width: 2.5rem;
+    height: 2.5rem;
+    color: var(--accent-dark);
+  }
+
+  .drawer-bag {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .drawer-empty-title {
+    margin: 0 0 var(--space-12);
+    font-family: var(--font-heading);
+    font-size: var(--text-24);
+    font-weight: var(--weight-regular);
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+    color: var(--text);
+  }
+
+  .drawer-empty {
+    margin: 0 0 var(--space-32);
+    padding: 0;
+    max-width: 17.5rem;
+    font-family: var(--font-body);
+    font-size: var(--text-16);
+    line-height: 1.6;
+    text-wrap: balance;
+    color: var(--muted);
+  }
+
+  .drawer-empty-state .drawer-empty-btn {
+    width: auto;
+    padding-inline: var(--space-32);
+  }
+
+  .drawer-empty-links {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    margin-top: var(--space-20);
+  }
+
+  .drawer-empty-links a {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-8) var(--space-16);
+    border: 0.0625rem solid var(--border);
+    border-radius: var(--radius);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--muted);
+    transition: color 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+  }
+
+  .drawer-empty-links a:hover,
+  .drawer-empty-links a:focus-visible {
+    color: var(--text);
+    border-color: var(--border-strong);
+    background: rgba(var(--ink-rgb), 0.03);
+  }
+
+  .drawer-rewards {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: var(--space-12) var(--space-16) var(--space-16);
+    box-shadow: 0 1px 2px rgba(var(--ink-rgb), 0.05);
+  }
+
+  .rewards-msg {
+    margin: 0;
+    text-align: center;
+    font-size: var(--text-12);
+    color: var(--text);
+  }
+
+  .rewards-bar {
+    position: relative;
+    height: 4.75rem;
+    margin: var(--space-12) var(--space-24) 0;
+  }
+
+  .rewards-track {
+    position: absolute;
+    top: 1.95rem;
+    left: 0;
+    right: 0;
+    height: 0.1875rem;
+    border-radius: var(--radius-pill);
+    background: rgba(var(--ink-rgb), 0.12);
+    overflow: hidden;
+  }
+
+  .rewards-fill {
+    display: block;
+    height: 100%;
+    border-radius: var(--radius);
+    background: var(--text);
+    transition: width var(--anim-smooth);
+  }
+
+  .rewards-mark {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    text-align: center;
+  }
+
+  .rewards-amt {
+    display: block;
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    line-height: 1.2rem;
+    margin-bottom: var(--space-4);
+    white-space: nowrap;
+    color: var(--text);
+  }
+
+  .rewards-dot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.15rem;
+    height: 1.15rem;
+    margin: 0 auto;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid rgba(var(--ink-rgb), 0.25);
+    color: var(--on-dark-strong);
+    position: relative;
+    z-index: 1;
+  }
+
+  .rewards-mark.is-hit .rewards-dot {
+    background: var(--text);
+    border-color: var(--text);
+  }
+
+  .rewards-lbl {
+    display: block;
+    margin-top: var(--space-4);
+    font-size: var(--text-12);
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .drawer-items {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  .drawer-item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-16);
+    padding: var(--space-12);
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: 0 1px 2px rgba(var(--ink-rgb), 0.05);
+  }
+
+  .drawer-item-media {
+    display: block;
+    flex-shrink: 0;
+    line-height: 0;
+    overflow: hidden;
+    border-radius: var(--radius);
+  }
+
+  .drawer-item-img {
+    width: 4.5rem;
+    height: 4.5rem;
+    object-fit: cover;
+    background: var(--bg);
+    border-radius: var(--radius);
+    flex-shrink: 0;
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .drawer-item:hover .drawer-item-img {
+    transform: scale(1.07);
+  }
+
+  .drawer-item-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .drawer-item-name {
+    margin: 0 0 var(--space-4);
+    font-family: var(--font-body);
+    font-size: var(--text-16);
+    font-weight: var(--weight-semibold);
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .drawer-item-name a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .drawer-item-name a:hover,
+  .drawer-item-name a:focus-visible {
+    color: var(--accent-dark);
+  }
+
+  .drawer-item-info .drawer-item-meta {
+    margin: 0 0 var(--space-4);
+    font-size: var(--text-12);
+    color: var(--muted);
+  }
+
+  .drawer-item-price {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: var(--text-16);
+    font-weight: var(--weight-bold);
+    color: var(--text);
+  }
+
+  .drawer-item-price del {
+    font-size: var(--text-12);
+    color: var(--muted);
+    margin-right: var(--space-4);
+  }
+
+  .drawer-item-now {
+    font-weight: var(--weight-semibold);
+  }
+
+  .drawer-item-off {
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    color: var(--success);
+    margin-left: var(--space-4);
+  }
+
+  .drawer-item-remove {
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: 1.5rem;
+    min-height: 1.5rem;
+    padding: var(--space-4);
+    transition: color 0.2s ease;
+  }
+
+  .drawer-item-remove:hover {
+    color: var(--text);
+  }
+
+  .drawer-item-qty {
+    margin-top: var(--space-12);
+    width: min(7rem, 100%);
+  }
+
+  .drawer-upsell {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: var(--space-12);
+    box-shadow: 0 1px 2px rgba(var(--ink-rgb), 0.05);
+  }
+
+  .upsell-title {
+    margin: 0 0 var(--space-12);
+    font-family: var(--font-heading);
+    font-size: var(--text-16);
+    font-weight: var(--weight-medium);
+    color: var(--text);
+  }
+
+  .upsell-rail {
+    display: flex;
+    gap: var(--space-8);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: var(--space-4);
+    -webkit-overflow-scrolling: touch;
+    cursor: grab;
+    user-select: none;
+    scrollbar-width: none;
+  }
+
+  .upsell-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  .upsell-rail.is-dragging {
+    cursor: grabbing;
+    scroll-snap-type: none;
+  }
+
+  .upsell-rail img {
+    -webkit-user-drag: none;
+  }
+
+  .upsell-card {
+    flex: 0 0 11.5rem;
+    scroll-snap-align: start;
+    display: grid;
+    grid-template-columns: 3.4rem 1fr;
+    gap: var(--space-8);
+    align-content: space-between;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: var(--space-8);
+  }
+
+  .upsell-thumb img,
+  .upsell-placeholder {
+    width: 3.4rem;
+    height: 3.4rem;
+    object-fit: cover;
+    border-radius: var(--radius);
+    display: block;
+  }
+
+  .upsell-name {
+    display: block;
+    font-size: var(--text-12);
+    font-weight: var(--weight-medium);
+    line-height: 1.25;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .upsell-name:hover {
+    text-decoration: underline;
+  }
+
+  .upsell-price {
+    display: block;
+    margin-top: var(--space-4);
+    font-size: var(--text-12);
+    color: var(--text);
+  }
+
+  .upsell-price del {
+    color: var(--muted);
+    margin-right: var(--space-4);
+  }
+
+  .upsell-price ins {
+    text-decoration: none;
+  }
+
+  .upsell-price .unit-price {
+    display: block;
+    color: var(--muted);
+  }
+
+  .upsell-foot {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .upsell-badge {
+    padding: var(--space-4) var(--space-8);
+    border-radius: var(--radius-sm);
+    background: var(--success-surface);
+    color: var(--success);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+  }
+
+  .upsell-add {
+    margin-left: auto;
+    border: 1px solid var(--text);
+    border-radius: var(--radius);
+    padding: var(--space-4) var(--space-16);
+    background: var(--surface);
+    color: var(--text);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    cursor: pointer;
+    transition: background var(--anim-fast), color var(--anim-fast);
+  }
+
+  .upsell-add:hover {
+    background: var(--text);
+    color: var(--on-dark-strong);
+  }
+
+  .drawer-footer {
+    padding: var(--space-20) var(--space-32) var(--space-32);
+    border-top: 0.0625rem solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .drawer-footer:empty {
+    display: none;
+  }
+
+  .drawer-saved {
+    width: max-content;
+    max-width: 100%;
+    margin: 0 auto var(--space-8);
+    padding: var(--space-4) var(--space-16);
+    border-radius: var(--radius-sm);
+    background: var(--success-surface);
+    color: var(--success);
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    text-align: center;
+  }
+
+  .drawer-lines {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    margin-bottom: var(--space-12);
+  }
+
+  .drawer-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-16);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    color: var(--muted);
+  }
+
+  .drawer-line > span:last-child {
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .drawer-total {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: var(--space-12);
+  }
+
+  .drawer-total-label {
+    font-size: var(--text-16);
+    font-weight: var(--weight-semibold);
+    color: var(--text);
+  }
+
+  .drawer-total-val del {
+    font-size: var(--text-12);
+    color: var(--muted);
+    margin-right: var(--space-4);
+  }
+
+  .drawer-total-now {
+    font-size: var(--text-16);
+    font-weight: var(--weight-bold);
+    color: var(--text);
+  }
+
+  .drawer-taxnote {
+    margin: calc(-1 * var(--space-8)) 0 var(--space-16);
+    font-size: var(--text-12);
+    color: var(--muted);
+  }
+
+  .drawer-terms {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-8);
+    margin: 0 0 var(--space-12);
+    font-size: var(--text-12);
+    line-height: 1.4;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .drawer-terms input {
+    margin-top: var(--space-4);
+    accent-color: var(--text);
+  }
+
+  .drawer-terms a {
+    color: var(--text);
+    text-decoration: underline;
+  }
+
+  .drawer-terms.is-nudge {
+    animation: terms-nudge 0.4s ease;
+  }
+
+  @keyframes terms-nudge {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+
+    25% {
+      transform: translateX(-0.25rem);
+    }
+
+    75% {
+      transform: translateX(0.25rem);
+    }
+  }
+
+  .drawer-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-12);
+    margin: 0;
+  }
+
+  .drawer-actions .btn {
+    width: 100%;
+    min-width: 0;
+    padding-inline: var(--space-12);
+    text-align: center;
+  }
+
+  .drawer-checkout-btn.is-locked {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .fly {
+    position: fixed;
+    z-index: 1200;
+    pointer-events: none;
+    background-size: cover;
+    background-position: center;
+    border-radius: var(--radius);
+    box-shadow: 0 0.5rem 1.5rem rgba(var(--ink-rgb), 0.28);
+    will-change: transform, opacity;
+  }
+
+  .fly--cutout {
+    background-size: contain;
+    background-repeat: no-repeat;
+    border-radius: 0;
+    box-shadow: none;
+    filter: drop-shadow(0 0.5rem 1.25rem rgba(var(--ink-rgb), 0.35));
+  }
+
+  @media (max-width: 480px) {
+    .cart-drawer {
+      width: 100vw;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .drawer-orb::before {
+      animation: none;
+    }
+
+    .drawer-item:hover .drawer-item-img {
+      transform: none;
+    }
+
+    .rewards-fill {
+      transition: none;
+    }
+
+    .drawer-terms.is-nudge {
+      animation: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.cart_drawer.name",
+  "class": "cart-drawer-section",
+  "limit": 1,
+  "enabled_on": {
+    "groups": ["custom.cart"]
+  },
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "mark",
+      "label": "t:sections.cart_drawer.settings.mark",
+      "info": "t:sections.cart_drawer.settings.mark_info"
+    },
+    {
+      "type": "text",
+      "id": "announcement",
+      "label": "t:sections.cart_drawer.settings.announcement",
+      "info": "t:sections.cart_drawer.settings.announcement_info"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.cart_drawer.headers.empty"
+    },
+    {
+      "type": "text",
+      "id": "empty_heading",
+      "label": "t:sections.cart_drawer.settings.empty_heading",
+      "default": "Your bag is light"
+    },
+    {
+      "type": "text",
+      "id": "empty_text",
+      "label": "t:sections.cart_drawer.settings.empty_text",
+      "default": "Every ritual begins with a single step."
+    },
+    {
+      "type": "header",
+      "content": "t:sections.cart_drawer.headers.rewards"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:sections.cart_drawer.settings.rewards_info"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rewards",
+      "label": "t:sections.cart_drawer.settings.show_rewards",
+      "default": false
+    },
+    {
+      "type": "number",
+      "id": "reward_1_amount",
+      "label": "t:sections.cart_drawer.settings.reward_1_amount"
+    },
+    {
+      "type": "text",
+      "id": "reward_1_label",
+      "label": "t:sections.cart_drawer.settings.reward_1_label"
+    },
+    {
+      "type": "number",
+      "id": "reward_2_amount",
+      "label": "t:sections.cart_drawer.settings.reward_2_amount"
+    },
+    {
+      "type": "text",
+      "id": "reward_2_label",
+      "label": "t:sections.cart_drawer.settings.reward_2_label"
+    },
+    {
+      "type": "number",
+      "id": "reward_3_amount",
+      "label": "t:sections.cart_drawer.settings.reward_3_amount"
+    },
+    {
+      "type": "text",
+      "id": "reward_3_label",
+      "label": "t:sections.cart_drawer.settings.reward_3_label"
+    },
+    {
+      "type": "text",
+      "id": "rewards_congrats",
+      "label": "t:sections.cart_drawer.settings.rewards_congrats",
+      "default": "Congratulations! You've unlocked the final reward."
+    },
+    {
+      "type": "header",
+      "content": "t:sections.cart_drawer.headers.upsell"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_upsell",
+      "label": "t:sections.cart_drawer.settings.show_upsell",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "upsell_title",
+      "label": "t:sections.cart_drawer.settings.upsell_title",
+      "default": "Complete the Ritual"
+    },
+    {
+      "type": "collection",
+      "id": "upsell_collection",
+      "label": "t:sections.cart_drawer.settings.upsell_collection",
+      "info": "t:sections.cart_drawer.settings.upsell_collection_info"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.cart_drawer.headers.checkout"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_terms",
+      "label": "t:sections.cart_drawer.settings.show_terms",
+      "info": "t:sections.cart_drawer.settings.show_terms_info",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.cart_drawer.name"
+    }
+  ]
+}
+{% endschema %}

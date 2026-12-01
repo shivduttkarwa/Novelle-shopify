@@ -1,0 +1,173 @@
+{%- if section.blocks.size > 0 -%}
+  <about-stats>
+    <section class="about-stats">
+      <div class="about-stats-row">
+        {%- for block in section.blocks -%}
+          <div class="about-stat-cell about-stat-reveal-js" {{ block.shopify_attributes }}>
+            {%- if block.settings.label != blank -%}
+              <span class="about-stat-tag">{{ block.settings.label | escape }}</span>
+            {%- endif -%}
+            <span class="about-stat-n{% if block.settings.outline %} about-stat-n--stroke{% endif %}">{{ block.settings.number | escape }}</span>
+          </div>
+        {%- endfor -%}
+      </div>
+    </section>
+  </about-stats>
+
+  <script src="{{ 'about-stats.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+
+{% stylesheet %}
+  about-stats {
+    display: block;
+  }
+
+  .about-stats {
+    background: #111111;
+  }
+
+  .about-stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-top: 0.0625rem solid rgba(var(--white-rgb), 0.07);
+    border-bottom: 0.0625rem solid rgba(var(--white-rgb), 0.07);
+  }
+
+  .about-stat-cell {
+    padding: clamp(2.5rem, 5vw, 4.5rem) clamp(1.5rem, 4vw, 3.5rem);
+    border-right: 0.0625rem solid rgba(var(--white-rgb), 0.07);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+    overflow: hidden;
+  }
+
+  .about-stat-cell:last-child {
+    border-right: none;
+  }
+
+  .about-stat-tag {
+    text-transform: uppercase;
+    color: rgba(var(--white-rgb), 0.45);
+  }
+
+  .about-stat-n {
+    font-family: var(--font-heading);
+    font-size: clamp(3.6rem, 9vw, 7.2rem);
+    font-weight: var(--weight-light);
+    letter-spacing: -0.05em;
+    line-height: 1;
+    color: var(--on-dark-strong);
+    display: block;
+  }
+
+  .about-stat-n--stroke {
+    color: transparent;
+    -webkit-text-stroke: 0.0625rem rgba(var(--white-rgb), 0.55);
+  }
+
+  @media (max-width: 1024px) {
+    .about-stats-row {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .about-stat-cell:nth-child(2) {
+      border-right: none;
+    }
+
+    .about-stat-cell:nth-child(3) {
+      border-top: 0.0625rem solid rgba(var(--white-rgb), 0.07);
+    }
+
+    .about-stat-cell:nth-child(4) {
+      border-top: 0.0625rem solid rgba(var(--white-rgb), 0.07); border-right: none;
+    }
+
+  }
+
+  @media (max-width: 600px) {
+    .about-stats-row {
+      grid-template-columns: 1fr 1fr;
+    }
+
+  }
+
+  .about-stat-tag {
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.16em;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.about_stats.name",
+  "settings": [],
+  "max_blocks": 4,
+  "blocks": [
+    {
+      "type": "stat",
+      "name": "t:sections.about_stats.blocks.stat.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "number",
+          "label": "t:sections.about_stats.blocks.stat.settings.number",
+          "default": "48+"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "t:sections.about_stats.blocks.stat.settings.label",
+          "default": "Botanical actives"
+        },
+        {
+          "type": "checkbox",
+          "id": "outline",
+          "label": "t:sections.about_stats.blocks.stat.settings.outline",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.about_stats.presets.name",
+      "blocks": [
+        {
+          "type": "stat",
+          "settings": {
+            "number": "48+",
+            "label": "Botanical actives",
+            "outline": false
+          }
+        },
+        {
+          "type": "stat",
+          "settings": {
+            "number": "12",
+            "label": "Countries sourced",
+            "outline": true
+          }
+        },
+        {
+          "type": "stat",
+          "settings": {
+            "number": "100%",
+            "label": "Clean formulas",
+            "outline": false
+          }
+        },
+        {
+          "type": "stat",
+          "settings": {
+            "number": "2018",
+            "label": "Founded in Paris",
+            "outline": true
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

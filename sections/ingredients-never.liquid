@@ -1,0 +1,273 @@
+{%- liquid
+  assign s = section.settings
+  assign items = s.list | escape | newline_to_br | split: '<br />'
+-%}
+
+{%- if s.list != blank -%}
+  <ingredients-never>
+    <section class="ing-never">
+      <span class="ing-never-glow" aria-hidden="true"></span>
+      {%- if s.watermark != blank -%}
+        <span class="ing-never-mark" aria-hidden="true">{{ s.watermark | escape }}</span>
+      {%- endif -%}
+
+      <div class="ing-never-inner">
+        <div class="ing-never-head reveal-js reveal--static-js">
+          {%- if s.eyebrow != blank -%}
+            <span class="ing-eyebrow">{{ s.eyebrow | escape }}</span>
+          {%- endif -%}
+          {%- if s.title != blank -%}
+            <h2 class="ing-never-title">{{ s.title | escape }}</h2>
+          {%- endif -%}
+          {%- if s.subtitle != blank -%}
+            <p class="ing-never-sub">{{ s.subtitle | escape }}</p>
+          {%- endif -%}
+        </div>
+
+        <ul class="ing-never-list" data-ing-never aria-label="{{ 'page.ingredients_never_label' | t }}">
+          {%- for item in items -%}
+            {%- assign label = item | strip | strip_newlines -%}
+            {%- if label != blank -%}
+              <li class="ing-never-item">
+                <span class="ing-never-x" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" role="presentation" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </span>
+                <span class="ing-never-label">{{ label }}</span>
+              </li>
+            {%- endif -%}
+          {%- endfor -%}
+        </ul>
+      </div>
+    </section>
+  </ingredients-never>
+
+  <script src="{{ 'ingredients-never.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+
+{% stylesheet %}
+  ingredients-never {
+    display: block;
+  }
+
+  @media (max-width: 480px) {
+    .ing-never-list {
+      grid-template-columns: 1fr;
+    }
+
+  }
+
+  .ing-never {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(4.5rem, 9vw, 8rem) 0;
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .ing-never-glow {
+    position: absolute;
+    top: -30%;
+    left: 50%;
+    width: min(70rem, 120vw);
+    aspect-ratio: 1;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(circle, rgba(var(--accent-rgb), 0.28) 0%, rgba(var(--accent-rgb), 0.08) 34%, rgba(var(--accent-rgb), 0) 62%);
+    animation: ing-breathe 14s ease-in-out infinite;
+  }
+
+  .ing-never-mark {
+    position: absolute;
+    right: -0.06em;
+    bottom: -0.34em;
+    z-index: 0;
+    pointer-events: none;
+    font-family: var(--font-heading);
+    font-size: clamp(9rem, 24vw, 22rem);
+    line-height: 1;
+    letter-spacing: -0.06em;
+    text-transform: uppercase;
+    color: rgba(var(--cream-rgb), 0.035);
+  }
+
+  .ing-never-inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: clamp(2rem, 5vw, 5rem);
+    width: 100%;
+    max-width: var(--container-wide);
+    margin-inline: auto;
+    padding-inline: var(--container-gutter);
+  }
+
+  .ing-never .ing-eyebrow {
+    color: rgba(var(--cream-rgb), 0.47);
+  }
+
+  .ing-never-title {
+    margin: 0 0 var(--space-16);
+    font-family: var(--font-heading);
+    font-size: var(--display-48);
+    font-weight: var(--weight-regular);
+    line-height: 1;
+    letter-spacing: -0.05em;
+    color: var(--bg);
+  }
+
+  .ing-never-sub {
+    margin: 0;
+    max-width: 26rem;
+    font-size: var(--text-16);
+    line-height: 1.7;
+    color: rgba(var(--cream-rgb), 0.55);
+  }
+
+  .ing-never-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-4) var(--space-24);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    align-content: center;
+  }
+
+  .ing-never-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    padding: var(--space-12) var(--space-12);
+    border-radius: var(--radius);
+    border-bottom: 0.0625rem solid rgba(var(--cream-rgb), 0.12);
+    font-size: var(--text-16);
+    color: rgba(var(--cream-rgb), 0.9);
+    transition: color 0.25s ease, background-color 0.25s ease,
+    transform 0.45s cubic-bezier(0.19, 1, 0.22, 1);
+  }
+
+  .ing-never-x {
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 1.375rem;
+    height: 1.375rem;
+    border-radius: 50%;
+    border: 0.0625rem solid rgba(var(--accent-rgb), 0.4);
+    color: var(--accent);
+    transition: transform 0.45s cubic-bezier(0.19, 1, 0.22, 1), background 0.25s ease,
+    color 0.25s ease, border-color 0.25s ease;
+  }
+
+  .ing-never-label {
+    position: relative;
+  }
+
+  .ing-never-label::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 55%;
+    width: 100%;
+    height: 0.0625rem;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.35s cubic-bezier(0.19, 1, 0.22, 1);
+  }
+
+  .ing-never-item:hover {
+    color: var(--bg);
+    background: rgba(var(--cream-rgb), 0.06);
+    transform: translateX(0.375rem);
+  }
+
+  .ing-never-item:hover .ing-never-label::after {
+    transform: scaleX(1);
+  }
+
+  .ing-never-item:hover .ing-never-x {
+    transform: scale(1.15);
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+
+  @media (max-width: 991.98px) {
+    .ing-never-inner {
+      grid-template-columns: 1fr;
+    }
+
+  }
+
+  @media (max-width: 575.98px) {
+    .ing-never-list {
+      grid-template-columns: 1fr;
+    }
+
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ing-never-glow {
+      animation: none;
+    }
+
+  }
+
+  .ing-eyebrow {
+    display: block;
+    margin-bottom: var(--space-20);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(var(--heading-rgb), 0.58);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.ingredients_never.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.ingredients_never.settings.eyebrow",
+      "default": "The Exclusion List"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "t:sections.ingredients_never.settings.title",
+      "default": "What we never use"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "t:sections.ingredients_never.settings.subtitle",
+      "default": "We benchmark against the EU Cosmetics Regulation — the strictest in the world — and go further, excluding anything with inconclusive safety data."
+    },
+    {
+      "type": "textarea",
+      "id": "list",
+      "label": "t:sections.ingredients_never.settings.list",
+      "default": "Synthetic fragrance\nParabens\nSulfates (SLS/SLES)\nMineral oil\nPhthalates\nFormaldehyde\nPetrolatum\n1,400+ questionable chemicals",
+      "info": "t:sections.ingredients_never.settings.list_info"
+    },
+    {
+      "type": "text",
+      "id": "watermark",
+      "label": "t:sections.ingredients_never.settings.watermark",
+      "default": "Never"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.ingredients_never.presets.name"
+    }
+  ]
+}
+{% endschema %}

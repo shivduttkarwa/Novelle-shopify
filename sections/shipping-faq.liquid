@@ -1,0 +1,166 @@
+{%- liquid
+  assign has_questions = false
+  for block in section.blocks
+    if block.settings.question != blank
+      assign has_questions = true
+      break
+    endif
+  endfor
+-%}
+
+{%- if has_questions -%}
+  <section class="ship-faq">
+    {%- render 'section-intro',
+      eyebrow: section.settings.eyebrow,
+      title: section.settings.title,
+      class: 'section-intro--flush'
+    -%}
+    <div class="container-narrow">
+      <div class="policy-faqs reveal-js reveal--static-js">
+        {%- for block in section.blocks -%}
+          {%- if block.settings.question != blank -%}
+            <details class="policy-faq" {{ block.shopify_attributes }}>
+              <summary>{{ block.settings.question | escape }}</summary>
+              <p>{{ block.settings.answer | escape }}</p>
+            </details>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </section>
+{%- endif -%}
+
+{% stylesheet %}
+  .policy-faqs {
+    display: flex;
+    flex-direction: column;
+    border-top: 0.0625rem solid var(--border);
+  }
+
+  .policy-faq {
+    border-bottom: 0.0625rem solid var(--border);
+  }
+
+  .policy-faq summary {
+    font-size: var(--text-16);
+    font-weight: var(--weight-semibold);
+    color: var(--text);
+    padding: var(--space-20) 0;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-16);
+    user-select: none;
+  }
+
+  .policy-faq summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .policy-faq summary::after {
+    content: '';
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%237d6b66' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    transition: transform 0.2s ease;
+  }
+
+  .policy-faq[open] summary::after {
+    transform: rotate(180deg);
+  }
+
+  .policy-faq p {
+    font-size: var(--text-16);
+    color: var(--muted);
+    line-height: 1.7;
+    padding: 0 0 var(--space-20);
+    margin: 0;
+  }
+
+  .ship-faq {
+    position: relative;
+    padding: 0 0 clamp(4.5rem, 9vw, 7rem);
+    background: var(--bg);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.shipping_faq.name",
+  "tag": "section",
+  "class": "shipping-faq-section",
+  "max_blocks": 12,
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.shipping_faq.settings.eyebrow.label",
+      "default": "Good to know"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "t:sections.shipping_faq.settings.title.label",
+      "default": "Common questions"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "t:sections.shipping_faq.blocks.question.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "t:sections.shipping_faq.blocks.question.settings.question.label"
+        },
+        {
+          "type": "textarea",
+          "id": "answer",
+          "label": "t:sections.shipping_faq.blocks.question.settings.answer.label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.shipping_faq.presets.name",
+      "blocks": [
+        {
+          "type": "question",
+          "settings": {
+            "question": "Can I change or cancel my order?",
+            "answer": "Orders can be modified or cancelled within 1 hour of placement. After that our warehouse begins processing and changes may not be possible. Please contact us immediately if you need to make a change."
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "What if my item arrives damaged?",
+            "answer": "We are so sorry if this happens. Please photograph the packaging and product and email us within 48 hours of delivery. We will arrange a replacement or full refund immediately at no cost to you."
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "Do you offer free samples?",
+            "answer": "Yes — we include a complimentary sample with every order. You can also request specific samples at checkout in the order notes field."
+          }
+        },
+        {
+          "type": "question",
+          "settings": {
+            "question": "How do I track my order?",
+            "answer": "A tracking number is emailed to you as soon as your order is dispatched. You can also view your order status at any time in your account under Order History."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

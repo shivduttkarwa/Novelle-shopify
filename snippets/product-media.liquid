@@ -1,0 +1,49 @@
+{%- doc -%}
+  Renders one product media item for the product page gallery: an image, a Shopify-hosted video, a YouTube or Vimeo video, or a 3D model.
+
+  @param {media} media - The media item.
+  @param {string} alt - Alt text used when the media has none.
+  @param {string} sizes - The image sizes attribute.
+  @param {boolean} [eager] - Load the image at once with high priority, for the media shown first.
+{%- enddoc -%}
+
+{%- liquid
+  assign media_alt = media.alt | default: alt
+  assign media_loading = 'lazy'
+  assign media_priority = 'auto'
+  if eager
+    assign media_loading = 'eager'
+    assign media_priority = 'high'
+  endif
+-%}
+
+{%- case media.media_type -%}
+  {%- when 'image' -%}
+    {{
+      media
+      | image_url: width: 1600
+      | image_tag:
+        widths: '360, 540, 720, 900, 1080, 1296, 1600',
+        sizes: sizes,
+        alt: media_alt,
+        loading: media_loading,
+        fetchpriority: media_priority,
+        class: 'pdp-img'
+    }}
+  {%- when 'video' -%}
+    <div class="pdp-media pdp-media--video">
+      {{ media | video_tag: controls: true, preload: 'metadata', image_size: '1200x' }}
+    </div>
+  {%- when 'external_video' -%}
+    <div class="pdp-media pdp-media--frame">
+      {{ media | external_video_tag: loading: 'lazy' }}
+    </div>
+  {%- when 'model' -%}
+    <div class="pdp-media pdp-media--model">
+      {{ media | model_viewer_tag }}
+    </div>
+  {%- else -%}
+    <div class="pdp-media">
+      {{ media | media_tag }}
+    </div>
+{%- endcase -%}

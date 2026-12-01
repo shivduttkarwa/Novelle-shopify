@@ -1,0 +1,161 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "hero": {
+      "type": "page-hero",
+      "settings": {
+        "line_1": "Our Services",
+        "line_2": "",
+        "subtitle": "Expert skincare guidance, personalised consultations, and curated rituals — designed around you."
+      }
+    },
+    "content": {
+      "type": "page-content",
+      "settings": {}
+    },
+    "cards": {
+      "type": "services-cards",
+      "settings": {
+        "eyebrow": "Our Expertise",
+        "title": "What We Do",
+        "description": "Rituals designed around your skin — from first consultation to lasting glow.",
+        "card_link_text": "Book this service"
+      },
+      "blocks": {
+        "service_1": {
+          "type": "service",
+          "settings": {
+            "icon": "consult",
+            "label": "60 min · from $90",
+            "heading": "Skin Consultation",
+            "text": "A one-on-one session to map your skin's story, sensitivities and goals — the foundation of every ritual."
+          }
+        },
+        "service_2": {
+          "type": "service",
+          "settings": {
+            "icon": "ritual",
+            "label": "45 min · from $120",
+            "heading": "Bespoke Ritual Design",
+            "text": "A curated morning and evening routine, composed step by step around your skin barrier and lifestyle."
+          }
+        },
+        "service_3": {
+          "type": "service",
+          "settings": {
+            "icon": "facial",
+            "label": "75 min · from $150",
+            "heading": "Signature Glow Facial",
+            "text": "Our botanical facial with lymphatic massage — instant luminosity, zero downtime, pure calm."
+          }
+        },
+        "service_4": {
+          "type": "service",
+          "settings": {
+            "icon": "analysis",
+            "label": "30 min · from $70",
+            "heading": "Advanced Skin Diagnostics",
+            "text": "UV imaging and hydration mapping that reveal what the eye can't see — so your ritual works deeper."
+          }
+        },
+        "service_5": {
+          "type": "service",
+          "settings": {
+            "icon": "bridal",
+            "label": "12 weeks · from $480",
+            "heading": "Bridal & Event Radiance",
+            "text": "A twelve-week preparation programme, timed so your skin peaks exactly on your special day."
+          }
+        },
+        "service_6": {
+          "type": "service",
+          "settings": {
+            "icon": "virtual",
+            "label": "30 min · from $50",
+            "heading": "Virtual Skin Coaching",
+            "text": "Expert guidance from anywhere in the world, with seasonal check-ins to keep your ritual evolving."
+          }
+        }
+      },
+      "block_order": [
+        "service_1",
+        "service_2",
+        "service_3",
+        "service_4",
+        "service_5",
+        "service_6"
+      ]
+    },
+    "method": {
+      "type": "services-method",
+      "settings": {
+        "eyebrow": "The Luméa Method",
+        "title": "Four steps to lasting glow."
+      },
+      "blocks": {
+        "step_1": {
+          "type": "step",
+          "settings": {
+            "title": "Discover",
+            "description": "We begin with a conversation — your skin history, lifestyle, and what glow means to you."
+          }
+        },
+        "step_2": {
+          "type": "step",
+          "settings": {
+            "title": "Analyse",
+            "description": "Gentle diagnostics reveal your skin's real needs beneath the surface — no guesswork."
+          }
+        },
+        "step_3": {
+          "type": "step",
+          "settings": {
+            "title": "Curate",
+            "description": "Your ritual is composed from our botanical actives — step by step, morning and night."
+          }
+        },
+        "step_4": {
+          "type": "step",
+          "settings": {
+            "title": "Glow",
+            "description": "We refine your ritual through the seasons, as your skin — and your life — evolves."
+          }
+        }
+      },
+      "block_order": [
+        "step_1",
+        "step_2",
+        "step_3",
+        "step_4"
+      ]
+    },
+    "cta": {
+      "type": "full-screen-cta",
+      "settings": {
+        "label": "Begin Your Ritual",
+        "button_label": "Book a Consultation",
+        "button_2_label": "Shop the Collection",
+        "heading_start": "Ready when\nyour skin is.",
+        "heading_emphasis": "",
+        "heading_end": "",
+        "button_fallback": "contact",
+        "button_2_fallback": "products"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "content",
+    "cards",
+    "method",
+    "cta"
+  ]
+}

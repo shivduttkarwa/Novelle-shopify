@@ -133,7 +133,55 @@
       "next_page": "Next page",
       "page": "Page {{ number }}",
       "empty": "No products found.",
-      "browse_all": "Browse all products"
+      "browse_all": "Browse all products",
+      "price_min": "Minimum price",
+      "price_max": "Maximum price"
+    },
+    "not_found": {
+      "fallback_heading": "Page not found"
+    },
+    "collections": {
+      "fallback_heading": "Collections",
+      "pagination": "Collections pages",
+      "previous_page": "Previous page",
+      "next_page": "Next page",
+      "page": "Page {{ number }}",
+      "empty": "There are no collections yet.",
+      "browse_all": "Shop all products"
+    },
+    "faq_list": {
+      "tabs_label": "FAQ categories"
+    },
+    "bundle_sets": {
+      "save": "Save {{ amount }}",
+      "included_label": "Products included",
+      "default_item_1": "3 curated products",
+      "default_item_2": "Signature gift box",
+      "default_item_3": "Ritual guide card"
+    },
+    "cart_drawer": {
+      "title": "Your Cart",
+      "count": {
+        "one": "({{ count }} item)",
+        "other": "({{ count }} items)"
+      },
+      "close": "Close cart",
+      "explore": "Explore the collection",
+      "bestsellers": "Bestsellers",
+      "new_in": "New In",
+      "remove": "Remove {{ title }}",
+      "item_off": "({{ percent }}% OFF)",
+      "add": "Add",
+      "saved_html": "{{ amount }} saved so far!",
+      "estimated_total": "Estimated Total",
+      "view_cart": "View Cart",
+      "checkout": "Checkout",
+      "terms_html": "I agree to the {{ terms }} and {{ privacy }}.",
+      "terms": "Terms & Conditions",
+      "privacy": "Privacy Policy",
+      "new_window": "(opens in a new window)",
+      "rewards_next_html": "Add {{ amount }} more to unlock {{ reward }}.",
+      "update_error_html": "Could not update your bag. Please try again."
     }
   },
   "social": {
@@ -151,14 +199,73 @@
     "comment_form_email": "Email",
     "comment_form_name": "Name",
     "comment_form_submit": "Post",
-    "comment_form_title": "Add a comment"
+    "comment_form_title": "Add a comment",
+    "all": "All",
+    "tags_label": "Filter by tag",
+    "read": "Read",
+    "read_article": "Read Article",
+    "read_time": "{{ minutes }} min",
+    "read_time_long": "{{ minutes }} min read",
+    "pagination": "Pagination",
+    "previous_page": "Previous page",
+    "next_page": "Next page",
+    "page": "Page {{ number }}",
+    "empty": "No articles found. Check back soon.",
+    "back_home": "Back to Home",
+    "back_to_journal": "Back to Journal",
+    "article_navigation": "Article navigation",
+    "previous": "Previous",
+    "next": "Next",
+    "comments_count": {
+      "one": "One Comment",
+      "other": "{{ count }} Comments"
+    },
+    "comments_pagination": "Comments pagination",
+    "previous_comments": "Older comments",
+    "next_comments": "Newer comments",
+    "comment_success": "Your comment was posted.",
+    "comment_success_moderated": "Your comment was posted and will appear once it has been approved.",
+    "comment_notes": "Your email address will not be published.",
+    "comment_form_placeholder": "Add a comment…",
+    "comments_closed": "Comments are closed."
   },
   "cart": {
     "checkout": "Checkout",
     "title": "Cart",
     "update": "Update",
     "remove": "Remove",
-    "quantity": "Quantity for {{ title }}"
+    "quantity": "Quantity for {{ title }}",
+    "eyebrow": "Review & Checkout",
+    "heading": {
+      "one": "Your Bag ({{ count }} item)",
+      "other": "Your Bag ({{ count }} items)"
+    },
+    "empty_notice": "Your cart is currently empty.",
+    "col_product": "Product",
+    "col_price": "Price",
+    "col_qty": "Qty",
+    "col_total": "Total",
+    "remove_title": "Remove {{ title }} from cart",
+    "decrease": "Decrease quantity for {{ title }}",
+    "increase": "Increase quantity for {{ title }}",
+    "continue": "Continue Shopping",
+    "update_bag": "Update Bag",
+    "summary": "Order Summary",
+    "subtotal": "Subtotal",
+    "total": "Total",
+    "taxes_included": "Taxes included. Shipping calculated at checkout.",
+    "taxes_excluded": "Taxes and shipping calculated at checkout.",
+    "proceed": "Proceed to checkout",
+    "secure": "Secure checkout",
+    "free_shipping_html": "Free shipping over {{ amount }}",
+    "note_label": "Order note",
+    "note_placeholder": "Add a note to your order",
+    "your_bag": "Your Bag",
+    "shop_collection": "Shop the Collection",
+    "browse_bestsellers": "Browse Bestsellers",
+    "update_error_html": "Could not update quantity. Please try again.",
+    "capped_html": "Only {{ quantity }} of {{ title }} can be added to your bag.",
+    "line_discount_html": "{{ title }} (-{{ amount }})"
   },
   "products": {
     "variant": "Variant",
@@ -185,7 +292,74 @@
       "new_link": "Shop all new arrivals"
     },
     "add_to_cart_label": "Add to Cart",
-    "rating": "Rated {{ rating }} out of {{ max }} from {{ count }} reviews"
+    "rating": "Rated {{ rating }} out of {{ max }} from {{ count }} reviews",
+    "product": {
+      "view_image": "View image {{ index }}",
+      "previous_image": "Previous image",
+      "next_image": "Next image",
+      "zoom": "Zoom",
+      "zoom_image": "Zoom image",
+      "image_zoom": "Image zoom",
+      "close": "Close",
+      "view_in_space": "View in your space",
+      "in_stock": "In stock",
+      "out_of_stock": "Out of stock",
+      "unavailable": "Unavailable",
+      "rated": "Rated {{ rating }} out of 5",
+      "reviews_count": {
+        "one": "{{ count }} review",
+        "other": "{{ count }} reviews"
+      },
+      "you_save_html": "You save {{ amount }}",
+      "tax_included": "Tax included.",
+      "purchase_options": "Purchase options",
+      "one_time_purchase": "One-time purchase",
+      "arrives": "Arrives {{ date }}",
+      "arrives_range": "Arrives {{ from }} – {{ to }}",
+      "cutoff_today": "Order within {{ time }} for dispatch today",
+      "cutoff_tomorrow": "Order within {{ time }} for dispatch tomorrow",
+      "time_hours": "{{ hours }}h {{ minutes }}m",
+      "time_minutes": "{{ minutes }}m",
+      "currently_unavailable": "Currently unavailable",
+      "only_left_in_stock": "Only {{ count }} left in stock",
+      "add_to_bag": "Add to Bag",
+      "out_of_stock_button": "Out of Stock",
+      "unavailable_button": "Unavailable",
+      "option_unavailable": "Unavailable",
+      "sku": "SKU"
+    },
+    "recipient": {
+      "checkbox": "I want to send this as a gift",
+      "legend": "Recipient information",
+      "email": "Recipient email",
+      "name": "Recipient name (optional)",
+      "message": "Message (optional)",
+      "max_characters": "{{ max }} characters max",
+      "send_on": "Send on (optional)"
+    },
+    "pickup": {
+      "available_at_html": "Pickup available at {{ location }}",
+      "unavailable_at_html": "Pickup currently unavailable at {{ location }}",
+      "check_other_stores": "Check availability at other stores",
+      "view_store_info": "View store information",
+      "available": "Pickup available",
+      "unavailable": "Pickup currently unavailable"
+    },
+    "ritual_set": {
+      "label": "What is inside this bundle",
+      "title": {
+        "one": "{{ count }} product, one complete ritual.",
+        "other": "{{ count }} products, one complete ritual."
+      },
+      "bought_separately": "Bought separately",
+      "as_a_ritual": "As a ritual"
+    },
+    "reviews": {
+      "based_on": {
+        "one": "Based on {{ count }} review",
+        "other": "Based on {{ count }} reviews"
+      }
+    }
   },
   "customers": {
     "login": {
@@ -203,12 +377,24 @@
     "card": "Gift card",
     "expired": "This gift card has expired",
     "expires_on": "Expires on {{ expires_on }}",
-    "use_at_checkout": "Use this gift card at checkout"
+    "use_at_checkout": "Use this gift card at checkout",
+    "disabled": "This gift card is disabled",
+    "for_recipient": "For {{ name }}",
+    "send_on": "Scheduled to send on {{ date }}",
+    "qr_label": "QR code for this gift card",
+    "shop_now": "Shop now",
+    "print": "Print gift card"
   },
   "password": {
     "title": "This shop is private",
     "password": "Password",
-    "enter": "Enter"
+    "enter": "Enter",
+    "email_label": "Email address for launch notification",
+    "email_placeholder": "Enter your email",
+    "notify": "Notify Me",
+    "success": "Thank you. We will let you know when we launch.",
+    "enter_with_password": "Enter using password",
+    "copyright": "© {{ year }} {{ shop }}"
   },
   "search": {
     "title": "Search",
@@ -230,6 +416,36 @@
     "popular": "Popular",
     "popular_pages": "Popular pages",
     "type_page": "Page",
-    "type_article": "Article"
+    "type_article": "Article",
+    "results_count": {
+      "one": "{{ count }} result for",
+      "other": "{{ count }} results for"
+    },
+    "results_title": "“{{ terms }}”",
+    "filter_all": "All",
+    "filter_products": "Products",
+    "filter_articles": "Articles",
+    "read": "Read",
+    "empty_title": "No results for “{{ terms }}”",
+    "empty_title_blank": "No results found",
+    "empty_text": "Try a different keyword, or explore what we have to offer.",
+    "shop_all": "Shop All",
+    "browse_articles": "Browse Articles"
+  },
+  "breadcrumbs": {
+    "label": "Breadcrumb",
+    "home": "Home",
+    "shop": "Shop",
+    "search": "Search",
+    "search_results": "Search results for “{{ terms }}”",
+    "not_found": "Page Not Found",
+    "cart": "Your Bag",
+    "collections": "Collections"
+  },
+  "page": {
+    "toc_label": "On this page",
+    "published_html": "Published {{ date }}",
+    "scroll_down": "Scroll down",
+    "ingredients_never_label": "Ingredients never used"
   }
 }

@@ -262,6 +262,18 @@
     ]
   },
   {
+    "name": "t:settings_schema.breadcrumbs.name",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "show_breadcrumbs",
+        "label": "t:settings_schema.breadcrumbs.settings.show",
+        "info": "t:settings_schema.breadcrumbs.settings.show_info",
+        "default": true
+      }
+    ]
+  },
+  {
     "name": "t:settings_schema.preloader.name",
     "settings": [
       {

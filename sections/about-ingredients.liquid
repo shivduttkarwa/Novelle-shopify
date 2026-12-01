@@ -1,0 +1,364 @@
+{%- liquid
+  assign s = section.settings
+  assign numerals = 'I,II,III,IV' | split: ','
+  assign bullets = s.bullets | escape | newline_to_br | split: '<br />'
+-%}
+
+<about-ingredients>
+  {%- render 'section-intro', eyebrow: s.eyebrow, title: s.heading, desc: s.description -%}
+
+  {%- if section.blocks.size > 0 or s.bullets != blank -%}
+    <section class="about-ingredients">
+      <div class="about-ing-inner">
+        {%- if section.blocks.size > 0 -%}
+          <div class="about-ing-grid">
+            {%- for block in section.blocks -%}
+              <div class="about-ing-card about-ing-card-reveal-js" {{ block.shopify_attributes }}>
+                {%- if block.settings.image != blank -%}
+                  {{
+                    block.settings.image
+                    | image_url: width: 1100
+                    | image_tag: widths: '400, 750, 1100', sizes: '(min-width: 768px) 33vw, 100vw', alt: '', loading: 'lazy', class: 'about-ing-img'
+                  }}
+                {%- else -%}
+                  {{ 'image' | placeholder_svg_tag: 'about-placeholder about-placeholder--card' }}
+                {%- endif -%}
+                <span class="about-ing-tag">{{ numerals[forloop.index0] }}</span>
+                <div class="about-ing-body">
+                  {%- if block.settings.name != blank -%}
+                    <h3 class="about-ing-name">{{ block.settings.name | escape }}</h3>
+                  {%- endif -%}
+                  {%- if block.settings.description != blank -%}
+                    <p class="about-ing-desc">{{ block.settings.description | escape }}</p>
+                  {%- endif -%}
+                </div>
+              </div>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+
+        {%- if s.bullets != blank -%}
+          <ul class="about-check-list">
+            {%- for bullet in bullets -%}
+              {%- assign line = bullet | strip | strip_newlines -%}
+              {%- if line != blank -%}
+                <li>{{ line }}</li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </div>
+    </section>
+  {%- endif -%}
+</about-ingredients>
+
+<script src="{{ 'about-ingredients.js' | asset_url }}" type="module"></script>
+
+{% stylesheet %}
+  about-ingredients {
+    display: block;
+  }
+
+  .about-ingredients {
+    background: var(--surface);
+    padding: 0 clamp(1.5rem, 6vw, 6rem) clamp(4rem, 8vw, 6rem);
+  }
+
+  .about-ing-inner {
+    max-width: 75rem;
+    margin-inline: auto;
+  }
+
+  .about-ing-grid {
+    display: flex;
+    gap: var(--space-12);
+    height: clamp(26rem, 60vh, 34rem);
+  }
+
+  .about-ing-card {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    border-radius: var(--radius);
+    padding: clamp(1.5rem, 2.5vw, 2.25rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: flex 0.65s cubic-bezier(0.7, 0, 0.3, 1);
+  }
+
+  .about-ing-grid:hover .about-ing-card:hover {
+    flex: 2.2;
+  }
+
+  .about-ing-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.12);
+    transition: transform 0.65s cubic-bezier(0.7, 0, 0.3, 1);
+  }
+
+  .about-ing-card:hover .about-ing-img {
+    transform: scale(1);
+  }
+
+  .about-ing-card > .about-placeholder {
+    position: absolute;
+    inset: 0;
+    transform: scale(1.12);
+    transition: transform 0.65s cubic-bezier(0.7, 0, 0.3, 1);
+  }
+
+  .about-ing-card:hover > .about-placeholder {
+    transform: scale(1);
+  }
+
+  .about-ing-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(14, 11, 10, 0.25) 0%, rgba(14, 11, 10, 0) 38%, rgba(14, 11, 10, 0.78) 100%);
+    pointer-events: none;
+  }
+
+  .about-ing-tag {
+    position: relative;
+    z-index: 1;
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.5rem;
+    padding: var(--space-8) var(--space-16);
+    border: 0.0625rem solid rgba(var(--cream-rgb), 0.4);
+    border-radius: var(--radius);
+    background: rgba(14, 11, 10, 0.25);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    font-family: var(--font-heading);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.14em;
+    color: var(--on-dark-cream);
+  }
+
+  .about-ing-body {
+    position: relative;
+    z-index: 1;
+  }
+
+  .about-ing-name {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--display-32);
+    font-weight: var(--weight-regular);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: var(--on-dark-cream);
+  }
+
+  .about-ing-desc {
+    margin: 0;
+    max-width: 24rem;
+    font-size: var(--text-16);
+    line-height: 1.65;
+    color: rgba(var(--cream-rgb), 0.85);
+    max-height: 0;
+    opacity: 0;
+    margin-top: 0;
+    transform: translateY(0.75rem);
+    transition:
+    max-height 0.65s cubic-bezier(0.7, 0, 0.3, 1),
+    margin-top 0.65s cubic-bezier(0.7, 0, 0.3, 1),
+    opacity 0.45s ease,
+    transform 0.65s cubic-bezier(0.7, 0, 0.3, 1);
+  }
+
+  .about-ing-card:hover .about-ing-desc {
+    max-height: 10rem;
+    opacity: 1;
+    transform: translateY(0);
+    margin-top: var(--space-16);
+    transition-delay: 0.12s;
+  }
+
+  @media (hover: none) {
+    .about-ing-img {
+      transform: none;
+    }
+
+    .about-ing-desc {
+      max-height: none;
+      opacity: 1;
+      transform: none;
+      margin-top: var(--space-16);
+    }
+
+  }
+
+  @media (max-width: 767px) {
+    .about-ing-grid {
+      flex-direction: column;
+      height: auto;
+    }
+
+    .about-ing-card {
+      flex: none;
+      min-height: 21rem;
+      justify-content: flex-end;
+      gap: var(--space-20);
+    }
+
+    .about-ing-card::after {
+      background: linear-gradient(180deg, rgba(14, 11, 10, 0.3) 0%, rgba(14, 11, 10, 0.08) 20%, rgba(14, 11, 10, 0.55) 45%, rgba(14, 11, 10, 0.86) 72%, rgba(14, 11, 10, 0.95) 100%);
+    }
+
+    .about-ing-desc {
+      max-width: none;
+      color: rgba(var(--cream-rgb), 0.94);
+    }
+
+  }
+
+  .about-check-list {
+    list-style: none;
+    margin: var(--space-16) 0 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-12);
+  }
+
+  .about-check-list li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-12);
+    padding: var(--space-12) var(--space-20);
+    border: 0.0625rem solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg);
+    text-transform: uppercase;
+    color: var(--text);
+  }
+
+  .about-check-list li::before {
+    content: '';
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 1024px) {
+    .about-ing-grid {
+      grid-template-columns: 1fr;
+    }
+
+  }
+
+  .about-check-list li {
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.1em;
+  }
+
+  .about-placeholder {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(var(--white-rgb), 0.62) 0%, rgba(var(--white-rgb), 0) 48%), linear-gradient(315deg, rgba(207, 195, 178, 0.26) 0%, rgba(207, 195, 178, 0) 46%), #f6e9e6;
+    fill: rgba(118, 103, 83, 0.24);
+  }
+
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.about_ingredients.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.about_ingredients.settings.eyebrow",
+      "default": "Ingredient Philosophy"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.about_ingredients.settings.heading",
+      "default": "Pure by design."
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:sections.about_ingredients.settings.description",
+      "default": "48 botanical actives, sourced from twelve countries, formulated without compromise."
+    },
+    {
+      "type": "textarea",
+      "id": "bullets",
+      "label": "t:sections.about_ingredients.settings.bullets",
+      "default": "No synthetic fragrance\nNo parabens or sulfates\nCruelty-free formulation standard\nSustainably sourced, traceable supply chain",
+      "info": "t:sections.about_ingredients.settings.bullets_info"
+    }
+  ],
+  "max_blocks": 4,
+  "blocks": [
+    {
+      "type": "ingredient",
+      "name": "t:sections.about_ingredients.blocks.ingredient.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "name",
+          "label": "t:sections.about_ingredients.blocks.ingredient.settings.name",
+          "default": "Bulgarian Rose Otto"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "t:sections.about_ingredients.blocks.ingredient.settings.description"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:sections.about_ingredients.blocks.ingredient.settings.image"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.about_ingredients.presets.name",
+      "blocks": [
+        {
+          "type": "ingredient",
+          "settings": {
+            "name": "Bulgarian Rose Otto",
+            "description": "Sourced from the Rose Valley at peak bloom. 3.5 tonnes of petals yield one kilogram of oil."
+          }
+        },
+        {
+          "type": "ingredient",
+          "settings": {
+            "name": "Bakuchiol",
+            "description": "Nature's retinol alternative. Clinically proven to reduce fine lines without sensitivity."
+          }
+        },
+        {
+          "type": "ingredient",
+          "settings": {
+            "name": "Snow Mushroom",
+            "description": "Japanese forest extract. Holds 500× its weight in water — superior to hyaluronic acid."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

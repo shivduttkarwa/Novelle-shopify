@@ -1,4 +1,5 @@
 import { addVariant, quantityOf, setVariantQuantity } from 'cart';
+import { flyFromCart, rollQty } from 'cart-fly';
 
 class CardActions extends HTMLElement {
   connectedCallback() {
@@ -13,7 +14,7 @@ class CardActions extends HTMLElement {
     this.controller = new AbortController();
     const { signal } = this.controller;
     this.target = quantityOf(this.variantId);
-    this.render(this.target);
+    this.render(this.target, false);
 
     this.form.addEventListener(
       'submit',
@@ -40,11 +41,14 @@ class CardActions extends HTMLElement {
     this.controller?.abort();
   }
 
-  render(quantity) {
+  render(quantity, animate = true) {
     const added = quantity > 0;
     this.wrap.classList.toggle('is-added', added);
     this.viewCart?.classList.toggle('is-active', added);
-    if (this.number) this.number.textContent = String(Math.max(1, quantity));
+    if (!this.number) return;
+    const value = Math.max(1, quantity);
+    if (animate) rollQty(this.number, value);
+    else this.number.textContent = String(value);
   }
 
   showMessage(text) {
@@ -59,7 +63,7 @@ class CardActions extends HTMLElement {
     this.target = Math.max(1, this.target + 1);
     this.render(this.target);
     try {
-      await addVariant(this.variantId, 1);
+      await addVariant(this.variantId, 1, { source: this, context: 'product' });
     } catch (error) {
       this.showMessage(error.message);
     } finally {
@@ -72,10 +76,12 @@ class CardActions extends HTMLElement {
   async step(delta) {
     this.busy = true;
     this.showMessage('');
-    this.target = Math.max(0, this.target + delta);
+    const base = this.target;
+    this.target = Math.max(0, base + delta);
+    if (this.target <= 0 && base > 0) flyFromCart(this.wrap);
     this.render(this.target);
     try {
-      await setVariantQuantity(this.variantId, this.target);
+      await setVariantQuantity(this.variantId, this.target, { source: this, context: 'product' });
     } catch (error) {
       this.showMessage(error.message);
     } finally {

@@ -1,0 +1,220 @@
+{%- capture panels -%}
+  {%- for block in section.blocks -%}
+    {%- liquid
+      assign panel_content = ''
+      if block.type == 'description'
+        assign panel_content = product.description
+      else
+        assign panel_content = block.settings.content
+      endif
+    -%}
+    {%- if panel_content != blank and block.settings.heading != blank -%}
+      <div class="pdp-acc" data-acc {{ block.shopify_attributes }}>
+        <button
+          type="button"
+          class="pdp-acc-trigger{% if block.settings.open %} is-open{% endif %}"
+          id="PdpAccTrigger-{{ block.id }}"
+          aria-expanded="{{ block.settings.open }}"
+          aria-controls="PdpAcc-{{ block.id }}"
+          data-acc-trigger
+        >
+          <span>{{ block.settings.heading | escape }}</span>
+          <svg class="pdp-acc-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div
+          class="pdp-acc-body{% if block.settings.open %} is-open{% endif %}"
+          id="PdpAcc-{{ block.id }}"
+          role="region"
+          aria-labelledby="PdpAccTrigger-{{ block.id }}"
+          data-acc-body
+        >
+          <div class="pdp-acc-content rte">{{ panel_content }}</div>
+        </div>
+      </div>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- if panels != blank -%}
+  <pdp-accordion class="pdp-details">
+    <div class="pdp-details-inner">{{ panels }}</div>
+  </pdp-accordion>
+  <script src="{{ 'product-accordion.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+
+{% stylesheet %}
+  .pdp-details {
+    display: block;
+    background: var(--bg);
+    padding: 0 0 var(--space-80);
+  }
+
+  .pdp-details-inner {
+    width: min(100% - 3rem, 50rem);
+    margin-inline: auto;
+  }
+
+  .pdp-acc {
+    border-bottom: 0.0625rem solid var(--border);
+  }
+
+  .pdp-acc:first-child {
+    border-top: 0.0625rem solid var(--border);
+  }
+
+  .pdp-acc-trigger {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-24) 0;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    font-family: var(--font-heading);
+    font-size: var(--text-16);
+    font-weight: var(--weight-regular);
+    letter-spacing: -0.01em;
+    color: var(--text);
+    transition: color 0.18s;
+  }
+
+  .pdp-acc-trigger:hover {
+    color: var(--accent-dark);
+  }
+
+  .pdp-acc-icon {
+    flex-shrink: 0;
+    color: var(--muted);
+    transition: transform 0.42s cubic-bezier(0.32, 0.72, 0, 1), color 0.2s ease;
+  }
+
+  .pdp-acc-trigger.is-open .pdp-acc-icon {
+    transform: rotate(180deg);
+    color: var(--accent);
+  }
+
+  .pdp-acc-body {
+    overflow: hidden;
+    transition: max-height 0.42s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.26s ease;
+  }
+
+  .js .pdp-acc-body:not(.is-open) {
+    max-height: 0;
+    opacity: 0;
+  }
+
+  .pdp-acc-body.is-open {
+    opacity: 1;
+    transition: max-height 0.42s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.3s ease 0.08s;
+  }
+
+  .pdp-acc-content {
+    padding: 0 0 var(--space-24);
+    font-family: var(--font-body);
+    font-size: var(--text-16);
+    line-height: 1.8;
+    color: var(--muted);
+    transform: translateY(-0.5rem);
+    transition: transform 0.42s cubic-bezier(0.32, 0.72, 0, 1);
+  }
+
+  .pdp-acc-body.is-open .pdp-acc-content {
+    transform: none;
+  }
+
+  .pdp-acc-content p {
+    margin: 0 0 var(--space-12);
+  }
+
+  .pdp-acc-content p:last-child {
+    margin-bottom: 0;
+  }
+
+  .pdp-acc-content ul,
+  .pdp-acc-content ol {
+    padding-left: var(--space-20);
+    margin: 0 0 var(--space-12);
+  }
+
+  .pdp-acc-content li {
+    margin-bottom: var(--space-8);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pdp-acc-body,
+    .pdp-acc-content,
+    .pdp-acc-icon {
+      transition-duration: 0.01s;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.product_details.name",
+  "tag": "div",
+  "class": "pdp-details-section",
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "max_blocks": 8,
+  "settings": [],
+  "blocks": [
+    {
+      "type": "description",
+      "name": "t:sections.product_details.blocks.description.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:sections.product_details.blocks.description.settings.heading",
+          "default": "Description"
+        },
+        {
+          "type": "checkbox",
+          "id": "open",
+          "label": "t:sections.product_details.blocks.description.settings.open",
+          "default": true
+        }
+      ]
+    },
+    {
+      "type": "tab",
+      "name": "t:sections.product_details.blocks.tab.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:sections.product_details.blocks.tab.settings.heading",
+          "default": "Delivery & Returns"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "label": "t:sections.product_details.blocks.tab.settings.content",
+          "info": "t:sections.product_details.blocks.tab.settings.content_info",
+          "default": "<p>Free delivery on orders over $50.00.</p><p>Standard delivery 3–5 business days. Express shipping available at checkout.</p><p>Returns accepted within 30 days for unused, sealed products. Contact us to begin your return.</p>"
+        },
+        {
+          "type": "checkbox",
+          "id": "open",
+          "label": "t:sections.product_details.blocks.tab.settings.open",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.product_details.presets.name",
+      "blocks": [
+        { "type": "description" },
+        { "type": "tab" }
+      ]
+    }
+  ]
+}
+{% endschema %}

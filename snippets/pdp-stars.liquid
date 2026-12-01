@@ -1,0 +1,28 @@
+{%- doc -%}
+  Renders five rating stars for the product page. Partial stars by default, or whole stars filled to the rounded rating.
+
+  @param {number} rating - Rating on a five-point scale.
+  @param {string} id - Unique prefix for the star gradients.
+  @param {number} [size] - Star size in pixels. Defaults to 14.
+  @param {boolean} [rounded] - Fill whole stars up to the rounded rating.
+{%- enddoc -%}
+
+{%- liquid
+  assign star_size = size | default: 14
+  assign rounded_rating = rating | round
+-%}
+
+{%- for i in (1..5) -%}
+  {%- if rounded -%}
+    <svg width="{{ star_size }}" height="{{ star_size }}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="{% if rounded_rating >= i %}#aa6258{% else %}#e5dbd8{% endif %}"/></svg>
+  {%- else -%}
+    {%- liquid
+      assign star_start = i | minus: 1
+      assign fill_pct = rating | minus: star_start | times: 100 | at_least: 0 | at_most: 100
+    -%}
+    <svg width="{{ star_size }}" height="{{ star_size }}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <defs><linearGradient id="{{ id }}-{{ i }}" x1="0" x2="1" y1="0" y2="0"><stop offset="{{ fill_pct }}%" style="stop-color: var(--accent-hover)"/><stop offset="{{ fill_pct }}%" stop-color="#e5dbd8"/></linearGradient></defs>
+      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="url(#{{ id }}-{{ i }})"/>
+    </svg>
+  {%- endif -%}
+{%- endfor -%}

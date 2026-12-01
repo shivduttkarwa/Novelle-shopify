@@ -1,0 +1,108 @@
+{%- liquid
+  assign s = section.settings
+  assign pubs = s.publications | escape | newline_to_br | split: '<br />'
+-%}
+
+{%- if s.publications != blank -%}
+  <section class="about-press">
+    {%- if s.label != blank -%}
+      <p class="about-press-label reveal-js reveal--static-js">{{ s.label | escape }}</p>
+    {%- endif -%}
+
+    <ul class="visually-hidden">
+      {%- for pub in pubs -%}
+        {%- assign name = pub | strip | strip_newlines -%}
+        {%- if name != blank -%}
+          <li>{{ name }}</li>
+        {%- endif -%}
+      {%- endfor -%}
+    </ul>
+
+    <div class="about-press-scroll" aria-hidden="true">
+      <div class="about-press-track">
+        {%- for pass in (1..3) -%}
+          {%- for pub in pubs -%}
+            {%- assign name = pub | strip | strip_newlines -%}
+            {%- if name != blank -%}
+              <span class="about-press-n">{{ name }}</span><span class="about-press-sep">&middot;</span>
+            {%- endif -%}
+          {%- endfor -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </section>
+{%- endif -%}
+
+{% stylesheet %}
+  .about-press {
+    background: var(--bg); border-top: 0.0625rem solid var(--border); padding: var(--space-64) 0; overflow: hidden;
+  }
+
+  .about-press-label {
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: center;
+    margin: 0 0 var(--space-40);
+  }
+
+  .about-press-scroll {
+    overflow: hidden;
+  }
+
+  .about-press-track {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    animation: about-marq 22s linear infinite;
+    width: max-content;
+  }
+
+  .about-press-n {
+    font-family: var(--font-heading);
+    font-size: var(--display-32);
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.02em;
+    color: var(--muted);
+    padding: 0 var(--space-16);
+  }
+
+  .about-press-sep {
+    color: var(--accent); font-size: var(--text-20); padding: 0 var(--space-8);
+  }
+
+  @keyframes about-marq {
+    from { transform: translateX(0); } to { transform: translateX(-50%); }
+  }
+
+  .about-press-label {
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.16em;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.about_press.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:sections.about_press.settings.label",
+      "default": "As Featured In"
+    },
+    {
+      "type": "textarea",
+      "id": "publications",
+      "label": "t:sections.about_press.settings.publications",
+      "default": "The Beauty Edit\nModern Ritual\nSkin Journal\nThe Glow Report\nBotanical Living\nDaily Formulas\nThe Wellness Review",
+      "info": "t:sections.about_press.settings.publications_info"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.about_press.presets.name"
+    }
+  ]
+}
+{% endschema %}

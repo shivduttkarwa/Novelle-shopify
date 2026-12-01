@@ -1,72 +1,793 @@
-{% comment %}
-  This section is used in the search template to render search results for
-  products, articles, and pages.
+{%- liquid
+  assign s = section.settings
+  assign form_id = 'SearchFacets-' | append: section.id
+  assign terms = search.terms
+  assign count = search.results_count
 
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/search
-{% endcomment %}
+  if terms != blank
+    assign hero_eyebrow = 'search.results_count' | t: count: count
+    assign hero_title = 'search.results_title' | t: terms: '[[terms]]' | replace: '[[terms]]', terms
+  else
+    assign hero_eyebrow = 'search.title' | t
+    assign hero_title = 'search.title' | t
+  endif
 
-<h1>{{ 'search.title' | t }}</h1>
+  assign sort_by = search.sort_by | default: search.default_sort_by
+  assign filtered = false
+  if sort_by != search.default_sort_by
+    assign filtered = true
+  endif
+  for filter in search.filters
+    if filter.type == 'price_range'
+      if filter.min_value.value != nil or filter.max_value.value != nil
+        assign filtered = true
+      endif
+    elsif filter.active_values.size > 0
+      assign filtered = true
+    endif
+  endfor
 
-<form action="{{ routes.search_url }}" method="get" role="search">
-  <label for="SearchInput-{{ section.id }}">{{ 'search.label' | t }}</label>
-  <input
-    type="search"
-    id="SearchInput-{{ section.id }}"
-    size="50"
-    name="q"
-    value="{{ search.terms | escape }}"
-    placeholder="{{ 'search.placeholder' | t }}"
-  >
-  <button type="submit">{{ 'search.submit' | t }}</button>
-</form>
+  assign show_facets = false
+  if search.performed
+    if count > 0 or filtered
+      assign show_facets = true
+    endif
+  endif
 
-{% if search.performed %}
-  {% if search.results_count == 0 %}
-    <p>{{ 'search.no_results_html' | t: terms: search.terms }}</p>
-  {% else %}
-    <p>{{ 'search.results_for_html' | t: terms: search.terms, count: search.results_count }}</p>
+  assign terms_param = terms | url_encode
+  assign base_url = routes.search_url | append: '?q=' | append: terms_param
 
-    <div class="search-results">
-      {% paginate search.results by 20 %}
-        {% # Search result items may be an article, a page, or a product. %}
-        {% for result in search.results %}
-          <div class="search-result">
-            {% assign featured_image = result.featured_image | default: result.image %}
-            {% if featured_image %}
-              {% render 'image', class: 'search-result__image', image: featured_image, url: result.url, width: 400 %}
-            {% endif %}
-            <div class="search-result__content">
-              <p>
-                {{ result.title | link_to: result.url }}
-                {% if result.price %}
-                  {{ result.price | money_with_currency }}
-                {% endif %}
-              </p>
-            </div>
-          </div>
-        {% endfor %}
+  assign shop_link = s.empty_link | default: routes.all_products_collection_url
+  assign articles_blog = s.blog | default: blogs.news
+-%}
 
-        {{ paginate | default_pagination }}
-      {% endpaginate %}
+{%- capture search_form -%}
+  <form class="search-form shop-hero-search" role="search" method="get" action="{{ routes.search_url }}">
+    <svg class="search-form-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.34-4.34"/></svg>
+    <label class="visually-hidden" for="SearchInput-{{ section.id }}">{{ 'search.input_label' | t }}</label>
+    <input
+      type="search"
+      id="SearchInput-{{ section.id }}"
+      class="search-input"
+      name="q"
+      value="{{ terms | escape }}"
+      placeholder="{{ 'search.overlay_placeholder' | t }}"
+      autocomplete="off"
+    >
+    <button type="submit" class="search-submit">{{ 'search.submit' | t }}</button>
+  </form>
+{%- endcapture -%}
+
+{%- capture empty_block -%}
+  <div class="search-empty reveal-js reveal--static-js">
+    <div class="search-empty-icon" aria-hidden="true">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.34-4.34"/></svg>
     </div>
-  {% endif %}
-{% endif %}
+    <h2 class="search-empty-title">
+      {%- if terms != blank -%}
+        {{- 'search.empty_title' | t: terms: terms -}}
+      {%- else -%}
+        {{- 'search.empty_title_blank' | t -}}
+      {%- endif -%}
+    </h2>
+    <p class="search-empty-text">{{ 'search.empty_text' | t }}</p>
+    <div class="search-empty-actions">
+      <a href="{{ shop_link }}" class="btn btn-black">{{ 'search.shop_all' | t }}</a>
+      {%- if articles_blog.url != blank -%}
+        <a href="{{ articles_blog.url }}" class="btn btn-outline">{{ 'search.browse_articles' | t }}</a>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endcapture -%}
+
+<collection-page class="shop search-page" data-section="{{ section.id }}">
+  {%- render 'shop-hero',
+    title: hero_title,
+    eyebrow: hero_eyebrow,
+    image: s.image,
+    mobile_image: s.mobile_image,
+    content: search_form,
+    class: 'shop-hero--compact'
+  -%}
+  {%- render 'breadcrumbs', variant: 'hero' -%}
+
+  {%- if show_facets -%}
+    {%- paginate search.results by s.results_per_page -%}
+      {%- capture results -%}
+        {%- if count > 0 -%}
+          {%- liquid
+            assign product_count = 0
+            assign article_count = 0
+            for item in search.results
+              case item.object_type
+                when 'product'
+                  assign product_count = product_count | plus: 1
+                when 'article'
+                  assign article_count = article_count | plus: 1
+              endcase
+            endfor
+          -%}
+          <search-tabs class="search-filters reveal-js reveal--static-js">
+            <button type="button" class="pill is-active" data-filter="all" aria-pressed="true">
+              {{- 'search.filter_all' | t }}
+              <span class="pill-count">{{ count }}</span>
+            </button>
+            {%- if product_count > 0 -%}
+              <button type="button" class="pill" data-filter="product" aria-pressed="false">
+                {{- 'search.filter_products' | t }}
+                <span class="pill-count">{{ product_count }}</span>
+              </button>
+            {%- endif -%}
+            {%- if article_count > 0 -%}
+              <button type="button" class="pill" data-filter="article" aria-pressed="false">
+                {{- 'search.filter_articles' | t }}
+                <span class="pill-count">{{ article_count }}</span>
+              </button>
+            {%- endif -%}
+          </search-tabs>
+
+          <ul class="shop-grid" role="list" data-search-grid>
+            {%- for item in search.results -%}
+              {%- if item.object_type == 'product' -%}
+                <li class="shop-card" data-type="product">
+                  {%- render 'product-card',
+                    product: item,
+                    sizes: '(min-width: 1200px) 24vw, (min-width: 992px) 30vw, 50vw',
+                    detail: true
+                  -%}
+                </li>
+              {%- else -%}
+                {%- liquid
+                  assign image = nil
+                  assign kind = 'page'
+                  assign category = ''
+                  assign excerpt = item.content
+                  if item.object_type == 'article'
+                    assign image = item.image
+                    assign kind = 'post'
+                    assign category = item.tags.first
+                    assign excerpt = item.excerpt_or_content
+                  endif
+                -%}
+                <li class="shop-card search-item" data-type="{{ item.object_type }}">
+                  <article class="search-card search-card--{{ kind }}{% if image == blank %} search-card--no-media{% endif %} reveal-js reveal--static-js">
+                    {%- if image != blank -%}
+                      <a href="{{ item.url }}" class="search-card-media" tabindex="-1" aria-label="{{ item.title | escape }}">
+                        {{
+                          image
+                          | image_url: width: 900
+                          | image_tag:
+                            widths: '400, 600, 900',
+                            sizes: '(min-width: 1200px) 24vw, (min-width: 641px) 50vw, 100vw',
+                            alt: '',
+                            loading: 'lazy',
+                            class: 'search-card-img'
+                        }}
+                        <span class="search-card-type">{{ 'search.type_article' | t }}</span>
+                      </a>
+                    {%- endif -%}
+                    <div class="search-card-body">
+                      {%- if category != blank -%}
+                        <p class="search-card-cat">{{ category | escape }}</p>
+                      {%- endif -%}
+                      <h2 class="search-card-title">
+                        <a href="{{ item.url }}">{{ item.title | escape }}</a>
+                      </h2>
+                      <p class="search-card-excerpt">{{ excerpt | strip_html | truncatewords: 18, '…' }}</p>
+                      <div class="search-card-foot">
+                        {%- if item.published_at != blank -%}
+                          <span class="search-card-date">{{ item.published_at | time_tag: format: 'abbreviated_date' }}</span>
+                        {%- endif -%}
+                        <a href="{{ item.url }}" class="search-card-cta">
+                          {{- 'search.read' | t -}}
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                        </a>
+                      </div>
+                    </div>
+                  </article>
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+
+          {%- if paginate.pages > 1 -%}
+            <nav class="search-pagination reveal-js reveal--static-js" aria-label="{{ 'sections.collection.pagination' | t }}" data-pagination>
+              <ul role="list">
+                {%- if paginate.previous.is_link -%}
+                  <li>
+                    <a href="{{ paginate.previous.url }}" aria-label="{{ 'sections.collection.previous_page' | t }}">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="15 18 9 12 15 6"/></svg>
+                    </a>
+                  </li>
+                {%- endif -%}
+                {%- for part in paginate.parts -%}
+                  <li>
+                    {%- if part.is_link -%}
+                      <a href="{{ part.url }}" aria-label="{{ 'sections.collection.page' | t: number: part.title }}">{{ part.title }}</a>
+                    {%- elsif part.title contains 'hellip' or part.title contains '…' -%}
+                      <span class="dots">{{ part.title }}</span>
+                    {%- else -%}
+                      <span class="current" aria-current="page">{{ part.title }}</span>
+                    {%- endif -%}
+                  </li>
+                {%- endfor -%}
+                {%- if paginate.next.is_link -%}
+                  <li>
+                    <a href="{{ paginate.next.url }}" aria-label="{{ 'sections.collection.next_page' | t }}">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg>
+                    </a>
+                  </li>
+                {%- endif -%}
+              </ul>
+            </nav>
+          {%- endif -%}
+        {%- else -%}
+          {{ empty_block }}
+        {%- endif -%}
+      {%- endcapture -%}
+
+      {%- render 'facets-layout',
+        section_id: section.id,
+        form_id: form_id,
+        form_action: routes.search_url,
+        terms: terms,
+        filters: search.filters,
+        sort_options: search.sort_options,
+        sort_by: sort_by,
+        default_sort_by: search.default_sort_by,
+        total: count,
+        paginate: paginate,
+        columns: s.columns,
+        show_layout_switch: s.show_layout_switch,
+        clear_url: base_url,
+        base_url: base_url,
+        results: results
+      -%}
+    {%- endpaginate -%}
+  {%- elsif search.performed -%}
+    <div class="search-body">
+      <div class="search-body-inner">
+        {{ empty_block }}
+      </div>
+    </div>
+  {%- endif -%}
+</collection-page>
+
+{%- if show_facets -%}
+  <script src="{{ 'collection-page.js' | asset_url }}" type="module"></script>
+  <script src="{{ 'search-tabs.js' | asset_url }}" type="module"></script>
+{%- endif -%}
 
 {% stylesheet %}
-  .search-results {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  .search-page,
+  .shop.search-page {
+    display: block;
+    background: var(--bg);
+    min-height: 80vh;
   }
-  .search-results .prev,
-  .search-results .page,
-  .search-results .next {
-    grid-column: 1 / -1;
+
+  .search-page .side-count {
+    background: rgba(var(--ink-rgb), 0.035);
+  }
+
+  .search-form {
+    display: flex;
+    align-items: center;
+    background: rgba(var(--white-rgb), 0.07);
+    border: 0.0625rem solid rgba(var(--white-rgb), 0.57);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    max-width: 30rem;
+    margin: 0 auto;
+  }
+
+  .shop-hero .search-form {
+    margin: var(--space-32) auto 0;
+    width: min(100%, 34rem);
+  }
+
+  .search-form:focus-within {
+    background: rgba(var(--white-rgb), 0.11);
+  }
+
+  .shop-hero .search-form:has(.search-input:focus-visible) {
+    outline: 0.125rem solid var(--on-dark-strong);
+    outline-offset: 0.1875rem;
+  }
+
+  .search-form-icon {
+    flex-shrink: 0;
+    margin-left: var(--space-20);
+    color: rgba(var(--white-rgb), 0.38);
+    pointer-events: none;
+  }
+
+  .search-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: var(--space-16) var(--space-16);
+    font-family: var(--font-body);
+    font-size: var(--text-16);
+    color: var(--on-dark-strong);
+    outline: 0.125rem solid transparent;
+    min-width: 0;
+  }
+
+  .search-input::placeholder {
+    color: rgba(var(--white-rgb), 0.8);
+  }
+
+  .search-input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    width: 1rem;
+    height: 1rem;
+    margin-left: var(--space-8);
+    cursor: pointer;
+    opacity: 0.9;
+    background: center / 1rem 1rem no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cline x1='18' y1='6' x2='6' y2='18'/%3E%3Cline x1='6' y1='6' x2='18' y2='18'/%3E%3C/svg%3E");
+  }
+
+  .search-submit {
+    flex-shrink: 0;
+    margin: var(--space-8);
+    padding: var(--space-12) var(--space-20);
+    background: var(--accent);
+    border: none;
+    border-radius: var(--radius);
+    color: var(--on-dark-strong);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: background 0.18s;
+    white-space: nowrap;
+  }
+
+  .search-submit:hover {
+    background: var(--accent-dark);
+  }
+
+  .shop-hero .search-form .search-submit:focus-visible {
+    outline-color: var(--on-dark-strong);
+  }
+
+  .search-body {
+    padding: var(--space-64) 0 var(--space-96);
+  }
+
+  .search-body-inner {
+    width: min(100% - 3rem, var(--container));
+    margin-inline: auto;
+  }
+
+  .search-filters {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    margin-bottom: var(--space-40);
+    flex-wrap: wrap;
+  }
+
+  .no-js .search-filters {
+    display: none;
+  }
+
+  .search-page .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    padding: var(--space-8) var(--space-20);
+    border-radius: var(--radius);
+    border: 0.0625rem solid rgba(var(--ink-rgb), 0.47);
+    background: transparent;
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-medium);
+    color: var(--muted);
+    white-space: nowrap;
+    cursor: pointer;
+    text-decoration: none;
+    letter-spacing: 0.01em;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  }
+
+  .search-page .pill:hover:not(.is-active) {
+    border-color: var(--text);
+    color: var(--text);
+    background: rgba(var(--ink-rgb), 0.035);
+  }
+
+  .search-page .pill.is-active {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--on-dark-strong);
+    box-shadow: 0 0.375rem 1rem rgba(var(--ink-rgb), 0.16);
+  }
+
+  .search-page .pill:focus-visible {
+    outline: 0.125rem solid var(--accent);
+    outline-offset: 0.125rem;
+  }
+
+  .pill-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding: 0 var(--space-4);
+    border-radius: 50%;
+    background: rgba(var(--ink-rgb), 0.08);
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    line-height: 1;
+    color: var(--text);
+  }
+
+  .pill.is-active .pill-count {
+    background: rgba(var(--white-rgb), 0.22);
+    color: var(--on-dark-strong);
+  }
+
+  .shop-card > .search-card {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .search-card {
+    background: var(--surface);
+    border: 0.0625rem solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: box-shadow 0.22s, transform 0.22s;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .search-card:hover {
+    box-shadow: 0 1rem 3rem rgba(var(--ink-rgb), 0.09);
+    transform: translateY(-0.1875rem);
+  }
+
+  .search-card-media {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    background: #f6e9e6;
+  }
+
+  .search-card--post .search-card-media {
+    aspect-ratio: 16 / 9;
+  }
+
+  .search-card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.45s ease;
+  }
+
+  .search-card:hover .search-card-img {
+    transform: scale(1.05);
+  }
+
+  .search-card-type {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    padding: var(--space-4) var(--space-12);
+    border-radius: var(--radius);
+    background: rgba(var(--ink-rgb), 0.72);
+    backdrop-filter: blur(0.25rem);
+    -webkit-backdrop-filter: blur(0.25rem);
+    color: var(--on-dark-strong);
+    text-transform: uppercase;
+  }
+
+  .search-card--post .search-card-type {
+    background: rgba(var(--accent-hover-rgb), 0.88);
+  }
+
+  .search-card-body {
+    padding: var(--space-20) var(--space-24) var(--space-24);
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .search-card-cat {
+    margin: 0 0 var(--space-8);
+    text-transform: uppercase;
+    color: var(--accent-dark);
+  }
+
+  .search-card-type,
+  .search-card-cat {
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.1em;
+  }
+
+  .search-card-title {
+    margin: 0 0 var(--space-12);
+    font-family: var(--font-heading);
+    font-size: var(--text-16);
+    font-weight: var(--weight-regular);
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+    color: var(--text);
+  }
+
+  .search-card-title a {
+    text-decoration: none;
+    color: inherit;
+    transition: color 0.16s;
+  }
+
+  .search-card-title a:hover {
+    color: var(--accent-dark);
+  }
+
+  .search-card-excerpt {
+    margin: 0 0 var(--space-16);
+    font-size: var(--text-12);
+    color: var(--muted);
+    line-height: 1.65;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    flex: 1;
+  }
+
+  .search-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+    margin-top: auto;
+    padding-top: var(--space-16);
+    border-top: 0.0625rem solid var(--border);
+  }
+
+  .search-card-date {
+    font-size: var(--text-12);
+    color: var(--muted);
+  }
+
+  .search-card-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    color: var(--text);
+    text-decoration: none;
+    transition: color 0.16s, gap 0.16s;
+    white-space: nowrap;
+  }
+
+  .search-card-cta:hover {
+    color: var(--accent-dark);
+    gap: var(--space-8);
+  }
+
+  .search-empty {
+    text-align: center;
+    padding: var(--space-80) 0 var(--space-32);
+  }
+
+  .search-empty-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 5rem;
+    height: 5rem;
+    border-radius: 50%;
+    background: rgba(var(--accent-soft-rgb), 0.1);
+    color: var(--accent);
+    margin-bottom: var(--space-24);
+  }
+
+  .search-empty-title {
+    margin: 0 0 var(--space-16);
+    font-family: var(--font-heading);
+    font-size: var(--display-32);
+    font-weight: var(--weight-regular);
+    letter-spacing: -0.025em;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+
+  .search-empty-text {
+    margin: 0 0 var(--space-32);
+    font-size: var(--text-16);
+    color: var(--muted);
+    max-width: 28rem;
+    margin-inline: auto;
+    line-height: 1.6;
+  }
+
+  .search-empty-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-12);
+    flex-wrap: wrap;
+  }
+
+  .search-pagination {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--space-64);
+  }
+
+  .search-pagination ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-8);
+  }
+
+  .search-pagination a,
+  .search-pagination span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    border: 0.0625rem solid var(--border);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    color: var(--text);
+    text-decoration: none;
+    background: var(--surface);
+    transition: background 0.18s, color 0.18s, border-color 0.18s;
+  }
+
+  .search-pagination a:hover,
+  .search-pagination .current {
+    background: var(--text);
+    color: var(--on-dark-strong);
+    border-color: var(--text);
+  }
+
+  .search-pagination .dots {
+    border: none;
+    background: transparent;
+  }
+
+  @media (min-width: 992px) {
+    .shop-layout[data-cols="list"] .search-card {
+      flex-direction: row;
+    }
+
+    .shop-layout[data-cols="list"] .search-card-media {
+      flex: 0 0 10rem;
+      aspect-ratio: 4 / 3;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .shop-hero .search-form {
+      width: 100%;
+      max-width: 22rem;
+      flex-wrap: wrap;
+      border-radius: var(--radius);
+      padding: var(--space-4);
+    }
+
+    .shop-hero .search-form-icon {
+      margin-left: var(--space-16);
+    }
+
+    .shop-hero .search-input {
+      flex: 1 1 calc(100% - 3.25rem);
+      width: calc(100% - 3.25rem);
+      padding: var(--space-16) var(--space-12);
+      font-size: var(--text-16);
+    }
+
+    .shop-hero .search-submit {
+      flex: 1 1 100%;
+      width: 100%;
+      margin: var(--space-4) 0 0;
+      padding: var(--space-16) var(--space-16);
+      border-radius: var(--radius);
+    }
+
+    .search-item {
+      grid-column: 1 / -1;
+    }
+
+    .search-card--post .search-card-media {
+      aspect-ratio: 4 / 3;
+    }
   }
 {% endstylesheet %}
 
 {% schema %}
 {
-  "name": "t:general.search",
-  "settings": []
+  "name": "t:sections.search.name",
+  "tag": "section",
+  "class": "search-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.search.headers.banner"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:sections.search.settings.image"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "t:sections.search.settings.mobile_image"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.search.headers.results"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:sections.search.settings.filters_info"
+    },
+    {
+      "type": "range",
+      "id": "results_per_page",
+      "label": "t:sections.search.settings.results_per_page",
+      "min": 4,
+      "max": 48,
+      "step": 2,
+      "default": 10
+    },
+    {
+      "type": "select",
+      "id": "columns",
+      "label": "t:sections.search.settings.columns",
+      "options": [
+        { "value": "2", "label": "t:sections.search.settings.columns_options.two" },
+        { "value": "3", "label": "t:sections.search.settings.columns_options.three" },
+        { "value": "4", "label": "t:sections.search.settings.columns_options.four" },
+        { "value": "5", "label": "t:sections.search.settings.columns_options.five" },
+        { "value": "list", "label": "t:sections.search.settings.columns_options.list" }
+      ],
+      "default": "3"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_layout_switch",
+      "label": "t:sections.search.settings.show_layout_switch",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "t:sections.search.headers.no_results"
+    },
+    {
+      "type": "url",
+      "id": "empty_link",
+      "label": "t:sections.search.settings.empty_link",
+      "info": "t:sections.search.settings.empty_link_info"
+    },
+    {
+      "type": "blog",
+      "id": "blog",
+      "label": "t:sections.search.settings.blog",
+      "info": "t:sections.search.settings.blog_info"
+    }
+  ]
 }
 {% endschema %}

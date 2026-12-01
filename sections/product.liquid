@@ -1,52 +1,2422 @@
-{% comment %}
-  This section is used in the product template to render product page with
-  media, content, and add-to-cart form.
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign product_form_id = 'ProductForm-' | append: section.id
+  assign low_threshold = settings.badge_low_stock_threshold | default: 5
 
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/product
-{% endcomment %}
+  assign stock_state = 'in'
+  assign stock_count = 0
+  if current_variant == blank
+    assign stock_state = 'unavailable'
+  elsif current_variant.available == false
+    assign stock_state = 'out'
+  elsif current_variant.inventory_management == 'shopify' and current_variant.inventory_policy == 'deny' and current_variant.inventory_quantity > 0 and current_variant.inventory_quantity <= low_threshold
+    assign stock_state = 'low'
+    assign stock_count = current_variant.inventory_quantity
+  endif
 
-<div class="product-images">
-  {% for image in product.images %}
-    {% render 'image', class: 'product-image', image: image %}
-  {% endfor %}
-</div>
+  assign buy_box_index = -1
+  assign buy_box_attributes = ''
+  for block in section.blocks
+    if block.type == 'buy_box'
+      assign buy_box_index = forloop.index0
+      assign buy_box_attributes = block.shopify_attributes
+      break
+    endif
+  endfor
 
-<div class="product-info">
-  <h1>{{ product.title }}</h1>
-  <p>{{ product.price | money }}</p>
-  <p>{{ product.description }}</p>
-</div>
+  assign lead_end = section.blocks.size
+  for block in section.blocks
+    if buy_box_index > -1 and forloop.index0 > buy_box_index
+      break
+    endif
+    if block.type == 'price'
+      assign lead_end = forloop.index0
+      break
+    endif
+  endfor
 
-<div class="product-form">
-  {% form 'product', product %}
-    {% assign current_variant = product.selected_or_first_available_variant %}
+  assign rating = product.metafields.reviews.rating.value
+  assign rating_count = product.metafields.reviews.rating_count.value | default: 0
+  assign rating_five = 0
+  if rating and rating_count > 0
+    assign rating_value = rating.rating | default: rating
+    assign rating_max = rating.scale_max | default: 5
+    assign rating_five = rating_value | times: 5.0 | divided_by: rating_max | round: 1
+  endif
+-%}
 
-    <label for="ProductVariant-{{ section.id }}">{{ 'products.variant' | t }}</label>
-    <select id="ProductVariant-{{ section.id }}" name="id">
-      {% for variant in product.variants %}
-        <option
-          value="{{ variant.id }}"
-          {% if variant == current_variant %}
-            selected="selected"
-          {% endif %}
-        >
-          {{ variant.title }} - {{ variant.price | money }}
-        </option>
-      {% endfor %}
-    </select>
+{%- if recommendations.performed? -%}
+  {%- for block in section.blocks -%}
+    {%- if block.type == 'complementary' -%}
+      <div id="Complementary-{{ block.id }}">
+        {%- if recommendations.products_count > 0 -%}
+          {%- if block.settings.heading != blank -%}
+            <p class="pdp-comp-heading">{{ block.settings.heading | escape }}</p>
+          {%- endif -%}
+          <ul class="pdp-comp-list">
+            {%- for item in recommendations.products -%}
+              <li class="pdp-comp-item">
+                <s-view-event
+                  view-event-trigger="intersect"
+                  view-event-payload="{{ item | standard_event_data: 'view', context: 'recommendation' | escape }}"
+                >
+                  <a class="pdp-comp-link" href="{{ item.url }}">
+                    <span class="pdp-comp-media">
+                      {%- if item.featured_media -%}
+                        {{
+                          item.featured_media.preview_image
+                          | image_url: width: 192
+                          | image_tag: widths: '96, 144, 192', sizes: '4rem', alt: item.title, loading: 'lazy'
+                        }}
+                      {%- else -%}
+                        {{ 'product-1' | placeholder_svg_tag: 'pdp-comp-placeholder' }}
+                      {%- endif -%}
+                    </span>
+                    <span class="pdp-comp-body">
+                      <span class="pdp-comp-name">{{ item.title | escape }}</span>
+                      <span class="pdp-comp-price">{%- render 'price', product: item -%}</span>
+                    </span>
+                  </a>
+                </s-view-event>
+              </li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  {%- endfor -%}
+{%- else -%}
+  {%- liquid
+    assign info_lead = ''
+    assign info_rest = ''
+    assign buy_html = ''
+  -%}
 
-    <label for="ProductQuantity-{{ section.id }}">{{ 'products.quantity' | t }}</label>
-    <input type="number" id="ProductQuantity-{{ section.id }}" name="quantity" min="1" value="1">
+  {%- for block in section.blocks -%}
+    {%- liquid
+      assign area = 'rest'
+      if buy_box_index > -1 and forloop.index0 > buy_box_index
+        assign area = 'buy'
+      elsif forloop.index0 <= lead_end
+        assign area = 'lead'
+      endif
+    -%}
 
-    <input type="submit" value="{{ 'products.add_to_cart' | t }}">
-    {{ form | payment_button }}
-  {% endform %}
-</div>
+    {%- capture block_html -%}
+      {%- case block.type -%}
+        {%- when '@app' -%}
+          {%- render block -%}
+
+        {%- when 'meta' -%}
+          <div class="pdp-meta-top" id="PdpMeta-{{ block.id }}" data-pdp-swap {{ block.shopify_attributes }}>
+            {%- if block.settings.show_category and product.type != blank -%}
+              <span class="pdp-cat-label">{{ product.type | escape }}</span>
+            {%- endif -%}
+            {%- if block.settings.show_stock -%}
+              {%- case stock_state -%}
+                {%- when 'out' -%}
+                  <span class="pdp-stock pdp-stock--out">{{ 'products.product.out_of_stock' | t }}</span>
+                {%- when 'unavailable' -%}
+                  <span class="pdp-stock pdp-stock--out">{{ 'products.product.unavailable' | t }}</span>
+                {%- when 'low' -%}
+                  <span class="pdp-stock pdp-stock--low">{{ 'products.badges.low_stock' | t: count: stock_count }}</span>
+                {%- else -%}
+                  <span class="pdp-stock pdp-stock--in">{{ 'products.product.in_stock' | t }}</span>
+              {%- endcase -%}
+            {%- endif -%}
+          </div>
+
+        {%- when 'title' -%}
+          <div class="pdp-title-row" {{ block.shopify_attributes }}>
+            <h1 class="pdp-title">{{ product.title | escape }}</h1>
+          </div>
+
+        {%- when 'rating' -%}
+          {%- if rating_five > 0 -%}
+            <div class="pdp-rating" {{ block.shopify_attributes }}>
+              <div class="pdp-stars" role="img" aria-label="{{ 'products.product.rated' | t: rating: rating_five }}">
+                {%- assign star_id = 'PdpStar-' | append: block.id -%}
+                {%- render 'pdp-stars', rating: rating_five, id: star_id -%}
+              </div>
+              <a href="#pdp-reviews" class="pdp-rating-link">{{ 'products.product.reviews_count' | t: count: rating_count }}</a>
+            </div>
+          {%- endif -%}
+
+        {%- when 'price' -%}
+          {%- liquid
+            assign price_context = 'info'
+            if area == 'buy'
+              assign price_context = 'buybox'
+            endif
+            assign price_id = 'PdpPrice-' | append: block.id
+          -%}
+          {%- render 'pdp-price',
+            product: product,
+            variant: current_variant,
+            context: price_context,
+            id: price_id,
+            attributes: block.shopify_attributes
+          -%}
+
+        {%- when 'vendor' -%}
+          {%- if product.vendor != blank -%}
+            <p class="pdp-vendor" {{ block.shopify_attributes }}>{{ product.vendor | escape }}</p>
+          {%- endif -%}
+
+        {%- when 'description' -%}
+          {%- if product.description != blank -%}
+            <div class="pdp-excerpt pdp-description rte" {{ block.shopify_attributes }}>{{ product.description }}</div>
+          {%- endif -%}
+
+        {%- when 'benefits' -%}
+          {%- liquid
+            assign stored = product.metafields.custom.benefits.value
+            assign use_stored = false
+            if stored.first.label != blank
+              assign use_stored = true
+            endif
+          -%}
+          {%- capture benefit_items -%}
+            {%- if use_stored -%}
+              {%- for benefit in stored limit: 6 -%}
+                {%- if benefit.label != blank -%}
+                  <div class="pdp-benefit">
+                    <span class="pdp-benefit-icon">{%- render 'benefit-icon', icon: benefit.icon -%}</span>
+                    <span class="pdp-benefit-label">{{ benefit.label | escape }}</span>
+                  </div>
+                {%- endif -%}
+              {%- endfor -%}
+            {%- else -%}
+              {%- for i in (1..3) -%}
+                {%- liquid
+                  assign label_key = 'benefit_' | append: i | append: '_label'
+                  assign icon_key = 'benefit_' | append: i | append: '_icon'
+                  assign benefit_label = block.settings[label_key]
+                -%}
+                {%- if benefit_label != blank -%}
+                  <div class="pdp-benefit">
+                    <span class="pdp-benefit-icon">{%- render 'benefit-icon', icon: block.settings[icon_key] -%}</span>
+                    <span class="pdp-benefit-label">{{ benefit_label | escape }}</span>
+                  </div>
+                {%- endif -%}
+              {%- endfor -%}
+            {%- endif -%}
+          {%- endcapture -%}
+          {%- if benefit_items != blank -%}
+            <div class="pdp-benefits" {{ block.shopify_attributes }}>{{ benefit_items }}</div>
+          {%- endif -%}
+
+        {%- when 'text' -%}
+          {%- if block.settings.text != blank -%}
+            <div class="pdp-excerpt" {{ block.shopify_attributes }}>{{ block.settings.text }}</div>
+          {%- endif -%}
+
+        {%- when 'trust' -%}
+          {%- capture trust_items -%}
+            {%- for i in (1..4) -%}
+              {%- liquid
+                assign heading_key = 'item_' | append: i | append: '_heading'
+                assign text_key = 'item_' | append: i | append: '_text'
+                assign trust_heading = block.settings[heading_key]
+                assign trust_text = block.settings[text_key]
+              -%}
+              {%- if trust_heading != blank or trust_text != blank -%}
+                <div class="pdp-trust-item">
+                  <span class="pdp-trust-icon" aria-hidden="true">
+                    {%- case i -%}
+                      {%- when 1 -%}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+                      {%- when 2 -%}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M3 12a9 9 0 1 0 3-6.7"/><polyline points="3 4 3 9 8 9"/><polyline points="10.5 12.5 11.8 13.8 14.5 11"/></svg>
+                      {%- when 3 -%}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12"/></svg>
+                      {%- else -%}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    {%- endcase -%}
+                  </span>
+                  {%- if trust_heading != blank -%}<strong>{{ trust_heading | escape }}</strong>{%- endif -%}
+                  {%- if trust_text != blank -%}<span>{{ trust_text | escape }}</span>{%- endif -%}
+                </div>
+              {%- endif -%}
+            {%- endfor -%}
+          {%- endcapture -%}
+          {%- if trust_items != blank -%}
+            <div class="pdp-trust" {{ block.shopify_attributes }}>{{ trust_items }}</div>
+          {%- endif -%}
+
+        {%- when 'specs' -%}
+          {%- capture spec_rows -%}
+            {%- unless product.has_only_default_variant -%}
+              {%- for option in product.options_with_values -%}
+                <tr>
+                  <th scope="row">{{ option.name | escape }}</th>
+                  <td>{{ option.values | map: 'name' | join: ', ' | escape }}</td>
+                </tr>
+              {%- endfor -%}
+            {%- endunless -%}
+            {%- if block.settings.show_sku and current_variant.sku != blank -%}
+              <tr>
+                <th scope="row">{{ 'products.product.sku' | t }}</th>
+                <td>{{ current_variant.sku | escape }}</td>
+              </tr>
+            {%- endif -%}
+          {%- endcapture -%}
+          <table class="pdp-specs" id="PdpSpecs-{{ block.id }}" data-pdp-swap {{ block.shopify_attributes }}{% if spec_rows == blank %} hidden{% endif %}>
+            {%- if spec_rows != blank -%}<tbody>{{ spec_rows }}</tbody>{%- endif -%}
+          </table>
+
+        {%- when 'complementary' -%}
+          <product-recommendations
+            class="pdp-complementary"
+            id="Complementary-{{ block.id }}"
+            data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ block.settings.products_to_show }}&intent=complementary"
+            {{ block.shopify_attributes }}
+          ></product-recommendations>
+
+        {%- when 'custom_liquid' -%}
+          <div class="pdp-custom-liquid" {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+
+        {%- when 'delivery' -%}
+          {%- if stock_state == 'in' or stock_state == 'low' -%}
+            {%- assign delivery_id = 'PdpDelivery-' | append: block.id -%}
+            {%- render 'pdp-delivery',
+              id: delivery_id,
+              attributes: block.shopify_attributes,
+              heading: block.settings.heading,
+              show_arrival: block.settings.show_arrival,
+              min_days: block.settings.min_days,
+              max_days: block.settings.max_days,
+              show_cutoff: block.settings.show_cutoff,
+              cutoff_hour: block.settings.cutoff_hour
+            -%}
+          {%- else -%}
+            <div id="PdpDelivery-{{ block.id }}" data-pdp-swap hidden {{ block.shopify_attributes }}></div>
+          {%- endif -%}
+
+        {%- when 'stock' -%}
+          <p
+            class="pdp-buybox-stock{% if stock_state == 'low' %} is-low{% else %} is-out{% endif %}"
+            id="PdpStockLine-{{ block.id }}"
+            data-pdp-swap
+            {{ block.shopify_attributes }}
+            {% if stock_state == 'in' %}hidden{% endif %}
+          >
+            {%- case stock_state -%}
+              {%- when 'low' -%}
+                {{- 'products.product.only_left_in_stock' | t: count: stock_count -}}
+              {%- when 'out' or 'unavailable' -%}
+                {{- 'products.product.currently_unavailable' | t -}}
+            {%- endcase -%}
+          </p>
+
+        {%- when 'variant_picker' -%}
+          {%- assign picker_id = 'PdpPicker-' | append: block.id -%}
+          {%- render 'pdp-variant-picker',
+            product: product,
+            id: picker_id,
+            attributes: block.shopify_attributes,
+            style: block.settings.picker_style,
+            show_swatches: block.settings.show_swatches
+          -%}
+
+        {%- when 'purchase_options' -%}
+          {%- if product.selling_plan_groups.size > 0 and current_variant.selling_plan_allocations.size > 0 -%}
+            <fieldset class="pdp-plans" id="PdpPlans-{{ block.id }}" data-pdp-swap {{ block.shopify_attributes }}>
+              <legend class="pdp-option-name">{{ 'products.product.purchase_options' | t }}</legend>
+              {%- unless product.requires_selling_plan -%}
+                <label class="pdp-plan" for="PdpPlan-{{ block.id }}-once">
+                  <input type="radio" id="PdpPlan-{{ block.id }}-once" name="selling_plan" value="" form="{{ product_form_id }}"{% if product.selected_selling_plan == blank %} checked{% endif %}>
+                  <span class="pdp-plan-name">{{ 'products.product.one_time_purchase' | t }}</span>
+                  <span class="pdp-plan-price">{{ current_variant.price | money }}</span>
+                </label>
+              {%- endunless -%}
+              {%- for allocation in current_variant.selling_plan_allocations -%}
+                {%- liquid
+                  assign plan_checked = false
+                  if product.selected_selling_plan.id == allocation.selling_plan.id
+                    assign plan_checked = true
+                  elsif product.selected_selling_plan == blank and product.requires_selling_plan and forloop.first
+                    assign plan_checked = true
+                  endif
+                -%}
+                <label class="pdp-plan" for="PdpPlan-{{ block.id }}-{{ allocation.selling_plan.id }}">
+                  <input type="radio" id="PdpPlan-{{ block.id }}-{{ allocation.selling_plan.id }}" name="selling_plan" value="{{ allocation.selling_plan.id }}" form="{{ product_form_id }}"{% if plan_checked %} checked{% endif %}>
+                  <span class="pdp-plan-name">{{ allocation.selling_plan.name | escape }}</span>
+                  <span class="pdp-plan-price">{{ allocation.price | money }}</span>
+                </label>
+              {%- endfor -%}
+            </fieldset>
+          {%- endif -%}
+
+        {%- when 'buy_buttons' -%}
+          {%- assign buy_id = 'PdpBuy-' | append: block.id -%}
+          {%- render 'pdp-buy-buttons',
+            product: product,
+            variant: current_variant,
+            form_id: product_form_id,
+            id: buy_id,
+            attributes: block.shopify_attributes,
+            show_quantity: block.settings.show_quantity,
+            show_dynamic_checkout: block.settings.show_dynamic_checkout,
+            show_recipient: block.settings.show_gift_card_recipient
+          -%}
+
+        {%- when 'pickup' -%}
+          <pickup-availability
+            class="pdp-pickup"
+            id="PdpPickup-{{ block.id }}"
+            data-pdp-swap
+            data-variant-id="{{ current_variant.id }}"
+            data-product-title="{{ product.title | escape }}"
+            data-default-variant="{{ product.has_only_default_variant }}"
+            {{ block.shopify_attributes }}
+            {% unless current_variant.available %}hidden{% endunless %}
+          ></pickup-availability>
+
+        {%- when 'payment' -%}
+          {%- assign methods = block.settings.methods | split: ',' -%}
+          <div class="pdp-pay" {{ block.shopify_attributes }}>
+            <span class="pdp-pay-lock" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </span>
+            {%- if block.settings.label != blank -%}
+              <span class="pdp-pay-text">{{ block.settings.label | escape }}</span>
+            {%- endif -%}
+            {%- if methods.size > 0 -%}
+              <span class="pdp-pay-list">
+                {%- for method in methods -%}
+                  {%- assign method_name = method | strip -%}
+                  {%- if method_name != blank -%}
+                    <span class="pdp-pay-chip">{{ method_name | escape }}</span>
+                  {%- endif -%}
+                {%- endfor -%}
+              </span>
+            {%- endif -%}
+          </div>
+      {%- endcase -%}
+    {%- endcapture -%}
+
+    {%- case area -%}
+      {%- when 'buy' -%}
+        {%- assign buy_html = buy_html | append: block_html -%}
+      {%- when 'lead' -%}
+        {%- assign info_lead = info_lead | append: block_html -%}
+      {%- else -%}
+        {%- assign info_rest = info_rest | append: block_html -%}
+    {%- endcase -%}
+  {%- endfor -%}
+
+  {%- liquid
+    assign featured_media_id = current_variant.featured_media.id | default: product.featured_media.id
+    assign lightbox_id = 'PdpLightbox-' | append: section.id
+    assign show_buy_box = false
+    if buy_box_index > -1
+      if buy_html != blank or request.design_mode
+        assign show_buy_box = true
+      endif
+    endif
+  -%}
+
+  {{ 'swiper-bundle.min.css' | asset_url | stylesheet_tag }}
+
+  {%- render 'breadcrumbs' -%}
+
+  <product-page
+    class="pdp"
+    id="ProductPage-{{ section.id }}"
+    data-section-id="{{ section.id }}"
+    data-product-url="{{ product.url }}"
+    data-variant-id="{{ current_variant.id }}"
+    data-media-id="{{ featured_media_id }}"
+    data-form-id="{{ product_form_id }}"
+  >
+    <section class="pdp-hero">
+      <div class="pdp-hero-inner{% unless show_buy_box %} pdp-hero-inner--no-buybox{% endunless %}">
+        {%- render 'product-gallery', product: product, lightbox_id: lightbox_id -%}
+
+        <div class="pdp-info">
+          <div class="pdp-info-lead">{{ info_lead }}</div>
+          <div class="pdp-info-rest">{{ info_rest }}</div>
+        </div>
+
+        {%- if show_buy_box -%}
+          <aside class="pdp-buybox" aria-label="{{ 'products.product.purchase_options' | t }}" {{ buy_box_attributes }}>
+            {{- buy_html -}}
+          </aside>
+        {%- endif -%}
+      </div>
+    </section>
+
+    <p class="visually-hidden" aria-live="polite" data-pdp-status></p>
+
+    <s-view-event
+      hidden
+      view-event-payload="{{ product | standard_event_data: 'view', context: 'page' | escape }}"
+    ></s-view-event>
+
+    {%- if section.settings.show_sticky_bar -%}
+      {%- liquid
+        assign buy_block = section.blocks | where: 'type', 'buy_buttons' | first
+        assign sticky_id = 'PdpSticky-' | append: section.id
+      -%}
+      {%- render 'pdp-sticky-bar',
+        product: product,
+        variant: current_variant,
+        form_id: product_form_id,
+        id: sticky_id,
+        show_dynamic_checkout: buy_block.settings.show_dynamic_checkout
+      -%}
+    {%- endif -%}
+  </product-page>
+
+  {%- render 'pdp-lightbox', product: product, id: lightbox_id -%}
+
+  <script src="{{ 'product-page.js' | asset_url }}" type="module"></script>
+  <script src="{{ 'product-gallery.js' | asset_url }}" type="module"></script>
+  <script src="{{ 'product-lightbox.js' | asset_url }}" type="module"></script>
+  <script src="{{ 'product-form.js' | asset_url }}" type="module"></script>
+  <script src="{{ 'product-delivery.js' | asset_url }}" type="module"></script>
+  <script src="{{ 'product-recommendations.js' | asset_url }}" type="module"></script>
+  <script src="{{ 'product-pickup.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+
+{% stylesheet %}
+  .pdp {
+    display: block;
+    background: var(--bg);
+    padding-top: var(--space-80);
+  }
+
+  .breadcrumb ~ .pdp {
+    padding-top: 0;
+  }
+
+  .pdp-hero {
+    padding: var(--space-64) 0 var(--space-80);
+    background: var(--surface);
+  }
+
+  .pdp-hero-inner {
+    width: min(100% - 3rem, var(--container-wide));
+    margin-inline: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 21rem;
+    gap: var(--space-40);
+    align-items: start;
+  }
+
+  .pdp-hero-inner--no-buybox {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .pdp-buybox {
+    position: sticky;
+    top: 6rem;
+    padding: var(--space-20);
+    border: 0.0625rem solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: 0 0.125rem 0.5rem rgba(var(--ink-rgb), 0.04);
+  }
+
+  .pdp-buybox-price {
+    margin-bottom: var(--space-16);
+    font-family: var(--font-heading);
+    font-size: var(--text-24);
+    font-weight: var(--weight-semibold);
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .pdp-buybox-price ins {
+    text-decoration: none;
+  }
+
+  .pdp-buybox-price del {
+    margin-right: var(--space-8);
+    font-size: var(--text-16);
+    font-weight: var(--weight-regular);
+    color: var(--muted);
+  }
+
+  .pdp-buybox-stock {
+    margin: 0 0 var(--space-16);
+    font-family: var(--font-body);
+    font-size: var(--text-16);
+    font-weight: var(--weight-semibold);
+    color: #4f7a3a;
+  }
+
+  .pdp-buybox-stock.is-low {
+    color: #a4632c;
+  }
+
+  .pdp-buybox-stock.is-out {
+    color: var(--accent-dark);
+  }
+
+  .pdp-cutoff {
+    display: block;
+    margin-top: var(--space-4);
+    font-size: var(--text-12);
+    color: var(--text);
+  }
+
+  .pdp-cutoff:empty {
+    display: none;
+  }
+
+  .pdp-cutoff strong {
+    color: #4f7a3a;
+    font-weight: var(--weight-semibold);
+  }
+
+  .pdp-atc {
+    display: block;
+    margin-bottom: var(--space-16);
+  }
+
+  .pdp-form {
+    margin: 0;
+  }
+
+  .pdp-atc-row {
+    display: block;
+  }
+
+  .pdp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8);
+    width: 100%;
+  }
+
+  .pdp-atc-wrap {
+    display: contents;
+  }
+
+  .pdp-atc-wrap .pdp-add {
+    position: static;
+    order: 1;
+    flex: 1 0 100%;
+    width: auto;
+    max-width: none;
+    height: 2.875rem;
+    gap: var(--space-8);
+  }
+
+  .pdp-atc-wrap.has-quantity .pdp-add {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .pdp-atc-wrap.is-added .pdp-add {
+    display: none;
+  }
+
+  .pdp-atc-icon {
+    flex-shrink: 0;
+  }
+
+  .pdp-buynow {
+    order: 3;
+    flex: 1 0 100%;
+    width: 100%;
+  }
+
+  .pdp-buynow shopify-accelerated-checkout,
+  .pdp-stickybar-btn--buy shopify-accelerated-checkout {
+    --shopify-accelerated-checkout-button-block-size: 46px;
+    --shopify-accelerated-checkout-button-border-radius: var(--radius);
+  }
+
+  .pdp-qty {
+    --stepper-height: 2.875rem;
+    --stepper-cell: 2.25rem;
+    --stepper-value-width: 2.25rem;
+    --stepper-radius: var(--radius);
+    --stepper-bg: var(--surface);
+    --stepper-fg: var(--muted);
+    --stepper-border: var(--border);
+    --stepper-divider: var(--border);
+    --stepper-hover-bg: rgba(var(--ink-rgb), 0.04);
+    --stepper-hover-fg: var(--text);
+    --stepper-glyph: var(--text-16);
+    --stepper-value: var(--text-16);
+    display: none;
+    order: 1;
+    flex: 0 0 auto;
+    align-items: stretch;
+    height: var(--stepper-height);
+    border: 0.0625rem solid var(--stepper-border);
+    border-radius: var(--stepper-radius);
+    background: var(--stepper-bg);
+    color: var(--stepper-fg);
+    overflow: hidden;
+  }
+
+  .pdp-atc-wrap.has-quantity .pdp-qty,
+  .pdp-atc-wrap.is-added .pdp-qty {
+    display: inline-flex;
+  }
+
+  .pdp-qty:has(.pdp-qty-num:focus-visible) {
+    outline: 0.125rem solid var(--accent-dark);
+    outline-offset: 0.1875rem;
+  }
+
+  .pdp-qty-btn {
+    flex: 0 0 var(--stepper-cell);
+    width: auto;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: var(--stepper-glyph);
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    -webkit-tap-highlight-color: transparent;
+    outline: 0.125rem solid transparent;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  }
+
+  .pdp-qty-btn:hover,
+  .pdp-qty-btn:focus-visible {
+    background: var(--stepper-hover-bg);
+    color: var(--stepper-hover-fg);
+    box-shadow: none;
+  }
+
+  .pdp-qty-btn:active {
+    background: var(--stepper-hover-bg);
+    transition-duration: 0.1s;
+  }
+
+  .pdp-qty-minus {
+    border-right: 0.0625rem solid var(--stepper-divider);
+  }
+
+  .pdp-qty-plus {
+    border-left: 0.0625rem solid var(--stepper-divider);
+  }
+
+  .pdp-qty-num {
+    flex: 0 1 var(--stepper-value-width);
+    min-width: 1.5rem;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--text);
+    text-align: center;
+    font-family: var(--font-body);
+    font-size: var(--stepper-value);
+    font-weight: var(--weight-semibold);
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+    outline: 0.125rem solid transparent;
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+
+  .pdp-qty-num::-webkit-inner-spin-button,
+  .pdp-qty-num::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    appearance: none;
+    margin: 0;
+  }
+
+  .pdp-view-cart {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+    flex-shrink: 0;
+    height: 2.875rem;
+    border-radius: var(--radius);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    overflow: hidden;
+    transition: background 0.2s ease;
+  }
+
+  .pdp-view-cart svg {
+    flex-shrink: 0;
+  }
+
+  .pdp-view-cart.is-active {
+    display: flex;
+    order: 2;
+    flex: 1 1 auto;
+    width: auto;
+    max-width: none;
+    margin-top: 0;
+    padding-inline: var(--space-12);
+    border: 0.0625rem solid var(--border);
+    background: transparent;
+    color: var(--text);
+  }
+
+  .pdp-view-cart.is-active:hover {
+    border-color: var(--text);
+    background: rgba(var(--ink-rgb), 0.04);
+    color: var(--text);
+  }
+
+  .pdp-atc-row > .btn {
+    max-width: 20rem;
+    height: 3.25rem;
+  }
+
+  .pdp-atc-message {
+    margin: var(--space-8) 0 0;
+    font-size: var(--text-12);
+    line-height: 1.4;
+    color: var(--accent-dark);
+  }
+
+  .pdp-atc-message:empty {
+    display: none;
+  }
+
+  .pdp-buybox .pdp-delivery {
+    display: block;
+    margin-bottom: var(--space-16);
+    padding: var(--space-12) var(--space-12);
+    font-size: var(--text-16);
+    line-height: 1.5;
+  }
+
+  .pdp-buybox .pdp-pay {
+    margin-bottom: 0;
+  }
+
+  .pdp-specs {
+    width: 100%;
+    margin: 0 0 var(--space-24);
+    border-collapse: collapse;
+    font-family: var(--font-body);
+    font-size: var(--text-16);
+  }
+
+  .pdp-specs[hidden] {
+    display: none;
+  }
+
+  .pdp-specs th,
+  .pdp-specs td {
+    padding: var(--space-12) 0;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 0.0625rem solid var(--border);
+  }
+
+  .pdp-specs tr:first-child th,
+  .pdp-specs tr:first-child td {
+    border-top: 0.0625rem solid var(--border);
+  }
+
+  .pdp-trust:has(+ .pdp-specs:not([hidden])) {
+    border-bottom: 0;
+    margin-bottom: 0;
+  }
+
+  .pdp-specs th {
+    width: 38%;
+    padding-right: var(--space-16);
+    font-weight: var(--weight-semibold);
+    color: var(--text);
+  }
+
+  .pdp-specs td {
+    color: var(--muted);
+  }
+
+  @media (min-width: 1024.02px) and (max-width: 1279.98px) {
+    .pdp-hero-inner {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .pdp-buybox {
+      grid-column: 2;
+      position: static;
+    }
+  }
+
+  .pdp-gallery {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-16);
+    align-items: flex-start;
+    min-width: 0;
+  }
+
+  .pdp-thumbs {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+    flex-shrink: 0;
+  }
+
+  .pdp-thumb {
+    position: relative;
+    width: 4.5rem;
+    height: 5.5rem;
+    border: 0.125rem solid transparent;
+    border-radius: var(--radius);
+    overflow: hidden;
+    padding: 0;
+    background: var(--bg);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: border-color 0.18s, transform 0.18s;
+  }
+
+  .pdp-thumb:hover {
+    border-color: var(--muted);
+    transform: scale(1.03);
+  }
+
+  .pdp-thumb.is-active {
+    border-color: var(--text);
+  }
+
+  .pdp-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .pdp-thumb-badge {
+    position: absolute;
+    right: 0.25rem;
+    bottom: 0.25rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0.0625rem solid rgba(var(--ink-rgb), 0.08);
+    border-radius: 50%;
+    background: var(--surface);
+    color: rgba(var(--ink-rgb), 0.6);
+  }
+
+  .pdp-thumb-badge svg {
+    width: 0.75rem;
+    height: 0.75rem;
+  }
+
+  .pdp-img-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--bg);
+    aspect-ratio: 3 / 4;
+  }
+
+  .pdp-img-wrap > .badges {
+    top: 1.125rem;
+    left: 1.125rem;
+    z-index: 2;
+  }
+
+  .pdp-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .pdp-placeholder {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background:
+      linear-gradient(135deg, rgba(var(--white-rgb), 0.62) 0%, rgba(var(--white-rgb), 0) 48%),
+      linear-gradient(315deg, rgba(207, 195, 178, 0.26) 0%, rgba(207, 195, 178, 0) 46%),
+      #f6e9e6;
+    fill: rgba(118, 103, 83, 0.24);
+  }
+
+  .pdp-img-wrap .pdp-swiper {
+    position: absolute;
+    inset: 0;
+  }
+
+  .pdp-swiper .swiper-slide {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pdp-swiper:not(.swiper-initialized) .swiper-wrapper {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .pdp-swiper:not(.swiper-initialized) .swiper-wrapper::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pdp-swiper:not(.swiper-initialized) .swiper-slide {
+    scroll-snap-align: start;
+  }
+
+  .pdp-media {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pdp-media video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: var(--bg);
+  }
+
+  .pdp-media--frame {
+    height: auto;
+    aspect-ratio: 16 / 9;
+  }
+
+  .pdp-media iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .pdp-media model-viewer {
+    width: 100%;
+    height: 100%;
+  }
+
+  .pdp-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 3;
+    width: 2.5rem;
+    height: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0.0625rem solid var(--border);
+    border-radius: 50%;
+    background: rgba(var(--white-rgb), 0.85);
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+  }
+
+  .pdp-nav:hover {
+    background: var(--surface);
+    transform: translateY(-50%) scale(1.06);
+  }
+
+  .pdp-nav--prev {
+    left: 0.875rem;
+  }
+
+  .pdp-nav--next {
+    right: 0.875rem;
+  }
+
+  .pdp-nav.swiper-button-disabled {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  @media (hover: none) {
+    .pdp-nav {
+      display: none;
+    }
+  }
+
+  .pdp-zoom-btn {
+    position: absolute;
+    bottom: 1rem;
+    right: 1rem;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    padding: var(--space-8) var(--space-16);
+    border-radius: var(--radius);
+    background: rgba(var(--cream-rgb), 0.88);
+    -webkit-backdrop-filter: blur(0.375rem);
+    backdrop-filter: blur(0.375rem);
+    border: 0.0625rem solid var(--border);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    color: var(--text);
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .pdp-img-wrap:hover .pdp-zoom-btn,
+  .pdp-zoom-btn:focus-visible {
+    opacity: 1;
+  }
+
+  .pdp-xr {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-8);
+    flex: 1 0 100%;
+    height: 2.875rem;
+    padding: 0 var(--space-16);
+    border: 0.0625rem solid var(--border);
+    border-radius: var(--radius);
+    background: transparent;
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .pdp-xr[data-shopify-xr-hidden] {
+    display: none;
+  }
+
+  .pdp-benefits {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-20) var(--space-12);
+    margin-bottom: var(--space-24);
+  }
+
+  .pdp-benefit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--space-8);
+  }
+
+  .pdp-benefit-icon {
+    width: 2.75rem;
+    height: 2.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+  }
+
+  .pdp-benefit-icon svg {
+    width: 2.125rem;
+    height: 2.125rem;
+    stroke-width: 1.5;
+  }
+
+  .pdp-benefit-label {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    line-height: 1.45;
+    color: var(--muted);
+    max-width: 8.5rem;
+  }
+
+  .pdp-info,
+  .pdp-info-lead,
+  .pdp-info-rest {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pdp-meta-top {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    margin-bottom: var(--space-16);
+  }
+
+  .pdp-meta-top:empty {
+    display: none;
+  }
+
+  .pdp-cat-label {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent-dark);
+  }
+
+  .pdp-vendor {
+    margin: 0 0 var(--space-16);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .pdp-stock {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    padding: var(--space-4) var(--space-12);
+    border-radius: var(--radius-sm);
+  }
+
+  .pdp-stock--in {
+    background: rgba(34, 197, 94, 0.1);
+    color: var(--success);
+  }
+
+  .pdp-stock--low {
+    background: rgba(245, 158, 11, 0.12);
+    color: #b45309;
+  }
+
+  .pdp-stock--out {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--error);
+  }
+
+  .pdp-title-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-12);
+    margin-bottom: var(--space-16);
+  }
+
+  .pdp-title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--display-48);
+    font-weight: var(--weight-regular);
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    color: var(--text);
+  }
+
+  .pdp-rating {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    margin-bottom: var(--space-20);
+  }
+
+  .pdp-stars {
+    display: flex;
+    gap: var(--space-4);
+  }
+
+  .pdp-rating-link {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    color: var(--muted);
+    text-decoration: underline;
+    text-underline-offset: 0.1875rem;
+    transition: color 0.18s;
+  }
+
+  .pdp-rating-link:hover {
+    color: var(--text);
+  }
+
+  .pdp-price-wrap {
+    margin-bottom: var(--space-20);
+    font-family: var(--font-heading);
+    font-size: var(--display-32);
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .pdp-price-wrap ins {
+    text-decoration: none;
+  }
+
+  .pdp-price-wrap del {
+    font-size: var(--text-20);
+    color: var(--muted);
+    font-weight: var(--weight-regular);
+    margin-right: var(--space-8);
+  }
+
+  .pdp-unit-price,
+  .pdp-tax-note {
+    display: block;
+    margin-top: var(--space-4);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-regular);
+    letter-spacing: 0;
+    color: var(--muted);
+  }
+
+  .pdp-installments {
+    margin-top: var(--space-8);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    letter-spacing: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .pdp-info {
+      position: sticky;
+      top: 6rem;
+      align-self: start;
+    }
+  }
+
+  .pdp-save {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-8);
+    margin-left: var(--space-12);
+    vertical-align: middle;
+  }
+
+  .pdp-save-pct {
+    display: inline-block;
+    padding: var(--space-4) var(--space-8);
+    border-radius: var(--radius-sm);
+    background: var(--accent-dark);
+    color: var(--on-dark-strong);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .pdp-save-amt {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-medium);
+    letter-spacing: 0;
+    color: var(--accent-dark);
+  }
+
+  .pdp-save-money {
+    font-weight: var(--weight-semibold);
+  }
+
+  .pdp-delivery {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-12);
+    margin-bottom: var(--space-20);
+    padding: var(--space-12) var(--space-16);
+    border: 0.0625rem solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .pdp-delivery-eta {
+    display: block;
+    color: var(--muted);
+    font-size: var(--text-12);
+  }
+
+  .pdp-pay {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    margin-bottom: var(--space-24);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    color: var(--muted);
+  }
+
+  .pdp-pay-lock svg {
+    width: 0.9375rem;
+    height: 0.9375rem;
+    display: block;
+  }
+
+  .pdp-pay-text {
+    font-weight: var(--weight-medium);
+    color: var(--text);
+  }
+
+  .pdp-pay-list {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+  }
+
+  .pdp-pay-chip {
+    padding: var(--space-4) var(--space-8);
+    border: 0.0625rem solid rgba(var(--ink-rgb), 0.07);
+    border-radius: var(--radius-sm);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: rgba(var(--muted-rgb), 0.95);
+  }
+
+  .pdp-excerpt {
+    margin-bottom: var(--space-24);
+    font-family: var(--font-body);
+    font-size: var(--text-16);
+    line-height: 1.75;
+    color: var(--muted);
+  }
+
+  .pdp-excerpt p {
+    margin: 0 0 var(--space-12);
+  }
+
+  .pdp-excerpt p:last-child {
+    margin-bottom: 0;
+  }
+
+  .pdp-trust {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-12);
+    padding: var(--space-24) 0;
+    border-top: 0.0625rem solid var(--border);
+    border-bottom: 0.0625rem solid var(--border);
+    margin-bottom: var(--space-24);
+  }
+
+  .pdp-trust-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: var(--space-4);
+  }
+
+  .pdp-trust-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-bottom: var(--space-8);
+    border: 0.0625rem solid var(--border);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--accent-dark);
+  }
+
+  .pdp-trust-icon svg {
+    width: 1.375rem;
+    height: 1.375rem;
+    display: block;
+  }
+
+  .pdp-trust-item strong {
+    display: block;
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    color: var(--text);
+  }
+
+  .pdp-trust-item span {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  @media (max-width: 575.98px) {
+    .pdp-trust {
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-20) var(--space-12);
+    }
+  }
+
+  .pdp-variant-picker {
+    display: grid;
+    gap: var(--space-16);
+    margin-bottom: var(--space-16);
+  }
+
+  .pdp-option {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .pdp-option-name {
+    display: block;
+    margin-bottom: var(--space-8);
+    padding: 0;
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .pdp-option-selected {
+    color: var(--text);
+  }
+
+  .pdp-option-values {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+  }
+
+  .pdp-option-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .pdp-option-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    min-height: 2.5rem;
+    padding: 0 var(--space-16);
+    border: 0.0625rem solid rgba(var(--ink-rgb), 0.47);
+    border-radius: var(--radius);
+    background: var(--surface);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.06em;
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+  }
+
+  .pdp-option-pill:hover {
+    border-color: var(--text);
+  }
+
+  .pdp-option-pill.is-unavailable {
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+
+  .pdp-option-input:checked + .pdp-option-pill {
+    border-color: var(--text);
+    background: var(--text);
+    color: var(--on-dark-strong);
+  }
+
+  .pdp-option-input:focus-visible + .pdp-option-pill {
+    outline: 0.125rem solid var(--accent-dark);
+    outline-offset: 0.1875rem;
+  }
+
+  .pdp-swatch {
+    flex-shrink: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 50%;
+    background-position: center;
+    background-size: cover;
+    box-shadow: inset 0 0 0 0.0625rem rgba(var(--ink-rgb), 0.16), 0 0 0 0.0625rem rgba(var(--white-rgb), 0.6);
+  }
+
+  .pdp-select-wrap {
+    position: relative;
+  }
+
+  .pdp-select {
+    width: 100%;
+    height: 2.875rem;
+    padding: 0 2.5rem 0 var(--space-16);
+    border: 0.0625rem solid rgba(var(--ink-rgb), 0.47);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: var(--text-16);
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .pdp-select-icon {
+    position: absolute;
+    top: 50%;
+    right: 1rem;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .pdp-plans {
+    min-width: 0;
+    margin: 0 0 var(--space-16);
+    padding: 0;
+    border: 0;
+  }
+
+  .pdp-plan {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    margin-top: var(--space-8);
+    padding: var(--space-12) var(--space-16);
+    border: 0.0625rem solid rgba(var(--ink-rgb), 0.47);
+    border-radius: var(--radius);
+    font-family: var(--font-body);
+    font-size: var(--text-16);
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .pdp-plan:has(input:checked) {
+    border-color: var(--text);
+    box-shadow: inset 0 0 0 0.0625rem var(--text);
+  }
+
+  .pdp-plan input {
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    accent-color: var(--text);
+  }
+
+  .pdp-plan-name {
+    flex: 1;
+  }
+
+  .pdp-plan-price {
+    font-weight: var(--weight-semibold);
+  }
+
+  .pdp-recipient {
+    margin-bottom: var(--space-16);
+    font-family: var(--font-body);
+  }
+
+  .pdp-recipient-toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    font-size: var(--text-16);
+    color: var(--text);
+  }
+
+  .pdp-recipient-toggle input {
+    width: 1.125rem;
+    height: 1.125rem;
+    margin: 0;
+    accent-color: var(--text);
+  }
+
+  .pdp-recipient-fields {
+    display: none;
+    gap: var(--space-12);
+    min-width: 0;
+    margin: var(--space-12) 0 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .pdp-recipient:has(.pdp-recipient-check:checked) .pdp-recipient-fields {
+    display: grid;
+  }
+
+  .pdp-recipient-field label {
+    display: block;
+    margin-bottom: var(--space-4);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .pdp-recipient-field input,
+  .pdp-recipient-field textarea {
+    width: 100%;
+    padding: var(--space-12) var(--space-16);
+    border: 0.0625rem solid rgba(var(--ink-rgb), 0.47);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: var(--text-16);
+  }
+
+  .pdp-recipient-field textarea {
+    resize: vertical;
+  }
+
+  .pdp-recipient-hint,
+  .pdp-recipient-error {
+    margin: var(--space-4) 0 0;
+    font-size: var(--text-12);
+    color: var(--muted);
+  }
+
+  .pdp-recipient-error {
+    color: var(--error);
+  }
+
+  .pdp-complementary,
+  .pdp-pickup {
+    display: block;
+  }
+
+  .pdp-pickup[hidden] {
+    display: none;
+  }
+
+  .pdp-complementary.is-loaded {
+    margin-bottom: var(--space-24);
+  }
+
+  .pdp-comp-heading {
+    margin: 0 0 var(--space-12);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent-dark);
+  }
+
+  .pdp-comp-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 0.0625rem solid var(--border);
+  }
+
+  .pdp-comp-item {
+    border-bottom: 0.0625rem solid var(--border);
+  }
+
+  .pdp-comp-item s-view-event {
+    display: block;
+  }
+
+  .pdp-comp-link {
+    display: grid;
+    grid-template-columns: 4rem 1fr;
+    align-items: center;
+    gap: var(--space-16);
+    padding: var(--space-12) 0;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .pdp-comp-media {
+    position: relative;
+    display: block;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--bg);
+  }
+
+  .pdp-comp-media img,
+  .pdp-comp-media svg {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  .pdp-comp-body {
+    display: block;
+    min-width: 0;
+  }
+
+  .pdp-comp-name {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: var(--text-16);
+    letter-spacing: -0.01em;
+    color: var(--text);
+    transition: color 0.2s ease;
+  }
+
+  .pdp-comp-link:hover .pdp-comp-name {
+    color: var(--accent-dark);
+  }
+
+  .pdp-comp-price {
+    display: block;
+    margin-top: var(--space-4);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-medium);
+    color: var(--text);
+  }
+
+  .pdp-comp-price ins {
+    text-decoration: none;
+  }
+
+  .pdp-comp-price del {
+    margin-right: var(--space-4);
+    color: var(--muted);
+  }
+
+  .pdp-stickybar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 880;
+    display: none;
+    align-items: center;
+    gap: var(--space-16);
+    padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    background: rgba(var(--white-rgb), 0.97);
+    -webkit-backdrop-filter: blur(0.75rem);
+    backdrop-filter: blur(0.75rem);
+    border-top: 0.0625rem solid var(--border);
+    box-shadow: 0 -0.5rem 1.5rem rgba(var(--ink-rgb), 0.08);
+    transform: translateY(100%);
+    transition: transform 0.4s var(--anim-primary);
+  }
+
+  .pdp-stickybar.is-visible {
+    transform: translateY(0);
+  }
+
+  .pdp-stickybar-info {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .pdp-stickybar-name {
+    display: block;
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-medium);
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pdp-stickybar-price {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-8);
+    font-family: var(--font-heading);
+    font-size: var(--text-16);
+    font-weight: var(--weight-semibold);
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .pdp-stickybar-price del {
+    font-size: var(--text-12);
+    font-weight: var(--weight-regular);
+    color: var(--muted);
+  }
+
+  .pdp-stickybar-price ins {
+    text-decoration: none;
+  }
+
+  .pdp-stickybar-price .pdp-unit-price {
+    display: inline;
+    margin: 0;
+  }
+
+  .pdp-stickybar-save {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent-dark);
+  }
+
+  .pdp-stickybar .pdp-stickybar-btn {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 9.5rem;
+  }
+
+  .pdp-stickybar-btn--buy {
+    margin: 0;
+  }
+
+  .pdp-stickybar-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 1023.98px) {
+    .pdp-stickybar {
+      display: flex;
+    }
+
+    .has-pdp-stickybar .pdp-buybox .pdp-atc-row .pdp-actions {
+      display: none;
+    }
+
+    .pdp-stickybar.is-inspecting {
+      display: none;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .pdp-stickybar-info {
+      display: none;
+    }
+
+    .pdp-stickybar-actions {
+      flex: 1 1 auto;
+    }
+
+    .pdp-stickybar .pdp-stickybar-btn {
+      flex: 1 1 0;
+      min-width: 0;
+      padding-inline: var(--space-12);
+    }
+
+    .pdp-stickybar .pdp-stickybar-btn--buy {
+      padding-inline: 0;
+    }
+  }
+
+  .pdp-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(10, 8, 6, 0.92);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-32);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+  }
+
+  .pdp-lightbox.is-open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .pdp-lightbox-swiper {
+    width: 100%;
+    height: 100%;
+    transform: scale(0.97);
+    transition: transform 0.25s ease;
+  }
+
+  .pdp-lightbox.is-open .pdp-lightbox-swiper {
+    transform: scale(1);
+  }
+
+  .pdp-lightbox-swiper .swiper-slide {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pdp-lightbox-img {
+    max-width: 100%;
+    max-height: 90vh;
+    object-fit: contain;
+    border-radius: var(--radius);
+  }
+
+  .pdp-lightbox-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    width: 2.75rem;
+    height: 2.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(var(--white-rgb), 0.12);
+    border: 0.0625rem solid rgba(var(--white-rgb), 0.2);
+    border-radius: 50%;
+    color: var(--on-dark-strong);
+    cursor: pointer;
+    transition: background 0.18s ease, opacity 0.2s ease;
+  }
+
+  .pdp-lightbox-nav:hover {
+    background: rgba(var(--white-rgb), 0.22);
+  }
+
+  .pdp-lightbox-nav--prev {
+    left: 1.25rem;
+  }
+
+  .pdp-lightbox-nav--next {
+    right: 1.25rem;
+  }
+
+  .pdp-lightbox-nav.swiper-button-disabled {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  .pdp-lightbox-count {
+    position: absolute;
+    bottom: 1.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.08em;
+    color: rgba(var(--white-rgb), 0.85);
+  }
+
+  .pdp-lightbox-close {
+    position: absolute;
+    top: 1.5rem;
+    right: 1.5rem;
+    z-index: 3;
+    width: 2.75rem;
+    height: 2.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(var(--white-rgb), 0.12);
+    border: 0.0625rem solid rgba(var(--white-rgb), 0.2);
+    border-radius: 50%;
+    color: var(--on-dark-strong);
+    cursor: pointer;
+    transition: background 0.18s;
+  }
+
+  .pdp-lightbox-close:hover {
+    background: rgba(var(--white-rgb), 0.22);
+  }
+
+  @media (max-width: 1024px) {
+    .pdp-hero-inner,
+    .pdp-hero-inner--no-buybox {
+      grid-template-columns: 1fr;
+      gap: var(--space-24);
+    }
+
+    .pdp-gallery {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: stretch;
+      width: 100%;
+      max-width: 35rem;
+      margin-inline: auto;
+    }
+
+    .pdp-thumbs {
+      flex-direction: row;
+      order: 2;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .pdp-thumbs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pdp-thumb {
+      width: 4rem;
+      height: 4.875rem;
+      flex: 0 0 auto;
+    }
+
+    .pdp-img-wrap {
+      order: 1;
+      flex: none;
+      width: 100%;
+    }
+
+    .pdp-xr {
+      order: 3;
+      flex: none;
+    }
+
+    .pdp-info,
+    .pdp-info-lead,
+    .pdp-info-rest {
+      display: contents;
+    }
+
+    .pdp-gallery {
+      order: 1;
+    }
+
+    .pdp-info-lead > * {
+      order: 2;
+    }
+
+    .pdp-buybox {
+      order: 3;
+      position: static;
+      top: auto;
+    }
+
+    .pdp-info-rest > * {
+      order: 4;
+    }
+
+    .pdp-meta-top {
+      margin-bottom: 0;
+    }
+
+    .pdp-buybox .pdp-buybox-price {
+      display: none;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .pdp-hero {
+      padding: var(--space-32) 0 var(--space-64);
+    }
+
+    .pdp-hero-inner {
+      width: min(100% - 2rem, var(--container));
+    }
+
+    .pdp-trust {
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-24) var(--space-12);
+      padding: var(--space-20) 0;
+      margin-bottom: var(--space-20);
+    }
+
+    .pdp-gallery {
+      gap: var(--space-12);
+    }
+
+    .pdp-thumb {
+      width: 3.5rem;
+      height: 4.25rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .pdp-actions {
+      width: auto;
+      min-width: 0;
+    }
+
+    .pdp-view-cart.is-active {
+      min-width: 3.25rem;
+      padding-inline: 0;
+    }
+
+    .pdp-view-cart span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pdp-stickybar,
+    .pdp-lightbox,
+    .pdp-lightbox-swiper {
+      transition: none;
+    }
+  }
+{% endstylesheet %}
 
 {% schema %}
 {
-  "name": "t:general.product",
-  "settings": [],
+  "name": "t:sections.product.name",
+  "tag": "div",
+  "class": "pdp-section",
+  "settings": [
+    {"type": "checkbox", "id": "show_sticky_bar", "label": "t:sections.product.settings.show_sticky_bar", "info": "t:sections.product.settings.show_sticky_bar_info", "default": true}
+  ],
+  "blocks": [
+    {"type": "@app"},
+    {
+      "type": "meta",
+      "name": "t:sections.product.blocks.meta.name",
+      "limit": 1,
+      "settings": [
+        {"type": "checkbox", "id": "show_category", "label": "t:sections.product.blocks.meta.settings.show_category", "info": "t:sections.product.blocks.meta.settings.show_category_info", "default": true},
+        {"type": "checkbox", "id": "show_stock", "label": "t:sections.product.blocks.meta.settings.show_stock", "info": "t:sections.product.blocks.meta.settings.show_stock_info", "default": true}
+      ]
+    },
+    {
+      "type": "title",
+      "name": "t:sections.product.blocks.title.name",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "rating",
+      "name": "t:sections.product.blocks.rating.name",
+      "limit": 1,
+      "settings": [
+        {"type": "paragraph", "content": "t:sections.product.blocks.rating.settings.info"}
+      ]
+    },
+    {
+      "type": "price",
+      "name": "t:sections.product.blocks.price.name",
+      "limit": 2,
+      "settings": [
+        {"type": "paragraph", "content": "t:sections.product.blocks.price.settings.info"}
+      ]
+    },
+    {
+      "type": "vendor",
+      "name": "t:sections.product.blocks.vendor.name",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "description",
+      "name": "t:sections.product.blocks.description.name",
+      "limit": 1,
+      "settings": []
+    },
+    {
+      "type": "benefits",
+      "name": "t:sections.product.blocks.benefits.name",
+      "limit": 1,
+      "settings": [
+        {"type": "paragraph", "content": "t:sections.product.blocks.benefits.settings.info"},
+        {"type": "text", "id": "benefit_1_label", "label": "t:sections.product.blocks.benefits.settings.benefit_1_label"},
+        {
+          "type": "select",
+          "id": "benefit_1_icon",
+          "label": "t:sections.product.blocks.benefits.settings.benefit_1_icon",
+          "options": [
+            {"value": "leaf", "label": "t:sections.spotlight.icons.leaf"},
+            {"value": "drop", "label": "t:sections.spotlight.icons.drop"},
+            {"value": "no-flask", "label": "t:sections.spotlight.icons.no_flask"},
+            {"value": "recycle", "label": "t:sections.spotlight.icons.recycle"},
+            {"value": "feather", "label": "t:sections.spotlight.icons.feather"},
+            {"value": "sprout", "label": "t:sections.spotlight.icons.sprout"},
+            {"value": "shield", "label": "t:sections.spotlight.icons.shield"},
+            {"value": "sparkle", "label": "t:sections.spotlight.icons.sparkle"},
+            {"value": "sun", "label": "t:sections.spotlight.icons.sun"},
+            {"value": "heart", "label": "t:sections.spotlight.icons.heart"}
+          ],
+          "default": "sparkle"
+        },
+        {"type": "text", "id": "benefit_2_label", "label": "t:sections.product.blocks.benefits.settings.benefit_2_label"},
+        {
+          "type": "select",
+          "id": "benefit_2_icon",
+          "label": "t:sections.product.blocks.benefits.settings.benefit_2_icon",
+          "options": [
+            {"value": "leaf", "label": "t:sections.spotlight.icons.leaf"},
+            {"value": "drop", "label": "t:sections.spotlight.icons.drop"},
+            {"value": "no-flask", "label": "t:sections.spotlight.icons.no_flask"},
+            {"value": "recycle", "label": "t:sections.spotlight.icons.recycle"},
+            {"value": "feather", "label": "t:sections.spotlight.icons.feather"},
+            {"value": "sprout", "label": "t:sections.spotlight.icons.sprout"},
+            {"value": "shield", "label": "t:sections.spotlight.icons.shield"},
+            {"value": "sparkle", "label": "t:sections.spotlight.icons.sparkle"},
+            {"value": "sun", "label": "t:sections.spotlight.icons.sun"},
+            {"value": "heart", "label": "t:sections.spotlight.icons.heart"}
+          ],
+          "default": "drop"
+        },
+        {"type": "text", "id": "benefit_3_label", "label": "t:sections.product.blocks.benefits.settings.benefit_3_label"},
+        {
+          "type": "select",
+          "id": "benefit_3_icon",
+          "label": "t:sections.product.blocks.benefits.settings.benefit_3_icon",
+          "options": [
+            {"value": "leaf", "label": "t:sections.spotlight.icons.leaf"},
+            {"value": "drop", "label": "t:sections.spotlight.icons.drop"},
+            {"value": "no-flask", "label": "t:sections.spotlight.icons.no_flask"},
+            {"value": "recycle", "label": "t:sections.spotlight.icons.recycle"},
+            {"value": "feather", "label": "t:sections.spotlight.icons.feather"},
+            {"value": "sprout", "label": "t:sections.spotlight.icons.sprout"},
+            {"value": "shield", "label": "t:sections.spotlight.icons.shield"},
+            {"value": "sparkle", "label": "t:sections.spotlight.icons.sparkle"},
+            {"value": "sun", "label": "t:sections.spotlight.icons.sun"},
+            {"value": "heart", "label": "t:sections.spotlight.icons.heart"}
+          ],
+          "default": "leaf"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "t:sections.product.blocks.text.name",
+      "settings": [
+        {"type": "richtext", "id": "text", "label": "t:sections.product.blocks.text.settings.text", "info": "t:sections.product.blocks.text.settings.text_info"}
+      ]
+    },
+    {
+      "type": "trust",
+      "name": "t:sections.product.blocks.trust.name",
+      "limit": 1,
+      "settings": [
+        {"type": "header", "content": "t:sections.product.blocks.trust.headers.item_1"},
+        {"type": "text", "id": "item_1_heading", "label": "t:sections.product.blocks.trust.settings.heading", "default": "Free Delivery"},
+        {"type": "text", "id": "item_1_text", "label": "t:sections.product.blocks.trust.settings.text", "default": "Orders over $50.00"},
+        {"type": "header", "content": "t:sections.product.blocks.trust.headers.item_2"},
+        {"type": "text", "id": "item_2_heading", "label": "t:sections.product.blocks.trust.settings.heading", "default": "30-Day Returns"},
+        {"type": "text", "id": "item_2_text", "label": "t:sections.product.blocks.trust.settings.text", "default": "Hassle-free guarantee"},
+        {"type": "header", "content": "t:sections.product.blocks.trust.headers.item_3"},
+        {"type": "text", "id": "item_3_heading", "label": "t:sections.product.blocks.trust.settings.heading", "default": "Clean Beauty"},
+        {"type": "text", "id": "item_3_text", "label": "t:sections.product.blocks.trust.settings.text", "default": "Cruelty-free & vegan"},
+        {"type": "header", "content": "t:sections.product.blocks.trust.headers.item_4"},
+        {"type": "text", "id": "item_4_heading", "label": "t:sections.product.blocks.trust.settings.heading", "default": "Secure Payment"},
+        {"type": "text", "id": "item_4_text", "label": "t:sections.product.blocks.trust.settings.text", "default": "Encrypted checkout"}
+      ]
+    },
+    {
+      "type": "specs",
+      "name": "t:sections.product.blocks.specs.name",
+      "limit": 1,
+      "settings": [
+        {"type": "checkbox", "id": "show_sku", "label": "t:sections.product.blocks.specs.settings.show_sku", "default": true}
+      ]
+    },
+    {
+      "type": "complementary",
+      "name": "t:sections.product.blocks.complementary.name",
+      "limit": 1,
+      "settings": [
+        {"type": "paragraph", "content": "t:sections.product.blocks.complementary.settings.info"},
+        {"type": "text", "id": "heading", "label": "t:sections.product.blocks.complementary.settings.heading", "default": "Pairs well with"},
+        {"type": "range", "id": "products_to_show", "label": "t:sections.product.blocks.complementary.settings.products_to_show", "min": 1, "max": 10, "step": 1, "default": 3}
+      ]
+    },
+    {
+      "type": "custom_liquid",
+      "name": "t:sections.product.blocks.custom_liquid.name",
+      "settings": [
+        {"type": "liquid", "id": "custom_liquid", "label": "t:sections.product.blocks.custom_liquid.settings.custom_liquid", "info": "t:sections.product.blocks.custom_liquid.settings.custom_liquid_info"}
+      ]
+    },
+    {
+      "type": "buy_box",
+      "name": "t:sections.product.blocks.buy_box.name",
+      "limit": 1,
+      "settings": [
+        {"type": "paragraph", "content": "t:sections.product.blocks.buy_box.settings.info"}
+      ]
+    },
+    {
+      "type": "delivery",
+      "name": "t:sections.product.blocks.delivery.name",
+      "limit": 1,
+      "settings": [
+        {"type": "text", "id": "heading", "label": "t:sections.product.blocks.delivery.settings.heading", "info": "t:sections.product.blocks.delivery.settings.heading_info", "default": "FREE delivery over $50.00"},
+        {"type": "checkbox", "id": "show_arrival", "label": "t:sections.product.blocks.delivery.settings.show_arrival", "default": true},
+        {"type": "range", "id": "min_days", "label": "t:sections.product.blocks.delivery.settings.min_days", "min": 0, "max": 30, "step": 1, "default": 3},
+        {"type": "range", "id": "max_days", "label": "t:sections.product.blocks.delivery.settings.max_days", "min": 0, "max": 30, "step": 1, "default": 5},
+        {"type": "checkbox", "id": "show_cutoff", "label": "t:sections.product.blocks.delivery.settings.show_cutoff", "default": true},
+        {"type": "range", "id": "cutoff_hour", "label": "t:sections.product.blocks.delivery.settings.cutoff_hour", "info": "t:sections.product.blocks.delivery.settings.cutoff_hour_info", "min": 0, "max": 23, "step": 1, "default": 14}
+      ]
+    },
+    {
+      "type": "stock",
+      "name": "t:sections.product.blocks.stock.name",
+      "limit": 1,
+      "settings": [
+        {"type": "paragraph", "content": "t:sections.product.blocks.stock.settings.info"}
+      ]
+    },
+    {
+      "type": "variant_picker",
+      "name": "t:sections.product.blocks.variant_picker.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "select",
+          "id": "picker_style",
+          "label": "t:sections.product.blocks.variant_picker.settings.picker_style",
+          "options": [
+            {"value": "buttons", "label": "t:sections.product.blocks.variant_picker.settings.picker_style_buttons"},
+            {"value": "dropdown", "label": "t:sections.product.blocks.variant_picker.settings.picker_style_dropdown"}
+          ],
+          "default": "buttons"
+        },
+        {"type": "checkbox", "id": "show_swatches", "label": "t:sections.product.blocks.variant_picker.settings.show_swatches", "info": "t:sections.product.blocks.variant_picker.settings.show_swatches_info", "default": true}
+      ]
+    },
+    {
+      "type": "purchase_options",
+      "name": "t:sections.product.blocks.purchase_options.name",
+      "limit": 1,
+      "settings": [
+        {"type": "paragraph", "content": "t:sections.product.blocks.purchase_options.settings.info"}
+      ]
+    },
+    {
+      "type": "buy_buttons",
+      "name": "t:sections.product.blocks.buy_buttons.name",
+      "limit": 1,
+      "settings": [
+        {"type": "checkbox", "id": "show_quantity", "label": "t:sections.product.blocks.buy_buttons.settings.show_quantity", "info": "t:sections.product.blocks.buy_buttons.settings.show_quantity_info", "default": true},
+        {"type": "checkbox", "id": "show_dynamic_checkout", "label": "t:sections.product.blocks.buy_buttons.settings.show_dynamic_checkout", "info": "t:sections.product.blocks.buy_buttons.settings.show_dynamic_checkout_info", "default": true},
+        {"type": "checkbox", "id": "show_gift_card_recipient", "label": "t:sections.product.blocks.buy_buttons.settings.show_gift_card_recipient", "info": "t:sections.product.blocks.buy_buttons.settings.show_gift_card_recipient_info", "default": true}
+      ]
+    },
+    {
+      "type": "pickup",
+      "name": "t:sections.product.blocks.pickup.name",
+      "limit": 1,
+      "settings": [
+        {"type": "paragraph", "content": "t:sections.product.blocks.pickup.settings.info"}
+      ]
+    },
+    {
+      "type": "payment",
+      "name": "t:sections.product.blocks.payment.name",
+      "limit": 1,
+      "settings": [
+        {"type": "text", "id": "label", "label": "t:sections.product.blocks.payment.settings.label", "default": "Secure checkout"},
+        {"type": "text", "id": "methods", "label": "t:sections.product.blocks.payment.settings.methods", "info": "t:sections.product.blocks.payment.settings.methods_info", "default": "Visa, Mastercard, Amex, PayPal"}
+      ]
+    }
+  ],
   "disabled_on": {
     "groups": ["header", "footer"]
   }

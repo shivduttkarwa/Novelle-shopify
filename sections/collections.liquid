@@ -1,83 +1,200 @@
-{% comment %}
-  This section is used in the list-collections template to render a list of
-  collections.
+{%- liquid
+  assign s = section.settings
+  assign heading = s.heading | default: 'sections.collections.fallback_heading' | t
+-%}
 
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/collection
-{% endcomment %}
+{%- render 'shop-hero',
+  title: heading,
+  eyebrow: s.eyebrow,
+  desc: s.text,
+  image: s.image,
+  mobile_image: s.mobile_image,
+  class: 'shop-hero--compact'
+-%}
+{%- render 'breadcrumbs', variant: 'hero' -%}
 
-<h1>{{ 'collections.title' | t }}</h1>
+<div class="collections-list">
+  <div class="container">
+    {%- paginate collections by s.per_page -%}
+      {%- if collections.size > 0 -%}
+        <ul class="collections-list-grid" role="list">
+          {%- for collection in collections -%}
+            <li class="collections-list-item">
+              {%- render 'collection-card', collection: collection, placeholder: forloop.index -%}
+            </li>
+          {%- endfor -%}
+        </ul>
 
-<div
-  class="collections {{ section.settings.grid_item_width }}"
-  style="--grid-gap: {{ section.settings.grid_gap }}px"
->
-  {% for collection in collections %}
-    <a class="collection-card" href="{{ collection.url }}">
-      {% if collection.featured_image %}
-        {% render 'image',
-          class: 'collection-card__image',
-          image: collection.featured_image,
-          width: 600,
-          height: 600,
-          crop: 'center'
-        %}
-      {% endif %}
-
-      <div class="collection-card__content">
-        <p>{{ collection.title }}</p>
-
-        {% if collection.description %}
-          <p>{{ collection.description | strip_html | truncatewords: 15 }}</p>
-        {% endif %}
-      </div>
-    </a>
-  {% endfor %}
+        {%- if paginate.pages > 1 -%}
+          <nav class="collections-pagination" aria-label="{{ 'sections.collections.pagination' | t }}">
+            <ul role="list">
+              {%- if paginate.previous.is_link -%}
+                <li><a href="{{ paginate.previous.url }}" aria-label="{{ 'sections.collections.previous_page' | t }}">&larr;</a></li>
+              {%- endif -%}
+              {%- for part in paginate.parts -%}
+                <li>
+                  {%- if part.is_link -%}
+                    <a href="{{ part.url }}" aria-label="{{ 'sections.collections.page' | t: number: part.title }}">{{ part.title }}</a>
+                  {%- elsif part.title contains 'hellip' or part.title contains '…' -%}
+                    <span class="collections-pagination-gap">{{ part.title }}</span>
+                  {%- else -%}
+                    <span class="current" aria-current="page">{{ part.title }}</span>
+                  {%- endif -%}
+                </li>
+              {%- endfor -%}
+              {%- if paginate.next.is_link -%}
+                <li><a href="{{ paginate.next.url }}" aria-label="{{ 'sections.collections.next_page' | t }}">&rarr;</a></li>
+              {%- endif -%}
+            </ul>
+          </nav>
+        {%- endif -%}
+      {%- else -%}
+        <div class="collections-empty">
+          <p>{{ 'sections.collections.empty' | t }}</p>
+          <a href="{{ routes.all_products_collection_url }}" class="collections-empty-link">{{ 'sections.collections.browse_all' | t }}</a>
+        </div>
+      {%- endif -%}
+    {%- endpaginate -%}
+  </div>
 </div>
 
 {% stylesheet %}
-  .collections {
+  .collections-list {
+    padding: var(--space-64) 0 var(--space-96);
+    background: var(--bg);
+  }
+
+  .collections-list-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(var(--collection-card-size), 100%), 1fr));
-    gap: var(--grid-gap);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-32) var(--space-24);
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
-  .collections--compact {
-    --collection-card-size: 160px;
+
+  .collections-list-item .swiper-slide {
+    height: 100%;
   }
-  .collections--full {
-    --collection-card-size: 280px;
+
+  @media (max-width: 1199.98px) {
+    .collections-list-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
-  .collection-card {
+
+  @media (max-width: 767.98px) {
+    .collections-list {
+      padding: var(--space-40) 0 var(--space-64);
+    }
+
+    .collections-list-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-24) var(--space-12);
+    }
+  }
+
+  .collections-pagination {
+    margin-top: var(--space-64);
     display: flex;
-    flex-direction: column;
-    width: 100%;
+    justify-content: center;
+  }
+
+  .collections-pagination ul {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .collections-pagination a,
+  .collections-pagination span {
+    width: 2.5rem;
+    height: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0.0625rem solid var(--border);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    color: var(--muted);
+    text-decoration: none;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .collections-pagination a:hover {
+    border-color: var(--text);
+    color: var(--text);
+  }
+
+  .collections-pagination .current {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--on-dark-strong);
+  }
+
+  .collections-empty {
+    padding: var(--space-80) 0;
+    font-family: var(--font-body);
+    text-align: center;
+    color: var(--muted);
+  }
+
+  .collections-empty-link {
+    color: var(--text);
   }
 {% endstylesheet %}
 
 {% schema %}
 {
-  "name": "t:general.collections_grid",
+  "name": "t:sections.collections.name",
   "settings": [
     {
-      "type": "select",
-      "id": "grid_item_width",
-      "label": "t:labels.grid_item_width",
-      "options": [
-        { "value": "collections--compact", "label": "t:options.size.small" },
-        { "value": "collections--full", "label": "t:options.size.large" }
-      ],
-      "default": "collections--full"
+      "type": "header",
+      "content": "t:sections.collections.headers.banner"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:sections.collections.settings.image"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "t:sections.collections.settings.mobile_image"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.collections.settings.eyebrow"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.collections.settings.heading",
+      "default": "Collections"
+    },
+    {
+      "type": "textarea",
+      "id": "text",
+      "label": "t:sections.collections.settings.text"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.collections.headers.grid"
     },
     {
       "type": "range",
-      "id": "grid_gap",
-      "label": "t:labels.grid_gap",
-      "min": 0,
-      "max": 50,
-      "step": 5,
-      "unit": "px",
-      "default": 10
+      "id": "per_page",
+      "label": "t:sections.collections.settings.per_page",
+      "min": 4,
+      "max": 48,
+      "step": 4,
+      "default": 12
     }
-  ],
-  "presets": [{ "name": "t:general.collections_grid" }]
+  ]
 }
 {% endschema %}

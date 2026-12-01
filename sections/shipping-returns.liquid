@@ -1,0 +1,235 @@
+{%- assign s = section.settings -%}
+
+<section class="ship-returns">
+  <div class="ship-returns-inner">
+    <div class="ship-returns-head reveal-js reveal--static-js">
+      {%- if s.eyebrow != blank -%}
+        <span class="eyebrow">{{ s.eyebrow | escape }}</span>
+      {%- endif -%}
+      {%- if s.title != blank -%}
+        <h2 class="ship-returns-title">{{ s.title | escape }}</h2>
+      {%- endif -%}
+      {%- if s.text_1 != blank -%}
+        <p class="ship-returns-sub">{{ s.text_1 | escape }}</p>
+      {%- endif -%}
+      {%- if s.text_2 != blank -%}
+        <p class="ship-returns-sub">{{ s.text_2 | escape }}</p>
+      {%- endif -%}
+    </div>
+
+    {%- assign step_number = 0 -%}
+    {%- capture steps -%}
+      {%- for block in section.blocks -%}
+        {%- if block.settings.title != blank -%}
+          {%- assign step_number = step_number | plus: 1 -%}
+          <li class="ship-step reveal-js reveal--static-js" {{ block.shopify_attributes }}>
+            <span class="ship-step-num">{% if step_number < 10 %}0{% endif %}{{ step_number }}</span>
+            <div>
+              <strong>{{ block.settings.title | escape }}</strong>
+              {%- if block.settings.text != blank -%}
+                <p>{{ block.settings.text | escape }}</p>
+              {%- endif -%}
+            </div>
+          </li>
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endcapture -%}
+    {%- if steps != blank -%}
+      <ol class="ship-steps">{{ steps }}</ol>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .ship-returns {
+    position: relative;
+    overflow: hidden;
+    padding: clamp(4.5rem, 9vw, 8rem) 0;
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .ship-returns-inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: clamp(2.5rem, 6vw, 6rem);
+    align-items: center;
+    width: 100%;
+    max-width: var(--container-wide);
+    margin-inline: auto;
+    padding-inline: var(--container-gutter);
+  }
+
+  .ship-returns-title {
+    margin: var(--space-12) 0 var(--space-20);
+    font-family: var(--font-heading);
+    font-size: var(--display-48);
+    font-weight: var(--weight-regular);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--bg);
+  }
+
+  .ship-returns-sub {
+    margin: 0 0 var(--space-16);
+    max-width: 30rem;
+    font-size: var(--text-16);
+    line-height: 1.75;
+    color: rgba(var(--cream-rgb), 0.72);
+  }
+
+  .ship-steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ship-step {
+    display: flex;
+    gap: var(--space-20);
+    align-items: flex-start;
+    padding: var(--space-20) var(--space-12);
+    border-radius: var(--radius);
+    border-bottom: 0.0625rem solid rgba(var(--cream-rgb), 0.12);
+    transition: background-color 0.25s ease, transform 0.45s cubic-bezier(0.19, 1, 0.22, 1);
+  }
+
+  .ship-step:hover {
+    background: rgba(var(--cream-rgb), 0.05);
+    transform: translateX(0.375rem);
+  }
+
+  .ship-step-num {
+    flex: 0 0 auto;
+    padding-top: 0.25em;
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.12em;
+    color: color-mix(in srgb, var(--accent) 86%, var(--bg));
+  }
+
+  .ship-step strong {
+    display: block;
+    margin-bottom: var(--space-4);
+    font-family: var(--font-heading);
+    font-size: var(--text-16);
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.02em;
+    color: var(--bg);
+  }
+
+  .ship-step p {
+    margin: 0;
+    font-size: var(--text-16);
+    line-height: 1.65;
+    color: rgba(var(--cream-rgb), 0.66);
+  }
+
+  @media (max-width: 991.98px) {
+    .ship-returns-inner {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .ship-returns-head .eyebrow {
+    display: block;
+    margin-bottom: var(--space-20);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(var(--cream-rgb), 0.6);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.shipping_returns.name",
+  "tag": "section",
+  "class": "shipping-returns-section",
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.shipping_returns.settings.eyebrow.label",
+      "default": "Returns & Exchanges"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "t:sections.shipping_returns.settings.title.label",
+      "default": "30 days, hassle-free"
+    },
+    {
+      "type": "textarea",
+      "id": "text_1",
+      "label": "t:sections.shipping_returns.settings.text_1.label",
+      "default": "If you are not completely satisfied, return your purchase within 30 days for a full refund or exchange. Items must be unused, in their original packaging, and in re-saleable condition."
+    },
+    {
+      "type": "textarea",
+      "id": "text_2",
+      "label": "t:sections.shipping_returns.settings.text_2.label",
+      "default": "Free return shipping within Australia. International customers are responsible for return shipping costs."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "step",
+      "name": "t:sections.shipping_returns.blocks.step.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:sections.shipping_returns.blocks.step.settings.title.label"
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "label": "t:sections.shipping_returns.blocks.step.settings.text.label"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.shipping_returns.presets.name",
+      "blocks": [
+        {
+          "type": "step",
+          "settings": {
+            "title": "Contact us",
+            "text": "Email our care team with your order number and reason for return."
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "title": "Receive your label",
+            "text": "We respond within 24 hours with a prepaid return label (Australia only) and packing instructions."
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "title": "Ship your item",
+            "text": "Pack securely in the original box if possible and drop off at any Australia Post location."
+          }
+        },
+        {
+          "type": "step",
+          "settings": {
+            "title": "Refund processed",
+            "text": "Refunds are processed within 3–5 business days of receiving your return, with email confirmation."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

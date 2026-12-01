@@ -1,0 +1,80 @@
+{%- doc -%}
+  Renders one selector per product option, as buttons with optional swatches or as dropdowns. Values with no available variant are crossed out or marked.
+
+  @param {product} product - The product.
+  @param {string} id - Element ID, refreshed when the variant changes.
+  @param {string} [attributes] - Theme editor attributes of the block.
+  @param {string} [style] - 'buttons' (default) or 'dropdown'.
+  @param {boolean} [show_swatches] - Show color and image swatches on buttons.
+{%- enddoc -%}
+
+{%- unless product.has_only_default_variant -%}
+  <div class="pdp-variant-picker" id="{{ id }}" data-pdp-swap data-variant-picker {{ attributes }}>
+    {%- for option in product.options_with_values -%}
+      {%- assign option_id = id | append: '-' | append: option.position -%}
+      {%- if style == 'dropdown' -%}
+        <div class="pdp-option" data-option-name="{{ option.name | escape }}">
+          <label class="pdp-option-name" for="{{ option_id }}">{{ option.name | escape }}</label>
+          <div class="pdp-select-wrap">
+            <select id="{{ option_id }}" class="pdp-select" name="{{ option_id }}">
+              {%- for value in option.values -%}
+                <option
+                  value="{{ value | escape }}"
+                  data-option-value-id="{{ value.id }}"
+                  {% if value.product_url %}data-product-url="{{ value.product_url }}"{% endif %}
+                  {% if value.selected %}selected{% endif %}
+                >
+                  {{- value | escape -}}
+                  {%- unless value.available %} – {{ 'products.product.option_unavailable' | t }}{% endunless -%}
+                </option>
+              {%- endfor -%}
+            </select>
+            <svg class="pdp-select-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+        </div>
+      {%- else -%}
+        <fieldset class="pdp-option" data-option-name="{{ option.name | escape }}">
+          <legend class="pdp-option-name">
+            {{- option.name | escape -}}
+            {%- if option.selected_value -%}: <span class="pdp-option-selected">{{ option.selected_value | escape }}</span>{%- endif -%}
+          </legend>
+          <div class="pdp-option-values">
+            {%- for value in option.values -%}
+              {%- liquid
+                assign value_id = option_id | append: '-' | append: forloop.index0
+                assign swatch_style = ''
+                if show_swatches and value.swatch
+                  if value.swatch.image
+                    assign swatch_url = value.swatch.image | image_url: width: 72
+                    assign swatch_style = 'background-image: url(' | append: swatch_url | append: ');'
+                  elsif value.swatch.color
+                    assign swatch_style = 'background-color: ' | append: value.swatch.color | append: ';'
+                  endif
+                endif
+              -%}
+              <input
+                type="radio"
+                class="pdp-option-input"
+                id="{{ value_id }}"
+                name="{{ option_id }}"
+                value="{{ value | escape }}"
+                data-option-value-id="{{ value.id }}"
+                {% if value.product_url %}data-product-url="{{ value.product_url }}"{% endif %}
+                {% if value.selected %}checked{% endif %}
+              >
+              <label for="{{ value_id }}" class="pdp-option-pill{% if swatch_style != blank %} pdp-option-pill--swatch{% endif %}{% unless value.available %} is-unavailable{% endunless %}">
+                {%- if swatch_style != blank -%}
+                  <span class="pdp-swatch" style="{{ swatch_style }}" aria-hidden="true"></span>
+                {%- endif -%}
+                <span>{{ value | escape }}</span>
+                {%- unless value.available -%}
+                  <span class="visually-hidden">{{ 'products.product.option_unavailable' | t }}</span>
+                {%- endunless -%}
+              </label>
+            {%- endfor -%}
+          </div>
+        </fieldset>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+{%- endunless -%}

@@ -1,0 +1,367 @@
+{%- liquid
+  assign s = section.settings
+  assign path_id = 'IngSealPath-' | append: section.id
+-%}
+
+<ingredients-story>
+  <section class="ing-story">
+    <div class="ing-story-inner">
+      <div class="ing-story-text reveal-js reveal--static-js">
+        {%- if s.eyebrow != blank -%}
+          <span class="ing-eyebrow">{{ s.eyebrow | escape }}</span>
+        {%- endif -%}
+        {%- if s.title != blank -%}
+          <h2 class="ing-story-title">{{ s.title | escape }}</h2>
+        {%- endif -%}
+        {%- if s.copy != blank -%}
+          <p class="ing-story-copy">{{ s.copy | escape }}</p>
+        {%- endif -%}
+
+        {%- if section.blocks.size > 0 -%}
+          <div class="ing-stats" data-ing-stats>
+            {%- for block in section.blocks -%}
+              <div class="ing-stat" {{ block.shopify_attributes }}>
+                <span class="ing-stat-n" data-ing-count="{{ block.settings.number | escape }}">{{ block.settings.number | escape }}</span>
+                <span class="ing-stat-l">{{ block.settings.label | escape }}</span>
+              </div>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+      <div class="ing-story-media-wrap reveal-js reveal--static-js">
+        <div class="ing-story-media">
+          {%- if s.image != blank -%}
+            {{
+              s.image
+              | image_url: width: 1100
+              | image_tag: widths: '500, 750, 1100', sizes: '(min-width: 992px) 45vw, 100vw', alt: s.image.alt, loading: 'lazy', data-ing-parallax: 'true'
+            }}
+          {%- else -%}
+            {{ 'image' | placeholder_svg_tag: 'ing-placeholder' }}
+          {%- endif -%}
+        </div>
+
+        {%- if s.seal_text != blank -%}
+          <span class="ing-seal" aria-hidden="true">
+            <svg viewBox="0 0 200 200" width="132" height="132" role="presentation" focusable="false">
+              <defs>
+                <path id="{{ path_id }}" class="ing-seal-path" d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0" />
+              </defs>
+              <text class="ing-seal-text">
+                <textPath href="#{{ path_id }}" startOffset="0">{{ s.seal_text | escape }}</textPath>
+              </text>
+            </svg>
+            <span class="ing-seal-core">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" role="presentation" focusable="false"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12"/></svg>
+            </span>
+          </span>
+        {%- endif -%}
+      </div>
+    </div>
+  </section>
+</ingredients-story>
+
+<script src="{{ 'ingredients-story.js' | asset_url }}" type="module"></script>
+
+{% stylesheet %}
+  ingredients-story {
+    display: block;
+  }
+
+  @media (max-width: 768px) {
+    .ing-stats {
+      gap: var(--space-24); flex-wrap: wrap;
+    }
+
+  }
+
+  .ing-story {
+    position: relative;
+    padding: clamp(3rem, 6vh, 5.5rem) 0 0;
+  }
+
+  .ing-story-inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: clamp(2rem, 5vw, 5.5rem);
+    width: 100%;
+    max-width: var(--container-wide);
+    margin-inline: auto;
+    padding-inline: var(--container-gutter);
+  }
+
+  .ing-story-title {
+    margin: 0 0 var(--space-20);
+    font-family: var(--font-heading);
+    font-size: var(--display-64);
+    font-weight: var(--weight-regular);
+    line-height: 0.98;
+    letter-spacing: -0.05em;
+    color: var(--text);
+  }
+
+  .ing-story-copy {
+    margin: 0;
+    max-width: 30rem;
+    font-size: var(--text-16);
+    line-height: 1.75;
+    color: var(--muted);
+  }
+
+  .ing-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(1.5rem, 3vw, 2.75rem);
+    margin-top: var(--space-40);
+    padding-top: var(--space-32);
+    position: relative;
+  }
+
+  .ing-stats::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 0.0625rem;
+    background: linear-gradient(90deg, var(--accent), rgba(var(--ink-rgb), 0.14) 42%, rgba(var(--ink-rgb), 0));
+  }
+
+  .ing-stat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .ing-stat-n {
+    font-family: var(--font-heading);
+    font-size: var(--display-32);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+
+  .ing-stat-l {
+    font-family: var(--font-body);
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .ing-story-media-wrap {
+    position: relative;
+  }
+
+  .ing-story-media {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius);
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    max-height: calc(90vh - 11rem);
+    background: var(--surface);
+  }
+
+  .ing-story-media img {
+    position: absolute;
+    top: -7%;
+    left: 0;
+    width: 100%;
+    height: 114%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .ing-seal {
+    position: absolute;
+    left: -2.25rem;
+    bottom: -2rem;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 8.25rem;
+    height: 8.25rem;
+    border-radius: 50%;
+    background: rgba(var(--cream-rgb), 0.92);
+    border: 0.0625rem solid var(--border);
+    backdrop-filter: blur(0.5rem);
+    -webkit-backdrop-filter: blur(0.5rem);
+  }
+
+  .ing-seal > svg {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 100%;
+    height: 100%;
+    animation: ing-seal-spin 26s linear infinite;
+  }
+
+  .ing-seal-text {
+    font-family: var(--font-body);
+    text-transform: uppercase;
+    fill: var(--accent);
+  }
+
+  .ing-seal-core {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: var(--accent);
+    color: var(--bg);
+  }
+
+  @keyframes ing-seal-spin {
+    to { transform: rotate(360deg); }
+  }
+
+  @media (max-width: 991.98px) {
+    .ing-story-inner {
+      grid-template-columns: 1fr;
+    }
+
+    .ing-story-media-wrap {
+      order: -1;
+    }
+
+    .ing-story-media {
+      aspect-ratio: 16 / 10;
+    }
+
+    .ing-seal {
+      left: auto;
+      right: 1rem;
+      bottom: -1.75rem;
+      width: 6.75rem;
+      height: 6.75rem;
+    }
+
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ing-seal > svg {
+      animation: none;
+    }
+
+  }
+
+  .ing-stat-l,
+  .ing-seal-text {
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.16em;
+  }
+
+  .ing-placeholder {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(var(--white-rgb), 0.62) 0%, rgba(var(--white-rgb), 0) 48%), linear-gradient(315deg, rgba(207, 195, 178, 0.26) 0%, rgba(207, 195, 178, 0) 46%), #f6e9e6;
+    fill: rgba(118, 103, 83, 0.24);
+  }
+
+
+  .ing-eyebrow {
+    display: block;
+    margin-bottom: var(--space-20);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(var(--heading-rgb), 0.58);
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.ingredients_story.name",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.ingredients_story.settings.eyebrow",
+      "default": "Our Philosophy"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "t:sections.ingredients_story.settings.title",
+      "default": "Ingredients you can pronounce"
+    },
+    {
+      "type": "textarea",
+      "id": "copy",
+      "label": "t:sections.ingredients_story.settings.copy",
+      "default": "Our selection starts in the field, not the lab. We work backwards from the plant — its native habitat, harvest season, and traditional use — before evaluating bioactive potential. Every formula is then stress-tested at the cellular level, with measurable results within 28 days."
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:sections.ingredients_story.settings.image"
+    },
+    {
+      "type": "text",
+      "id": "seal_text",
+      "label": "t:sections.ingredients_story.settings.seal_text",
+      "default": "Traceable sourcing · Cold pressed · Small batch ·"
+    }
+  ],
+  "max_blocks": 4,
+  "blocks": [
+    {
+      "type": "stat",
+      "name": "t:sections.ingredients_story.blocks.stat.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "number",
+          "label": "t:sections.ingredients_story.blocks.stat.settings.number",
+          "default": "48+"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "t:sections.ingredients_story.blocks.stat.settings.label",
+          "default": "Botanical actives"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.ingredients_story.presets.name",
+      "blocks": [
+        {
+          "type": "stat",
+          "settings": {
+            "number": "48+",
+            "label": "Botanical actives"
+          }
+        },
+        {
+          "type": "stat",
+          "settings": {
+            "number": "12",
+            "label": "Countries sourced"
+          }
+        },
+        {
+          "type": "stat",
+          "settings": {
+            "number": "1,400+",
+            "label": "Chemicals excluded"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

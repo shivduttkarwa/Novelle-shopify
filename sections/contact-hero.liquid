@@ -1,0 +1,74 @@
+{%- liquid
+  assign s = section.settings
+  assign heading = s.title | default: page.title
+-%}
+
+{%- render 'shop-hero',
+  title: heading,
+  eyebrow: s.eyebrow,
+  desc: s.description,
+  image: s.image,
+  mobile_image: s.mobile_image,
+  class: 'contact-hero'
+-%}
+{%- render 'breadcrumbs', variant: 'hero' -%}
+
+{%- if page.content != blank -%}
+  <div class="page-content">
+    <div class="page-content-inner rte">{{ page.content }}</div>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .contact-hero .shop-hero-title {
+    font-size: var(--display-96);
+  }
+
+  .page-content {
+    padding: var(--space-48) var(--space-24);
+  }
+
+  .page-content-inner {
+    max-width: 48rem;
+    margin: 0 auto;
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.contact_hero.name",
+  "tag": "section",
+  "class": "contact-hero-section",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:sections.contact_hero.settings.image.label",
+      "info": "t:sections.contact_hero.settings.image.info"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "t:sections.contact_hero.settings.mobile_image.label",
+      "info": "t:sections.contact_hero.settings.mobile_image.info"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.contact_hero.settings.eyebrow.label",
+      "default": "We'd Love to Hear From You"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "t:sections.contact_hero.settings.title.label",
+      "default": "Get in Touch"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.contact_hero.presets.name"
+    }
+  ]
+}
+{% endschema %}

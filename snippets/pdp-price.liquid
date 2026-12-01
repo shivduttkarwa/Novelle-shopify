@@ -1,0 +1,93 @@
+{%- doc -%}
+  Renders the product page price for the selected variant (or the selected purchase option): sale and regular prices, unit price, and, in the product details, the saving, the tax note, and the Shop Pay Installments banner.
+
+  @param {product} product - The product.
+  @param {variant} [variant] - The selected variant. Empty when the chosen options match no variant.
+  @param {string} context - 'info' for the large price, 'buybox' for the buy box price, or 'sticky' for the sticky buy bar.
+  @param {string} [id] - Element ID, so the price can be refreshed when the variant changes.
+  @param {string} [attributes] - Theme editor attributes of the block.
+{%- enddoc -%}
+
+{%- liquid
+  assign amount = product.price
+  assign compare = product.compare_at_price
+  assign unit_amount = nil
+  assign unit_measure = nil
+  if variant
+    assign amount = variant.price
+    assign compare = variant.compare_at_price
+    assign unit_amount = variant.unit_price
+    assign unit_measure = variant.unit_price_measurement
+    if product.selected_selling_plan
+      for allocation in variant.selling_plan_allocations
+        if allocation.selling_plan.id == product.selected_selling_plan.id
+          assign amount = allocation.price
+          assign compare = allocation.compare_at_price
+          if allocation.unit_price
+            assign unit_amount = allocation.unit_price
+          endif
+        endif
+      endfor
+    endif
+  endif
+
+  assign on_sale = false
+  if compare > amount
+    assign on_sale = true
+    assign saving = compare | minus: amount
+    assign percent = saving | times: 100.0 | divided_by: compare | round
+  endif
+-%}
+
+{%- capture price_html -%}
+  {%- if on_sale -%}
+    <del><span class="visually-hidden">{{ 'products.regular_price' | t }}</span>{{ compare | money }}</del>
+    {{ ' ' }}<ins><span class="visually-hidden">{{ 'products.sale_price' | t }}</span>{{ amount | money }}</ins>
+  {%- else -%}
+    {{ amount | money }}
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- capture unit_html -%}
+  {%- if unit_measure -%}
+    <span class="pdp-unit-price">{{ unit_amount | unit_price_with_measurement: unit_measure }}</span>
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- case context -%}
+  {%- when 'buybox' -%}
+    <div class="pdp-buybox-price" id="{{ id }}" data-pdp-swap {{ attributes }}>
+      {{- price_html -}}
+      {{- unit_html -}}
+    </div>
+  {%- when 'sticky' -%}
+    <span class="pdp-stickybar-price">
+      {{- price_html -}}
+      {%- if on_sale and percent > 0 -%}
+        <span class="pdp-stickybar-save">{{ 'products.badges.sale_percent' | t: percent: percent }}</span>
+      {%- endif -%}
+      {{- unit_html -}}
+    </span>
+  {%- else -%}
+    <div class="pdp-price-wrap" id="{{ id }}" data-pdp-swap {{ attributes }}>
+      {{- price_html -}}
+      {%- if on_sale and percent > 0 -%}
+        {%- capture saving_html -%}<span class="pdp-save-money">{{ saving | money }}</span>{%- endcapture -%}
+        <span class="pdp-save">
+          <span class="pdp-save-pct">{{ 'products.badges.sale_percent' | t: percent: percent }}</span>
+          <span class="pdp-save-amt">{{ 'products.product.you_save_html' | t: amount: saving_html }}</span>
+        </span>
+      {%- endif -%}
+      {{- unit_html -}}
+      {%- if cart.taxes_included -%}
+        <span class="pdp-tax-note">{{ 'products.product.tax_included' | t }}</span>
+      {%- endif -%}
+      {%- if variant -%}
+        {%- assign installments_id = 'ProductInstallments-' | append: id -%}
+        {%- form 'product', product, id: installments_id, class: 'pdp-installments' -%}
+          <input type="hidden" name="id" value="{{ variant.id }}">
+          {{ form | payment_terms }}
+        {%- endform -%}
+      {%- endif -%}
+    </div>
+{%- endcase -%}

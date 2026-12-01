@@ -11,7 +11,17 @@
   "sections": {
     "main": {
       "type": "cart",
-      "settings": {}
+      "settings": {
+        "returns_text": "30-day returns",
+        "shipping_text": "Tracked delivery",
+        "show_note": false,
+        "show_suggestions": true,
+        "suggestions_title": "Pairs well with",
+        "empty_heading": "Nothing here yet",
+        "empty_text": "Your bag is empty. Browse our botanical skincare collection and find your ritual.",
+        "recommend_eyebrow": "Start Here",
+        "recommend_heading": "Our Most-Loved"
+      }
     }
   },
   "order": [

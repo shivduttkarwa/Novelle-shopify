@@ -1,0 +1,151 @@
+{%- assign card_sizes = '(min-width: 1025px) 22vw, (min-width: 769px) 30vw, 46vw' -%}
+
+<product-recommendations
+  class="pdp-related"
+  id="Recommendations-{{ section.id }}"
+  data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product.id }}&limit={{ section.settings.products_to_show }}&intent=related"
+  data-styles
+  data-pdp-tail="related"
+>
+  {%- if recommendations.performed? and recommendations.products_count > 0 -%}
+    <section class="pdp-related-body">
+      <div class="pdp-rel-inner">
+        {%- if section.settings.eyebrow != blank or section.settings.heading != blank -%}
+          <div class="pdp-rel-head">
+            {%- if section.settings.eyebrow != blank -%}
+              <p class="pdp-rel-eyebrow">{{ section.settings.eyebrow | escape }}</p>
+            {%- endif -%}
+            {%- if section.settings.heading != blank -%}
+              <h2 class="pdp-rel-title">{{ section.settings.heading | escape }}</h2>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+        <ul class="pdp-rel-grid">
+          {%- for item in recommendations.products -%}
+            <li>
+              <s-view-event
+                view-event-trigger="intersect"
+                view-event-payload="{{ item | standard_event_data: 'view', context: 'recommendation' | escape }}"
+              >
+                {%- render 'product-card', product: item, sizes: card_sizes -%}
+              </s-view-event>
+            </li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    </section>
+  {%- endif -%}
+</product-recommendations>
+
+<script src="{{ 'product-recommendations.js' | asset_url }}" type="module"></script>
+
+{% stylesheet %}
+  .pdp-related {
+    display: block;
+  }
+
+  .pdp-related-body {
+    background: var(--bg);
+    padding: var(--space-80) 0 var(--space-96);
+    border-top: 0.0625rem solid var(--border);
+  }
+
+  .pdp-rel-inner {
+    width: min(100% - 3rem, var(--container));
+    margin-inline: auto;
+  }
+
+  .pdp-rel-head {
+    margin-bottom: var(--space-48);
+  }
+
+  .pdp-rel-eyebrow {
+    margin: 0 0 var(--space-12);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent-dark);
+  }
+
+  .pdp-rel-title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--display-48);
+    font-weight: var(--weight-regular);
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    color: var(--text);
+  }
+
+  .pdp-rel-grid s-view-event {
+    display: block;
+    height: 100%;
+  }
+
+  .pdp-rel-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-32) var(--space-20);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  @media (max-width: 1024px) {
+    .pdp-rel-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .pdp-rel-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-20) var(--space-12);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.product_recommendations.name",
+  "tag": "div",
+  "class": "pdp-related-section",
+  "enabled_on": {
+    "templates": ["product"]
+  },
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:sections.product_recommendations.settings.info"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.product_recommendations.settings.eyebrow",
+      "default": "You May Also Like"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.product_recommendations.settings.heading",
+      "default": "Complete Your Ritual"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "t:sections.product_recommendations.settings.products_to_show",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "default": 4
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.product_recommendations.presets.name"
+    }
+  ]
+}
+{% endschema %}

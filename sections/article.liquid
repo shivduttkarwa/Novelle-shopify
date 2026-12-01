@@ -1,68 +1,839 @@
-{% comment %}
-  This section is used in the article template to render the article page, which
-  displays the full content of the blog post and can optionally include a
-  comments section for customers (not shown in this example).
+{%- liquid
+  assign s = section.settings
+  assign read_minutes = article.content | strip_html | split: ' ' | size | divided_by: 200.0 | round | at_least: 1
+  assign previous_article = blog.next_article
+  assign next_article = blog.previous_article
+  assign show_comments = false
+  if blog.comments_enabled? or article.comments_count > 0
+    assign show_comments = true
+  endif
+  assign author_parts = article.author | split: ' '
+  assign author_initials = author_parts.first | slice: 0, 1 | upcase
+  if author_parts.size > 1
+    assign author_initials = author_initials | append: author_parts.last | slice: 0, 2 | upcase
+  endif
 
-  https://shopify.dev/docs/storefronts/themes/architecture/templates/article
-{% endcomment %}
+  assign related_handles = '|'
+  assign related_count = 0
+  if s.show_related
+    for candidate in blog.articles
+      if related_count < 3 and candidate.handle != article.handle
+        assign shares_tag = false
+        for candidate_tag in candidate.tags
+          if article.tags contains candidate_tag
+            assign shares_tag = true
+          endif
+        endfor
+        if shares_tag
+          assign related_handles = related_handles | append: candidate.handle | append: '|'
+          assign related_count = related_count | plus: 1
+        endif
+      endif
+    endfor
+    for candidate in blog.articles
+      if related_count < 3 and candidate.handle != article.handle
+        assign wrapped_handle = '|' | append: candidate.handle | append: '|'
+        unless related_handles contains wrapped_handle
+          assign related_handles = related_handles | append: candidate.handle | append: '|'
+          assign related_count = related_count | plus: 1
+        endunless
+      endif
+    endfor
+  endif
+-%}
 
-{% if article.image %}
-  {{ article.image | image_url: width: 1000 | image_tag }}
-{% endif %}
+<div class="single-page">
+  {%- render 'shop-hero',
+    title: article.title,
+    desc: s.subtitle,
+    image: s.image,
+    mobile_image: s.mobile_image,
+    class: 'post-hero'
+  -%}
+  {%- render 'breadcrumbs', variant: 'hero' -%}
 
-<h1>{{ article.title }}</h1>
+  <div class="post-body">
+    <div class="post-body-inner">
+      <div class="post-meta-row reveal-js reveal--static-js">
+        {%- if article.tags.size > 0 -%}
+          <span class="post-meta-pill">{{ article.tags.first | escape }}</span>
+        {%- endif -%}
+        {%- if article.author != blank -%}
+          <span class="post-meta-item">{{ article.author | escape }}</span>
+          <span class="post-meta-sep" aria-hidden="true">&middot;</span>
+        {%- endif -%}
+        <span class="post-meta-item">{{ article.published_at | time_tag: format: 'date' }}</span>
+        <span class="post-meta-sep" aria-hidden="true">&middot;</span>
+        <span class="post-meta-item">{{ 'blog.read_time_long' | t: minutes: read_minutes }}</span>
+      </div>
 
-{% assign date = article.published_at | time_tag: format: 'date' %}
-<p>{{ 'blog.article_metadata_html' | t: date: date, author: article.author }}</p>
+      <div class="post-content">
+        {{ article.content }}
+      </div>
 
-{{ article.content }}
+      {%- if article.tags.size > 0 -%}
+        <ul class="post-tags" role="list">
+          {%- for tag in article.tags -%}
+            <li><a href="{{ blog.url }}/tagged/{{ tag | handleize }}" class="post-tag">{{ tag | escape }}</a></li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
 
-{% if blog.comments_enabled? %}
-  <h2>{{ 'blog.article_comments' | t }}</h2>
+      <div class="post-back-wrap">
+        <a href="{{ blog.url }}" class="btn btn-black post-back-link">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
+          {{ 'blog.back_to_journal' | t }}
+        </a>
+      </div>
 
-  <div id="comments">
-    {% paginate article.comments by 10 %}
-      {% for comment in article.comments %}
-        <div>
-          <p>{{ comment.author }}</p>
-          <p>
-            {{- comment.created_at | time_tag: format: 'date' -}}
-          </p>
-          <p>{{ comment.content }}</p>
+      {%- if article.author != blank -%}
+        <div class="post-author-box reveal-js reveal--static-js">
+          <span class="post-author-avatar" aria-hidden="true">{{ author_initials }}</span>
+          <p class="post-author-name">{{ article.author | escape }}</p>
         </div>
-      {% endfor %}
+      {%- endif -%}
 
-      {{ paginate | default_pagination: anchor: 'comments' }}
-    {% endpaginate %}
+      {%- if previous_article or next_article -%}
+        <nav class="post-nav" aria-label="{{ 'blog.article_navigation' | t }}">
+          {%- if previous_article -%}
+            <a class="post-nav-item" href="{{ previous_article.url }}">
+              <span class="post-nav-label">{{ 'blog.previous' | t }}</span>
+              <span class="post-nav-title">{{ previous_article.title | escape }}</span>
+            </a>
+          {%- endif -%}
+          {%- if next_article -%}
+            <a class="post-nav-item" href="{{ next_article.url }}">
+              <span class="post-nav-label">{{ 'blog.next' | t }}</span>
+              <span class="post-nav-title">{{ next_article.title | escape }}</span>
+            </a>
+          {%- endif -%}
+        </nav>
+      {%- endif -%}
+    </div>
   </div>
 
-  {% form 'new_comment', article %}
-    <h2>{{ 'blog.comment_form_title' | t }}</h2>
-
-    {{ form.errors | default_errors }}
-
-    <div>
-      <label for="author">{{ 'blog.comment_form_name' | t }}</label>
-      <input type="text" name="comment[author]" id="author" value="{{ form.author }}" required>
+  {%- if related_count > 0 -%}
+    <div class="post-related">
+      <div class="post-related-inner">
+        {%- if s.related_heading != blank -%}
+          <h2 class="post-related-title reveal-js reveal--static-js">{{ s.related_heading | escape }}</h2>
+        {%- endif -%}
+        <div class="post-related-grid">
+          {%- for candidate in blog.articles -%}
+            {%- assign wrapped_handle = '|' | append: candidate.handle | append: '|' -%}
+            {%- if related_handles contains wrapped_handle -%}
+              {%- render 'blog-card', article: candidate, heading_tag: 'h3', compact: true, reveal: 'reveal--static-js' -%}
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      </div>
     </div>
+  {%- endif -%}
 
-    <div>
-      <label for="email">{{ 'blog.comment_form_email' | t }}</label>
-      <input type="email" name="comment[email]" id="email" value="{{ form.email }}" required>
+  {%- if show_comments -%}
+    <div class="post-body">
+      <div class="post-body-inner">
+        <article-comments class="comments" id="comments">
+          {%- paginate article.comments by s.comments_per_page -%}
+            {%- if article.comments_count > 0 -%}
+              <h2 class="comments-title">{{ 'blog.comments_count' | t: count: article.comments_count }}</h2>
+              <ol class="comment-list" role="list">
+                {%- for comment in article.comments -%}
+                  {%- liquid
+                    assign name_parts = comment.author | split: ' '
+                    assign initials = name_parts.first | slice: 0, 1 | upcase
+                    if name_parts.size > 1
+                      assign initials = initials | append: name_parts.last | slice: 0, 2 | upcase
+                    endif
+                  -%}
+                  <li class="comment" id="comment-{{ comment.id }}">
+                    <div class="comment-row">
+                      <span class="comment-avatar" aria-hidden="true">{{ initials }}</span>
+                      <div class="comment-main">
+                        <div class="comment-message">
+                          <span class="comment-author-name">{{ comment.author | escape }}</span>
+                          <div class="comment-body">{{ comment.content }}</div>
+                        </div>
+                        <div class="comment-actions">
+                          <a href="{{ comment.url }}" class="comment-time">{{ comment.created_at | time_tag: format: 'abbreviated_date' }}</a>
+                        </div>
+                      </div>
+                    </div>
+                  </li>
+                {%- endfor -%}
+              </ol>
+
+              {%- if paginate.pages > 1 -%}
+                <nav class="comments-pagination" aria-label="{{ 'blog.comments_pagination' | t }}">
+                  {%- if paginate.previous.is_link -%}
+                    <a href="{{ paginate.previous.url | append: '#comments' }}">{{ 'blog.previous_comments' | t }}</a>
+                  {%- else -%}
+                    <span></span>
+                  {%- endif -%}
+                  {%- if paginate.next.is_link -%}
+                    <a href="{{ paginate.next.url | append: '#comments' }}">{{ 'blog.next_comments' | t }}</a>
+                  {%- endif -%}
+                </nav>
+              {%- endif -%}
+            {%- endif -%}
+          {%- endpaginate -%}
+
+          {%- if blog.comments_enabled? -%}
+            <div class="comment-form-wrap">
+              {%- form 'new_comment', article, class: 'comment-form' -%}
+                <h2 class="visually-hidden">{{ 'blog.comment_form_title' | t }}</h2>
+
+                {%- if form.posted_successfully? -%}
+                  <p class="comment-feedback is-success" role="status">
+                    {%- if blog.moderated? -%}
+                      {{- 'blog.comment_success_moderated' | t -}}
+                    {%- else -%}
+                      {{- 'blog.comment_success' | t -}}
+                    {%- endif -%}
+                  </p>
+                {%- endif -%}
+
+                {%- if form.errors -%}
+                  <div class="comment-feedback is-error" role="alert">{{ form.errors | default_errors }}</div>
+                {%- endif -%}
+
+                <p class="comment-notes">{{ 'blog.comment_notes' | t }}</p>
+
+                <p class="comment-form-author">
+                  <label for="CommentAuthor-{{ section.id }}" class="visually-hidden">{{ 'blog.comment_form_name' | t }}</label>
+                  <input
+                    type="text"
+                    id="CommentAuthor-{{ section.id }}"
+                    name="comment[author]"
+                    value="{{ form.author | escape }}"
+                    placeholder="{{ 'blog.comment_form_name' | t }}"
+                    autocomplete="name"
+                    maxlength="245"
+                    required
+                  >
+                </p>
+                <p class="comment-form-email">
+                  <label for="CommentEmail-{{ section.id }}" class="visually-hidden">{{ 'blog.comment_form_email' | t }}</label>
+                  <input
+                    type="email"
+                    id="CommentEmail-{{ section.id }}"
+                    name="comment[email]"
+                    value="{{ form.email | escape }}"
+                    placeholder="{{ 'blog.comment_form_email' | t }}"
+                    autocomplete="email"
+                    maxlength="100"
+                    required
+                  >
+                </p>
+
+                <div class="comment-composer">
+                  <span class="comment-composer-avatar" aria-hidden="true"></span>
+                  <p class="comment-form-comment">
+                    <label for="CommentBody-{{ section.id }}" class="visually-hidden">{{ 'blog.comment_form_body' | t }}</label>
+                    <textarea
+                      id="CommentBody-{{ section.id }}"
+                      name="comment[body]"
+                      rows="1"
+                      maxlength="65525"
+                      placeholder="{{ 'blog.comment_form_placeholder' | t }}"
+                      required
+                    >{{ form.body }}</textarea>
+                  </p>
+                  <button type="submit" class="comment-post-btn">{{ 'blog.comment_form_submit' | t }}</button>
+                </div>
+              {%- endform -%}
+            </div>
+          {%- elsif article.comments_count > 0 -%}
+            <p class="no-comments">{{ 'blog.comments_closed' | t }}</p>
+          {%- endif -%}
+        </article-comments>
+      </div>
     </div>
+  {%- endif -%}
+</div>
 
-    <div>
-      <label for="body">{{ 'blog.comment_form_body' | t }}</label>
-      <textarea name="comment[body]" id="body" required>{{ form.body }}</textarea>
-    </div>
+<script src="{{ 'article-comments.js' | asset_url }}" type="module"></script>
 
-    <input type="submit" value="{{ 'blog.comment_form_submit' | t }}">
-  {% endform %}
-{% endif %}
+{% stylesheet %}
+  .single-page {
+    background: var(--bg);
+  }
+
+  .single-page .shop-hero-title {
+    font-size: var(--display-64);
+  }
+
+  .post-body {
+    padding: var(--space-64) 0 var(--space-80);
+    background: var(--bg);
+  }
+
+  .post-body-inner {
+    width: min(100% - 3rem, 47.5rem);
+    margin-inline: auto;
+  }
+
+  .post-meta-row {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    margin: 0 0 var(--space-32);
+    padding: var(--space-8) var(--space-16);
+    border: 0.0625rem solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    color: var(--muted);
+  }
+
+  .post-meta-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--space-4) var(--space-8);
+    border-radius: var(--radius-sm);
+    background: rgba(var(--accent-hover-rgb), 0.1);
+    color: var(--accent-dark);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .post-meta-item {
+    font-weight: var(--weight-semibold);
+  }
+
+  .post-meta-sep {
+    opacity: 0.5;
+  }
+
+  .post-content {
+    font-family: var(--font-body);
+    font-size: var(--text-16);
+    line-height: 1.8;
+    color: var(--text);
+  }
+
+  .post-content h2 {
+    margin: var(--space-48) 0 var(--space-20);
+    font-family: var(--font-heading);
+    font-size: var(--display-32);
+    font-weight: var(--weight-regular);
+    letter-spacing: -0.02em;
+  }
+
+  .post-content h3 {
+    margin: var(--space-40) 0 var(--space-16);
+    font-family: var(--font-heading);
+    font-size: var(--text-24);
+    font-weight: var(--weight-regular);
+    letter-spacing: -0.02em;
+  }
+
+  .post-content p {
+    margin: 0 0 var(--space-24);
+  }
+
+  .post-content img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+    margin: var(--space-32) 0;
+    display: block;
+  }
+
+  .post-content blockquote {
+    margin: var(--space-40) 0;
+    padding: var(--space-32);
+    background: var(--surface);
+    border-left: 0.1875rem solid var(--accent);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    font-size: var(--text-20);
+    font-family: var(--font-body);
+    font-style: italic;
+    letter-spacing: -0.01em;
+    line-height: 1.5;
+  }
+
+  .post-content ul,
+  .post-content ol {
+    margin: 0 0 var(--space-24);
+    padding-left: var(--space-24);
+  }
+
+  .post-content li {
+    margin-bottom: var(--space-8);
+  }
+
+  .post-content a {
+    color: var(--accent-dark);
+    text-decoration: underline;
+  }
+
+  .post-content a:hover {
+    color: var(--accent);
+  }
+
+  .post-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    margin: var(--space-40) 0;
+    padding: var(--space-32) 0 0;
+    list-style: none;
+    border-top: 0.0625rem solid var(--border);
+  }
+
+  .post-tag {
+    display: inline-flex;
+    padding: var(--space-8) var(--space-16);
+    background: var(--surface);
+    border: 0.0625rem solid var(--border);
+    border-radius: var(--radius);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    color: var(--muted);
+    text-decoration: none;
+    transition: background 0.18s, color 0.18s;
+  }
+
+  .post-tag:hover {
+    background: var(--text);
+    color: var(--on-dark-strong);
+    border-color: var(--text);
+  }
+
+  .post-back-wrap {
+    margin-bottom: var(--space-40);
+  }
+
+  .post-author-box {
+    display: flex;
+    gap: var(--space-20);
+    align-items: center;
+    padding: var(--space-32);
+    background: var(--surface);
+    border: 0.0625rem solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .post-author-avatar {
+    display: grid;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: #f6e9e6;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: var(--text-16);
+    font-weight: var(--weight-bold);
+  }
+
+  .post-author-name {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-16);
+    font-weight: var(--weight-medium);
+    color: var(--text);
+  }
+
+  .post-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-16);
+    margin-top: var(--space-32);
+  }
+
+  .post-nav-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    padding: var(--space-20);
+    background: var(--surface);
+    border: 0.0625rem solid var(--border);
+    border-radius: var(--radius);
+    text-decoration: none;
+    transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .post-nav-item:hover {
+    border-color: rgba(var(--ink-rgb), 0.25);
+    transform: translateY(-0.0625rem);
+    box-shadow: 0 0.625rem 1.875rem rgba(var(--ink-rgb), 0.08);
+  }
+
+  .post-nav-label {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .post-nav-title {
+    font-family: var(--font-heading);
+    font-size: var(--text-20);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .post-related {
+    background: var(--surface);
+    border-top: 0.0625rem solid var(--border);
+    padding: var(--space-80) 0;
+  }
+
+  .post-related-inner {
+    width: 100%;
+    max-width: var(--container-wide);
+    margin-inline: auto;
+    padding-inline: var(--container-gutter);
+  }
+
+  .post-related-title {
+    margin: 0 0 var(--space-48);
+    font-family: var(--font-heading);
+    font-size: var(--display-32);
+    font-weight: var(--weight-regular);
+    letter-spacing: -0.03em;
+    color: var(--text);
+  }
+
+  .post-related-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-32);
+  }
+
+  .comments-title {
+    margin: 0 0 var(--space-32);
+    font-family: var(--font-heading);
+    font-size: var(--display-32);
+    font-weight: var(--weight-regular);
+    letter-spacing: -0.025em;
+    color: var(--text);
+  }
+
+  .comment-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .comment-list > li + li {
+    margin-top: var(--space-20);
+  }
+
+  .comment-row {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-12);
+  }
+
+  .comment-avatar,
+  .comment-composer-avatar {
+    flex: 0 0 2.25rem;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: #f6e9e6;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.02em;
+  }
+
+  .comment-main {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .comment-message {
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    line-height: 1.55;
+  }
+
+  .comment-author-name {
+    margin-right: var(--space-4);
+    font-weight: var(--weight-bold);
+  }
+
+  .comment-body,
+  .comment-body p {
+    display: inline;
+    margin: 0;
+  }
+
+  .comment-body p + p {
+    display: block;
+    margin-top: var(--space-8);
+  }
+
+  .comment-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-16);
+    margin-top: var(--space-8);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+  }
+
+  .comment-time {
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .comment-time:hover {
+    color: var(--text);
+  }
+
+  .comments-pagination {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-16);
+    margin: var(--space-24) 0;
+    font-size: var(--text-12);
+  }
+
+  .comments-pagination a {
+    color: var(--accent-dark);
+  }
+
+  .comment-form-wrap {
+    margin-top: var(--space-32);
+    padding-top: var(--space-20);
+    border-top: 0.0625rem solid var(--border);
+  }
+
+  .comment-form-wrap:first-child {
+    margin-top: 0;
+  }
+
+  .comment-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-12);
+  }
+
+  .comment-form > p {
+    margin: 0;
+  }
+
+  .comment-form .comment-notes,
+  .comment-form .comment-composer,
+  .comment-form .comment-feedback {
+    grid-column: 1 / -1;
+  }
+
+  .comment-form .comment-notes {
+    margin-bottom: var(--space-4);
+    color: var(--muted);
+    font-size: var(--text-12);
+  }
+
+  .comment-form :is(input[type="text"], input[type="email"]) {
+    width: 100%;
+    height: 2.625rem;
+    padding: 0 var(--space-16);
+    color: var(--text);
+    background: var(--surface);
+    border: 0.0625rem solid rgba(var(--ink-rgb), 0.5);
+    border-radius: var(--radius);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+  }
+
+  .comment-form :is(input[type="text"], input[type="email"]):focus-visible {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: none;
+  }
+
+  .comment-composer {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    min-height: 3.25rem;
+    padding: var(--space-4) var(--space-8);
+    background: var(--surface);
+    border: 0.0625rem solid rgba(var(--ink-rgb), 0.5);
+    border-radius: var(--radius);
+    transition: border-color 0.18s ease;
+  }
+
+  .comment-composer:focus-within {
+    border-color: var(--text);
+  }
+
+  .comment-composer .comment-form-comment {
+    min-width: 0;
+    flex: 1;
+    margin: 0;
+  }
+
+  .comment-composer textarea {
+    display: block;
+    width: 100%;
+    min-height: 2rem;
+    max-height: 7rem;
+    padding: var(--space-8) 0;
+    overflow-y: auto;
+    resize: none;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    line-height: 1.35;
+  }
+
+  .comment-composer textarea::placeholder {
+    color: var(--muted);
+  }
+
+  .comment-composer textarea:focus-visible {
+    outline: 0.125rem solid var(--accent-dark);
+    outline-offset: 0.125rem;
+  }
+
+  .comment-post-btn {
+    flex: 0 0 auto;
+    padding: var(--space-8) var(--space-12);
+    border: 0;
+    background: transparent;
+    color: var(--accent-dark);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    cursor: pointer;
+  }
+
+  .comment-post-btn:hover {
+    color: var(--text);
+  }
+
+  .comment-feedback {
+    margin: 0;
+    padding: 0 var(--space-8);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+  }
+
+  .comment-feedback.is-error {
+    color: var(--error);
+  }
+
+  .comment-feedback ul {
+    margin: 0;
+    padding-left: var(--space-16);
+  }
+
+  .no-comments {
+    color: var(--muted);
+    font-size: var(--text-12);
+  }
+
+  @media (max-width: 1024px) {
+    .post-related-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .post-related-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .post-related {
+      padding: var(--space-48) 0;
+    }
+
+    .post-nav {
+      grid-template-columns: 1fr;
+    }
+
+    .comment-form {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .comment-avatar,
+    .comment-composer-avatar {
+      flex-basis: 2rem;
+      width: 2rem;
+      height: 2rem;
+    }
+  }
+{% endstylesheet %}
 
 {% schema %}
 {
-  "name": "t:general.article",
-  "settings": []
+  "name": "t:sections.article.name",
+  "tag": "section",
+  "class": "article-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.article.headers.banner"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:sections.article.settings.image"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "t:sections.article.settings.mobile_image"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "t:sections.article.settings.subtitle",
+      "default": "Rituals, ingredients, and the science of radiant skin."
+    },
+    {
+      "type": "header",
+      "content": "t:sections.article.headers.related"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_related",
+      "label": "t:sections.article.settings.show_related",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "related_heading",
+      "label": "t:sections.article.settings.related_heading",
+      "default": "You Might Also Like"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.article.headers.comments"
+    },
+    {
+      "type": "range",
+      "id": "comments_per_page",
+      "label": "t:sections.article.settings.comments_per_page",
+      "min": 5,
+      "max": 50,
+      "step": 5,
+      "default": 10
+    }
+  ]
 }
 {% endschema %}
