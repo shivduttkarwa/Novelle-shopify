@@ -1,0 +1,241 @@
+{%- doc -%}
+  Renders a Shop bestsellers slide: product shot with a second image revealed on hover, badges, title, price, and quick add.
+
+  @param {product} [product] - The product. Leave empty for a placeholder card.
+  @param {number} [placeholder] - Placeholder number used when there is no product.
+  @param {string} [sizes] - The image sizes attribute.
+{%- enddoc -%}
+
+<div class="swiper-slide">
+  <article class="best-card reveal-js reveal--card-js">
+    {%- if product -%}
+      {%- liquid
+        assign main = product.featured_media.preview_image
+        assign hover = product.media[1].preview_image
+      -%}
+      <div class="card-media-wrap{% unless product.available %} is-sold-out{% endunless %}">
+        <a href="{{ product.url }}" class="best-media-link" tabindex="-1" aria-hidden="true">
+          <div class="best-media">
+            {%- if main -%}
+              {{
+                main
+                | image_url: width: 800
+                | image_tag:
+                  widths: '300, 450, 600, 800',
+                  sizes: sizes,
+                  alt: product.title,
+                  loading: 'lazy',
+                  class: 'best-img best-img--main'
+              }}
+            {%- else -%}
+              {{ 'product-1' | placeholder_svg_tag: 'best-img best-placeholder' }}
+            {%- endif -%}
+            {%- if hover -%}
+              {{
+                hover
+                | image_url: width: 800
+                | image_tag:
+                  widths: '300, 450, 600, 800',
+                  sizes: sizes,
+                  alt: '',
+                  loading: 'lazy',
+                  class: 'best-img best-img--hover is-loaded'
+              }}
+            {%- endif -%}
+          </div>
+        </a>
+        {%- render 'product-badges', product: product, exclude: 'best' -%}
+      </div>
+      <div class="best-info">
+        <h3 class="best-name"><a href="{{ product.url }}">{{ product.title | escape }}</a></h3>
+        {%- render 'card-buyrow', product: product -%}
+      </div>
+    {%- else -%}
+      {%- assign placeholder_name = 'product-' | append: placeholder -%}
+      <div class="card-media-wrap">
+        <div class="best-media-link">
+          <div class="best-media">{{ placeholder_name | placeholder_svg_tag: 'best-img best-placeholder' }}</div>
+        </div>
+      </div>
+      <div class="best-info">
+        <h3 class="best-name">{{ 'sections.curated.placeholder_title' | t }}</h3>
+      </div>
+    {%- endif -%}
+  </article>
+</div>
+
+{% stylesheet %}
+  .best-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    background: var(--surface);
+  }
+
+  .card-media-wrap {
+    position: relative;
+  }
+
+  .card-media-wrap.is-sold-out .best-media {
+    opacity: 0.58;
+    filter: saturate(0.7);
+  }
+
+  .best-media-link {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--surface);
+    text-decoration: none;
+  }
+
+  .best-media {
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
+
+  .best-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    backface-visibility: hidden;
+  }
+
+  .best-placeholder {
+    background:
+      linear-gradient(135deg, rgba(var(--white-rgb), 0.62) 0%, rgba(var(--white-rgb), 0) 48%),
+      linear-gradient(315deg, rgba(207, 195, 178, 0.26) 0%, rgba(207, 195, 178, 0) 46%),
+      #f6e9e6;
+    fill: rgba(118, 103, 83, 0.24);
+  }
+
+  .best-img--main {
+    z-index: 1;
+    transition: opacity 0.5s ease;
+  }
+
+  .best-img--hover {
+    z-index: 2;
+    opacity: 0;
+    background: var(--surface);
+    transition: opacity 0.5s ease;
+  }
+
+  .card-media-wrap:hover .best-media:has(.best-img--hover.is-loaded) .best-img--main {
+    opacity: 0;
+  }
+
+  .card-media-wrap:hover .best-img--hover.is-loaded {
+    opacity: 1;
+  }
+
+  @media (hover: none) {
+    .best-media:has(.best-img--hover) .best-img--main {
+      display: none;
+    }
+
+    .best-img--hover {
+      opacity: 1;
+    }
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .best-img--main {
+      transition:
+        opacity 0.5s ease,
+        transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .best-img--hover {
+      opacity: 1;
+      -webkit-clip-path: inset(100% 0 0 0);
+      clip-path: inset(100% 0 0 0);
+      transform: scale(1.16);
+      transform-origin: 50% 80%;
+      transition:
+        -webkit-clip-path 0.85s cubic-bezier(0.83, 0, 0.17, 1),
+        clip-path 0.85s cubic-bezier(0.83, 0, 0.17, 1),
+        transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: clip-path, transform;
+    }
+
+    .card-media-wrap:hover .best-media:has(.best-img--hover.is-loaded) .best-img--main {
+      opacity: 1;
+      transform: scale(1.06);
+    }
+
+    .card-media-wrap:hover .best-img--hover.is-loaded {
+      -webkit-clip-path: inset(0 0 0 0);
+      clip-path: inset(0 0 0 0);
+      transform: scale(1);
+    }
+
+    .card-media-wrap:hover .best-media:not(:has(.best-img--hover)) .best-img--main {
+      transform: scale(1.05);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .best-img--main,
+    .best-img--hover {
+      -webkit-clip-path: none;
+      clip-path: none;
+      transform: none;
+      transition: opacity 0.3s ease;
+      will-change: auto;
+    }
+
+    .best-img--hover {
+      opacity: 0;
+    }
+
+    .card-media-wrap:hover .best-img--hover.is-loaded {
+      opacity: 1;
+    }
+
+    .card-media-wrap:hover .best-media:has(.best-img--hover.is-loaded) .best-img--main {
+      opacity: 0;
+      transform: none;
+    }
+
+    .card-media-wrap:hover .best-media:not(:has(.best-img--hover)) .best-img--main {
+      transform: none;
+    }
+  }
+
+  .best-info {
+    padding-top: var(--space-16);
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: var(--space-8);
+  }
+
+  .best-name {
+    margin: 0;
+    font-size: var(--text-16);
+    font-weight: var(--weight-semibold);
+    line-height: 1.3;
+    font-family: var(--font-body);
+    flex: 1;
+  }
+
+  .best-name a {
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  @media (max-width: 767px) {
+    .best-card .badge {
+      font-size: var(--text-8);
+      padding: var(--space-4) var(--space-8);
+    }
+  }
+{% endstylesheet %}

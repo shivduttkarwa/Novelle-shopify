@@ -1,4 +1,9 @@
 {
+  "404": {
+    "title": "404",
+    "not_found": "Page not found.",
+    "back_to_shopping": "Back to shopping"
+  },
   "accessibility": {
     "skip_to_content": "Skip to content",
     "loading": "Loading"
@@ -35,6 +40,102 @@
     "terms": "Terms & Conditions",
     "back_to_top": "Back to top"
   },
+  "sections": {
+    "hero": {
+      "go_to_slide": "Go to slide {{ number }}",
+      "scroll_down": "Scroll down",
+      "pause": "Pause slideshow",
+      "play": "Play slideshow"
+    },
+    "shop_by_category": {
+      "previous": "Previous categories",
+      "next": "More categories",
+      "placeholder_title": "Collection title"
+    },
+    "editorial": {
+      "previous": "Previous slide",
+      "next": "Next slide",
+      "go_to_slide": "Slide {{ number }}"
+    },
+    "curated": {
+      "shop_now": "Shop now",
+      "placeholder_title": "Product title"
+    },
+    "bestsellers": {
+      "previous": "Previous bestsellers",
+      "next": "More bestsellers"
+    },
+    "eos": {
+      "offers": "Sale offers"
+    },
+    "sale_ticker": {
+      "label": "Current offers",
+      "off": "−{{ percent }}%"
+    },
+    "fullcta": {
+      "view_product": "Show {{ title }}",
+      "view_product_short": "View Product"
+    },
+    "ritual": {
+      "save": "Save {{ amount }}"
+    },
+    "testimonials": {
+      "show": "Show testimonial from {{ name }}",
+      "rated": "Rated {{ rating }} out of 5",
+      "details": "Details",
+      "details_for": "View details for {{ title }}",
+      "choose": "Choose a testimonial",
+      "position": "Testimonial {{ index }} of {{ total }}"
+    },
+    "spotlight": {
+      "why": "Why you will love it",
+      "previous": "Previous product",
+      "next": "Next product",
+      "reviews": {
+        "one": "{{ count }} customer review",
+        "other": "{{ count }} customer reviews"
+      }
+    },
+    "before_after": {
+      "range_label": "Reveal the before image"
+    },
+    "collection": {
+      "filters": "Filters",
+      "filters_label": "Product filters",
+      "close_filters": "Close filters",
+      "categories": "Categories",
+      "all_products": "All Products",
+      "apply": "Apply",
+      "clear_all_filters": "Clear all filters",
+      "clear_all": "Clear all",
+      "active_filters": "Active filters:",
+      "active_count": {
+        "one": "{{ count }} active filter",
+        "other": "{{ count }} active filters"
+      },
+      "result_single": "Showing the single result",
+      "result_all": "Showing all {{ count }} results",
+      "result_range": "Showing {{ first }}–{{ last }} of {{ total }} results",
+      "layout": "Product layout",
+      "per_row": "{{ count }} per row",
+      "list_view": "List view",
+      "price": "Price:",
+      "sort": "Sort:",
+      "all": "All",
+      "price_from": "From",
+      "price_to": "To",
+      "sort_legend": "Sort products",
+      "remove": "Remove filter: {{ label }}",
+      "loadmore_count": "Showing {{ shown }} of {{ total }} products",
+      "load_more": "Load more",
+      "pagination": "Pagination",
+      "previous_page": "Previous page",
+      "next_page": "Next page",
+      "page": "Page {{ number }}",
+      "empty": "No products found.",
+      "browse_all": "Browse all products"
+    }
+  },
   "social": {
     "link": "{{ network }} (opens in a new window)"
   },
@@ -42,11 +143,6 @@
     "country_label": "Country/region",
     "language_label": "Language",
     "update": "Update"
-  },
-  "404": {
-    "title": "404",
-    "not_found": "Page not found.",
-    "back_to_shopping": "Back to shopping"
   },
   "blog": {
     "article_comments": "Comments",
@@ -70,7 +166,26 @@
     "add_to_cart": "Add to cart",
     "regular_price": "Regular price",
     "sale_price": "Sale price",
-    "price_range_html": "{{ min }} – {{ max }}"
+    "price_range_html": "{{ min }} – {{ max }}",
+    "decrease_quantity": "Decrease quantity",
+    "increase_quantity": "Increase quantity",
+    "add_product_to_cart": "Add {{ title }} to cart",
+    "view_cart": "View Cart",
+    "shop_now": "Shop Now",
+    "sold_out": "Sold Out",
+    "badges": {
+      "sold_out": "Sold Out",
+      "sale": "Sale",
+      "sale_percent": "{{ percent }}% off",
+      "low_stock": "Only {{ count }} left",
+      "bestseller": "Bestseller",
+      "new": "New",
+      "sale_link": "Shop all sale products",
+      "bestseller_link": "Shop all bestsellers",
+      "new_link": "Shop all new arrivals"
+    },
+    "add_to_cart_label": "Add to Cart",
+    "rating": "Rated {{ rating }} out of {{ max }} from {{ count }} reviews"
   },
   "customers": {
     "login": {

@@ -1,0 +1,190 @@
+{%- doc -%}
+  Renders a Shop by category slide: a portrait window with a cream plate straddling the image edge.
+
+  @param {collection} [collection] - The collection to link to.
+  @param {number} [placeholder] - Placeholder number, shown in the theme editor when the store has no collections.
+{%- enddoc -%}
+
+<div class="swiper-slide">
+  <a
+    class="shopcat-card reveal-js reveal--card-js"
+    href="{% if collection %}{{ collection.url }}{% else %}{{ routes.collections_url }}{% endif %}"
+  >
+    <span class="shopcat-window">
+      <span class="shopcat-media">
+        {%- if collection.featured_image -%}
+          {{
+            collection.featured_image
+            | image_url: width: 900
+            | image_tag:
+              widths: '300, 450, 600, 900',
+              sizes: '(min-width: 1440px) 19vw, (min-width: 1024px) 23vw, (min-width: 600px) 36vw, 74vw',
+              alt: '',
+              loading: 'lazy'
+          }}
+        {%- else -%}
+          {%- assign placeholder_index = placeholder | default: 1 | modulo: 6 | plus: 1 -%}
+          {%- assign placeholder_name = 'collection-' | append: placeholder_index -%}
+          {{ placeholder_name | placeholder_svg_tag: 'shopcat-placeholder' }}
+        {%- endif -%}
+      </span>
+
+      <span class="shopcat-plate">
+        <span class="shopcat-name">
+          {%- if collection -%}
+            {{- collection.title | escape -}}
+          {%- else -%}
+            {{- 'sections.shop_by_category.placeholder_title' | t -}}
+          {%- endif -%}
+        </span>
+        <span class="shopcat-arrow" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </span>
+      </span>
+    </span>
+  </a>
+</div>
+
+{% stylesheet %}
+  .shopcat-card {
+    display: block;
+    height: 100%;
+    padding-bottom: var(--space-32);
+    text-decoration: none;
+    color: var(--text);
+  }
+
+  .shopcat-window {
+    display: block;
+    position: relative;
+  }
+
+  .shopcat-media {
+    display: block;
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: #efe6dd;
+    transform: translateZ(0);
+  }
+
+  .shopcat-media img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    transform: scale(1.001);
+    backface-visibility: hidden;
+    will-change: transform;
+    transition: transform 0.65s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .shopcat-placeholder {
+    width: 100%;
+    height: 100%;
+    display: block;
+    background:
+      linear-gradient(135deg, rgba(var(--white-rgb), 0.62) 0%, rgba(var(--white-rgb), 0) 48%),
+      linear-gradient(315deg, rgba(207, 195, 178, 0.26) 0%, rgba(207, 195, 178, 0) 46%),
+      #f6e9e6;
+    fill: rgba(118, 103, 83, 0.24);
+  }
+
+  .shopcat-card:hover .shopcat-media img,
+  .shopcat-card:focus-visible .shopcat-media img {
+    transform: scale(1.06);
+  }
+
+  .shopcat-plate {
+    position: absolute;
+    left: var(--space-12);
+    right: var(--space-12);
+    bottom: -1.375rem;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-8);
+    padding: 0.625rem 0.625rem 0.625rem 0.875rem;
+    border-radius: var(--radius);
+    background: rgba(var(--cream-rgb), 0.96);
+    border: 0.0625rem solid rgba(var(--ink-rgb), 0.08);
+    -webkit-backdrop-filter: blur(0.5rem);
+    backdrop-filter: blur(0.5rem);
+    transition: transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .shopcat-card:hover .shopcat-plate,
+  .shopcat-card:focus-visible .shopcat-plate {
+    transform: translateY(-0.3125rem);
+  }
+
+  .shopcat-name {
+    min-width: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(1.125rem, 1.27vw, 1.3125rem);
+    font-weight: var(--weight-light);
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    transition: color 0.25s ease;
+  }
+
+  .shopcat-card:hover .shopcat-name,
+  .shopcat-card:focus-visible .shopcat-name {
+    color: var(--accent);
+  }
+
+  .shopcat-arrow {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: rgba(var(--ink-rgb), 0.06);
+    color: var(--text);
+    transition:
+      background-color 0.3s ease,
+      color 0.3s ease,
+      transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .shopcat-card:hover .shopcat-arrow,
+  .shopcat-card:focus-visible .shopcat-arrow {
+    background: var(--accent-dark);
+    color: var(--on-dark-strong);
+    transform: translateX(0.1875rem);
+  }
+
+  @media (max-width: 575.98px) {
+    .shopcat-card {
+      padding-bottom: var(--space-32);
+    }
+
+    .shopcat-plate {
+      left: var(--space-8);
+      right: var(--space-8);
+      bottom: -1.25rem;
+    }
+
+    .shopcat-arrow {
+      width: 2rem;
+      height: 2rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shopcat-media img,
+    .shopcat-plate,
+    .shopcat-arrow {
+      transition: none;
+    }
+
+    .shopcat-card:hover .shopcat-media img,
+    .shopcat-card:hover .shopcat-plate {
+      transform: none;
+    }
+  }
+{% endstylesheet %}

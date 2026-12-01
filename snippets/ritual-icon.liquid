@@ -1,0 +1,34 @@
+{%- doc -%}
+  Renders a line-art botanical icon for a ritual step, on a 24 by 24 grid.
+
+  @param {string} icon - Icon name: droplet, mist, dropper, balm, chamomile, rose, jasmine, lotus, lavender, eucalyptus, magnolia, or aloe.
+{%- enddoc -%}
+
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  {%- case icon -%}
+    {%- when 'droplet' -%}
+      <path d="M12 3.4c3.3 4 5 7 5 9.6a5 5 0 0 1-10 0c0-2.6 1.7-5.6 5-9.6Z"/><path d="M9.6 13a2.5 2.5 0 0 0 1.7 2.5"/><path d="M5.6 20.9c1.4.9 2.8.9 4.2 0s2.9-.9 4.3 0 2.9.9 4.3 0"/>
+    {%- when 'mist' -%}
+      <rect x="7.4" y="10" width="7.2" height="10.4" rx="2"/><path d="M9.8 10V7.6h2.4V10"/><path d="M9.4 7.6V5h4.4v2.6"/><path d="M13.8 5.8h1.8"/><circle cx="18" cy="4.4" r="0.5"/><circle cx="20" cy="5.8" r="0.5"/><circle cx="18.2" cy="7.2" r="0.5"/>
+    {%- when 'dropper' -%}
+      <circle cx="12" cy="4.6" r="2.1"/><path d="M10.6 6.7h2.8v2h-2.8z"/><path d="M10.9 8.7v5.9L12 16.6l1.1-2v-5.9"/><path d="M12 19.2c.9 1.1 1.35 1.9 1.35 2.6a1.35 1.35 0 1 1-2.7 0c0-.7.45-1.5 1.35-2.6Z"/>
+    {%- when 'balm' -%}
+      <rect x="6.6" y="5.8" width="10.8" height="3.4" rx="1.4"/><path d="M6 9.2h12v7a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4Z"/><path d="M20.4 2.4v3M18.9 3.9h3"/>
+    {%- when 'rose' -%}
+      <path d="M8.2 8.6c0-2.6 1.7-4.5 3.8-4.5s3.8 1.9 3.8 4.5c0 2.3-1.7 4-3.8 4s-3.8-1.7-3.8-4Z"/><path d="M9.9 8.5c0-1.4.9-2.5 2.1-2.5s2.1 1.1 2.1 2.5c0 1.2-.9 2-2.1 2"/><path d="M12 12.8V21.2"/><path d="M12 17c-2.2-.2-3.5-1.5-3.7-3.6 2.1.2 3.4 1.4 3.7 3.6Z"/><path d="M12 20c1.9-.2 3.1-1.3 3.3-3.2-1.9.2-3 1.3-3.3 3.2Z"/>
+    {%- when 'jasmine' -%}
+      <ellipse cx="15" cy="5.6" rx="1.5" ry="2.4"/><ellipse cx="15" cy="5.6" rx="1.5" ry="2.4" transform="rotate(72 15 8.9)"/><ellipse cx="15" cy="5.6" rx="1.5" ry="2.4" transform="rotate(144 15 8.9)"/><ellipse cx="15" cy="5.6" rx="1.5" ry="2.4" transform="rotate(216 15 8.9)"/><ellipse cx="15" cy="5.6" rx="1.5" ry="2.4" transform="rotate(288 15 8.9)"/><circle cx="15" cy="8.9" r="1.2"/><path d="M4.2 21c3.2-1.4 6-4 8.3-7.8"/><path d="M8.4 17.3c-1.7-.5-2.7-1.7-3-3.5 1.8.3 2.8 1.4 3 3.5Z"/>
+    {%- when 'lotus' -%}
+      <path d="M12 20.4c-3.1 0-5.6-2.5-5.6-5.7 0-3 2-5.9 5.6-8.5 3.6 2.6 5.6 5.5 5.6 8.5 0 3.2-2.5 5.7-5.6 5.7Z"/><path d="M12 20.4c-4.8 0-8.7-2.6-8.7-6.2 2.7 0 4.9 1 6.5 2.5"/><path d="M12 20.4c4.8 0 8.7-2.6 8.7-6.2-2.7 0-4.9 1-6.5 2.5"/>
+    {%- when 'lavender' -%}
+      <path d="M12 21.4V8.4"/><ellipse cx="12" cy="4.5" rx="1.4" ry="2.5"/><ellipse cx="8.9" cy="7.9" rx="1.3" ry="2.2" transform="rotate(-30 8.9 7.9)"/><ellipse cx="15.1" cy="7.9" rx="1.3" ry="2.2" transform="rotate(30 15.1 7.9)"/><ellipse cx="9.3" cy="12.5" rx="1.2" ry="2.1" transform="rotate(-26 9.3 12.5)"/><ellipse cx="14.7" cy="12.5" rx="1.2" ry="2.1" transform="rotate(26 14.7 12.5)"/>
+    {%- when 'eucalyptus' -%}
+      <path d="M5 21.2C9.2 18.4 13 13.4 15.6 5.6"/><ellipse cx="8.4" cy="16.2" rx="2.4" ry="1.6" transform="rotate(-38 8.4 16.2)"/><ellipse cx="13" cy="16.4" rx="2.4" ry="1.6" transform="rotate(-38 13 16.4)"/><ellipse cx="10.9" cy="11.6" rx="2.2" ry="1.5" transform="rotate(-52 10.9 11.6)"/><ellipse cx="15.5" cy="11.2" rx="2.2" ry="1.5" transform="rotate(-52 15.5 11.2)"/><ellipse cx="13.9" cy="6.8" rx="2" ry="1.4" transform="rotate(-64 13.9 6.8)"/>
+    {%- when 'magnolia' -%}
+      <path d="M12 20.4c-2 0-3.6-2.2-3.6-5.1 0-3 1.5-6.7 3.6-9.3 2.1 2.6 3.6 6.3 3.6 9.3 0 2.9-1.6 5.1-3.6 5.1Z"/><path d="M9.3 19.7c-2.2-.7-3.6-3-3.6-5.9 0-2.2.8-4.4 2.2-6.1"/><path d="M14.7 19.7c2.2-.7 3.6-3 3.6-5.9 0-2.2-.8-4.4-2.2-6.1"/><path d="M12 20.4v1.2"/>
+    {%- when 'aloe' -%}
+      <path d="M12 21.4V9.6"/><path d="M12 21.4c-1-4.1-2.9-7-5.7-8.6 0 3.9 1.9 6.7 5.7 8.6Z"/><path d="M12 21.4c1-4.1 2.9-7 5.7-8.6 0 3.9-1.9 6.7-5.7 8.6Z"/><path d="M12 15.4c-1-3.6-.7-6.8.9-9.7 1.6 2.9 1.9 6.1.9 9.7"/>
+    {%- else -%}
+      <ellipse cx="12" cy="4.9" rx="1.35" ry="2.6"/><ellipse cx="12" cy="4.9" rx="1.35" ry="2.6" transform="rotate(60 12 7.5)"/><ellipse cx="12" cy="4.9" rx="1.35" ry="2.6" transform="rotate(120 12 7.5)"/><ellipse cx="12" cy="4.9" rx="1.35" ry="2.6" transform="rotate(180 12 7.5)"/><ellipse cx="12" cy="4.9" rx="1.35" ry="2.6" transform="rotate(240 12 7.5)"/><ellipse cx="12" cy="4.9" rx="1.35" ry="2.6" transform="rotate(300 12 7.5)"/><circle cx="12" cy="7.5" r="1.45"/><path d="M12 12.8V21.2"/><path d="M12 17c-2.2-.2-3.5-1.5-3.7-3.6 2.1.2 3.4 1.4 3.7 3.6Z"/><path d="M12 20c1.9-.2 3.1-1.3 3.3-3.2-1.9.2-3 1.3-3.3 3.2Z"/>
+  {%- endcase -%}
+</svg>

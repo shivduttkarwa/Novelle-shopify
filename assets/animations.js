@@ -8,9 +8,10 @@ if (reducedMotion || designMode) {
   root.classList.add('no-motion');
 } else {
   try {
-    await loadGsap();
+    await loadGsap(['ScrollTrigger', 'SplitText']);
     root.classList.add('motion-ready');
-    const { runIntro } = await import('intro');
+    const [{ initReveal }, { runIntro }] = await Promise.all([import('reveal'), import('intro')]);
+    initReveal();
     runIntro();
   } catch (error) {
     root.classList.add('no-motion');

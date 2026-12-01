@@ -1,7 +1,7 @@
 const PLUGIN_SCRIPTS = { ScrollTrigger: 'gsap-scrolltrigger', SplitText: 'gsap-splittext' };
 const scripts = new Map();
 
-function loadScript(specifier) {
+export function loadScript(specifier) {
   if (!scripts.has(specifier)) {
     scripts.set(
       specifier,
@@ -26,6 +26,11 @@ export async function loadGsap(plugins = []) {
   const loaded = plugins.map((plugin) => window[plugin]).filter(Boolean);
   if (loaded.length) window.gsap.registerPlugin(...loaded);
   return window.gsap;
+}
+
+export async function loadSwiper() {
+  if (!window.Swiper) await loadScript('swiper');
+  return window.Swiper;
 }
 
 export function motionAllowed() {

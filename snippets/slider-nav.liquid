@@ -1,0 +1,165 @@
+{%- doc -%}
+  Renders slider pagination and round previous and next buttons for a theme-slider.
+
+  @param {string} base - Class prefix of the owning section, such as 'shopcat'.
+  @param {string} prev_label - Accessible name of the previous button.
+  @param {string} next_label - Accessible name of the next button.
+  @param {number} [dots] - Number of dot buttons to render instead of Swiper pagination.
+  @param {string} [dot_label] - Accessible name of each dot, with %d for its number.
+{%- enddoc -%}
+
+<div class="slider-nav {{ base }}-nav">
+  {%- if dots > 0 -%}
+    <div class="slider-nav-pagination slider-nav-pagination--dots {{ base }}-pagination">
+      {%- for i in (1..dots) -%}
+        <button
+          type="button"
+          class="slider-nav-dot{% if forloop.first %} is-active{% endif %}"
+          aria-label="{{ dot_label | replace: '%d', i | escape }}"
+          aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
+          data-slider-dot="{{ forloop.index0 }}"
+        ></button>
+      {%- endfor -%}
+    </div>
+  {%- else -%}
+    <div class="slider-nav-pagination swiper-pagination {{ base }}-pagination" data-slider-pagination></div>
+  {%- endif -%}
+
+  <div class="slider-nav-arrows">
+    <button class="slider-nav-btn {{ base }}-prev" type="button" aria-label="{{ prev_label | escape }}" data-slider-prev data-direction="prev">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    </button>
+    <button class="slider-nav-btn {{ base }}-next" type="button" aria-label="{{ next_label | escape }}" data-slider-next data-direction="next">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+</div>
+
+{% stylesheet %}
+  .slider-nav {
+    display: flex;
+    align-items: center;
+    gap: var(--space-24);
+  }
+
+  .slider-nav .slider-nav-pagination.swiper-pagination {
+    position: static;
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    width: auto;
+  }
+
+  .slider-nav-pagination--dots {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+  }
+
+  .slider-nav-dot,
+  .slider-nav-pagination .swiper-pagination-bullet {
+    flex: 0 0 auto;
+    width: 1.25rem;
+    height: 0.125rem;
+    margin: 0 !important;
+    border-radius: 0;
+    background: rgba(var(--ink-rgb), 0.5);
+    opacity: 1;
+    transition:
+      background-color 0.3s ease,
+      width 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .slider-nav-dot.is-active,
+  .slider-nav-pagination .swiper-pagination-bullet-active {
+    width: 2.25rem;
+    background: var(--text);
+  }
+
+  .slider-nav-dot {
+    padding: 0;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .slider-nav-arrows {
+    display: flex;
+    gap: var(--space-8);
+  }
+
+  .slider-nav-btn {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0.0625rem solid rgba(var(--ink-rgb), 0.16);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    transition:
+      background-color 0.28s ease,
+      border-color 0.28s ease,
+      color 0.28s ease,
+      opacity 0.28s ease;
+  }
+
+  .slider-nav-btn svg {
+    flex: 0 0 auto;
+  }
+
+  .slider-nav-btn:hover {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--on-dark-strong);
+  }
+
+  .slider-nav-btn.swiper-button-disabled,
+  .slider-nav-btn.is-disabled {
+    opacity: 0.28;
+    cursor: default;
+  }
+
+  .slider-nav-btn.swiper-button-disabled:hover,
+  .slider-nav-btn.is-disabled:hover {
+    background: transparent;
+    border-color: rgba(var(--ink-rgb), 0.16);
+    color: var(--text);
+  }
+
+  @media (max-width: 575.98px) {
+    .slider-nav {
+      gap: var(--space-16);
+    }
+
+    .slider-nav-btn {
+      width: 2.375rem;
+      height: 2.375rem;
+    }
+
+    .slider-nav .slider-nav-pagination.swiper-pagination {
+      min-width: 0;
+      gap: var(--space-4);
+      overflow: hidden;
+    }
+
+    .slider-nav-dot,
+    .slider-nav-pagination .swiper-pagination-bullet {
+      width: 0.75rem;
+    }
+
+    .slider-nav-dot.is-active,
+    .slider-nav-pagination .swiper-pagination-bullet-active {
+      width: 1.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slider-nav-pagination .swiper-pagination-bullet {
+      transition: none;
+    }
+  }
+{% endstylesheet %}

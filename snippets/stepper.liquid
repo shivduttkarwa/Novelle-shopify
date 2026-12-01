@@ -1,0 +1,131 @@
+{%- doc -%}
+  Renders a quantity stepper: minus, the current value, plus.
+
+  @param {string} [class] - Modifier classes, such as 'stepper--ink stepper--fluid'.
+  @param {number} [value] - Starting value. Defaults to 1.
+{%- enddoc -%}
+
+<div class="qty-stepper stepper {{ class }}" role="group" aria-label="{{ 'products.quantity' | t }}">
+  <button class="qty-btn qty-minus" type="button" aria-label="{{ 'products.decrease_quantity' | t }}">&#8722;</button>
+  <span class="qty-num" aria-live="polite">{{ value | default: 1 }}</span>
+  <button class="qty-btn qty-plus" type="button" aria-label="{{ 'products.increase_quantity' | t }}">&#43;</button>
+</div>
+
+{% stylesheet %}
+  .stepper {
+    --stepper-height: 2.25rem;
+    --stepper-cell: 2.25rem;
+    --stepper-value-width: 2.25rem;
+    --stepper-radius: var(--radius);
+    --stepper-bg: var(--surface);
+    --stepper-fg: var(--text);
+    --stepper-border: var(--border);
+    --stepper-divider: var(--border);
+    --stepper-hover-bg: rgba(var(--ink-rgb), 0.04);
+    --stepper-hover-fg: var(--text);
+    --stepper-glyph: var(--text-16);
+    --stepper-value: var(--text-12);
+    display: inline-flex;
+    align-items: stretch;
+    height: var(--stepper-height);
+    border: 0.0625rem solid var(--stepper-border);
+    border-radius: var(--stepper-radius);
+    background: var(--stepper-bg);
+    color: var(--stepper-fg);
+    overflow: hidden;
+  }
+
+  .stepper .qty-btn {
+    flex: 0 0 var(--stepper-cell);
+    width: auto;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: var(--stepper-glyph);
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    -webkit-tap-highlight-color: transparent;
+    outline: 0.125rem solid transparent;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  }
+
+  .stepper .qty-btn:hover,
+  .stepper .qty-btn:focus-visible {
+    background: var(--stepper-hover-bg);
+    color: var(--stepper-hover-fg);
+    box-shadow: none;
+  }
+
+  .stepper .qty-btn:active {
+    background: var(--stepper-active-bg, var(--stepper-hover-bg));
+    transition-duration: 0.1s;
+  }
+
+  .stepper .qty-minus {
+    border-right: 0.0625rem solid var(--stepper-divider);
+  }
+
+  .stepper .qty-plus {
+    border-left: 0.0625rem solid var(--stepper-divider);
+  }
+
+  .stepper .qty-num {
+    flex: 0 1 var(--stepper-value-width);
+    min-width: 1.5rem;
+    height: 100%;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-body);
+    font-size: var(--stepper-value);
+    font-weight: var(--weight-semibold);
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .stepper--solid {
+    --stepper-bg: var(--text);
+    --stepper-fg: var(--on-dark-strong);
+    --stepper-border: transparent;
+    --stepper-divider: transparent;
+    --stepper-hover-bg: rgba(var(--white-rgb), 0.16);
+    --stepper-hover-fg: var(--on-dark-strong);
+    --stepper-glyph: var(--text-20);
+  }
+
+  .stepper--bare {
+    --stepper-bg: transparent;
+    --stepper-fg: inherit;
+    --stepper-border: transparent;
+    --stepper-divider: transparent;
+    --stepper-hover-bg: rgba(var(--white-rgb), 0.16);
+    --stepper-hover-fg: inherit;
+    --stepper-glyph: var(--text-20);
+  }
+
+  .stepper--ink {
+    --stepper-border: var(--text);
+    --stepper-divider: var(--text);
+    --stepper-bg: transparent;
+  }
+
+  .stepper--lg {
+    --stepper-height: 2.625rem;
+    --stepper-cell: 2.625rem;
+    --stepper-value-width: 3rem;
+  }
+
+  .stepper--fluid .qty-btn,
+  .stepper--fluid .qty-num {
+    flex: 1 1 0;
+  }
+{% endstylesheet %}

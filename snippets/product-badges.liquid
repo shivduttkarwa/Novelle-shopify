@@ -1,0 +1,179 @@
+{%- doc -%}
+  Renders a product's badges in a fixed order of strength: a custom badge, then Sold out, Sale, Low stock, Bestseller, New. Shows as many as the Product badges setting allows.
+
+  @param {product} product - The product.
+  @param {string} [exclude] - A badge to leave out with everything weaker than it: 'best' or 'new'.
+  @param {string} [placement] - 'end' (top right, default) or 'start' (top left).
+{%- enddoc -%}
+
+{%- liquid
+  assign max = settings.badge_max | default: 1
+  assign cutoff = 99
+  case exclude
+    when 'best'
+      assign cutoff = 40
+    when 'new'
+      assign cutoff = 50
+  endcase
+
+  assign hidden = false
+  assign custom = ''
+  for tag in product.tags
+    assign tag_lower = tag | downcase
+    if tag_lower == 'badge:hide'
+      assign hidden = true
+    elsif custom == blank and tag_lower contains 'badge:'
+      assign prefix = tag | slice: 0, 6 | downcase
+      if prefix == 'badge:'
+        assign custom = tag | slice: 6, 200 | strip
+      endif
+    endif
+  endfor
+
+  assign shown = 0
+  assign variant = product.selected_or_first_available_variant
+-%}
+
+{%- unless hidden -%}
+  {%- capture badges -%}
+    {%- if custom != blank and shown < max -%}
+      {%- assign shown = shown | plus: 1 -%}
+      <span class="badge badge--default">{{ custom | escape }}</span>
+    {%- endif -%}
+
+    {%- if settings.badge_show_sold_out and product.available == false and shown < max -%}
+      {%- assign shown = shown | plus: 1 -%}
+      <span class="badge badge--muted">{{ 'products.badges.sold_out' | t }}</span>
+    {%- endif -%}
+
+    {%- if settings.badge_show_sale and product.compare_at_price > product.price and shown < max -%}
+      {%- liquid
+        assign shown = shown | plus: 1
+        assign percent = product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price | round
+        assign sale_label = 'products.badges.sale' | t
+        if settings.badge_sale_percent and percent >= settings.badge_sale_min_percent and percent > 0
+          assign sale_label = 'products.badges.sale_percent' | t: percent: percent
+        endif
+      -%}
+      {%- if settings.badge_sale_collection != blank -%}
+        <a class="badge badge--sale" href="{{ settings.badge_sale_collection.url }}" aria-label="{{ 'products.badges.sale_link' | t }}">{{ sale_label }}</a>
+      {%- else -%}
+        <span class="badge badge--sale">{{ sale_label }}</span>
+      {%- endif -%}
+    {%- endif -%}
+
+    {%- if settings.badge_show_low_stock and product.available and shown < max -%}
+      {%- if variant.inventory_management == 'shopify' and variant.inventory_policy == 'deny' and variant.inventory_quantity > 0 and variant.inventory_quantity <= settings.badge_low_stock_threshold -%}
+        {%- assign shown = shown | plus: 1 -%}
+        <span class="badge badge--stock">{{ 'products.badges.low_stock' | t: count: variant.inventory_quantity }}</span>
+      {%- endif -%}
+    {%- endif -%}
+
+    {%- if cutoff > 40 and settings.badge_bestseller_collection != blank and shown < max -%}
+      {%- assign is_best = false -%}
+      {%- for collection in product.collections -%}
+        {%- if collection.id == settings.badge_bestseller_collection.id -%}
+          {%- assign is_best = true -%}
+          {%- break -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- if is_best -%}
+        {%- assign shown = shown | plus: 1 -%}
+        <a class="badge badge--default" href="{{ settings.badge_bestseller_collection.url }}" aria-label="{{ 'products.badges.bestseller_link' | t }}">{{ 'products.badges.bestseller' | t }}</a>
+      {%- endif -%}
+    {%- endif -%}
+
+    {%- if cutoff > 50 and settings.badge_show_new and settings.badge_new_days > 0 and shown < max -%}
+      {%- liquid
+        assign now = 'now' | date: '%s' | plus: 0
+        assign created = product.created_at | date: '%s' | plus: 0
+        assign age = now | minus: created
+        assign limit_seconds = settings.badge_new_days | times: 86400
+      -%}
+      {%- if age <= limit_seconds -%}
+        {%- assign shown = shown | plus: 1 -%}
+        {%- if settings.badge_new_collection != blank -%}
+          <a class="badge badge--default" href="{{ settings.badge_new_collection.url }}" aria-label="{{ 'products.badges.new_link' | t }}">{{ 'products.badges.new' | t }}</a>
+        {%- else -%}
+          <span class="badge badge--default">{{ 'products.badges.new' | t }}</span>
+        {%- endif -%}
+      {%- endif -%}
+    {%- endif -%}
+  {%- endcapture -%}
+
+  {%- if badges != blank -%}
+    <span class="badges badges--{% if placement == 'start' %}start{% else %}end{% endif %}">{{ badges }}</span>
+  {%- endif -%}
+{%- endunless -%}
+
+{% stylesheet %}
+  .badges {
+    position: absolute;
+    top: 0.75rem;
+    z-index: 8;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    pointer-events: none;
+  }
+
+  .badges--end {
+    right: 0.75rem;
+    align-items: flex-end;
+  }
+
+  .badges--start {
+    left: 0.75rem;
+    align-items: flex-start;
+  }
+
+  .badge {
+    background: rgb(var(--ink-rgb));
+    color: rgb(var(--white-rgb));
+    font-family: var(--font-body);
+    font-size: var(--text-10);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    padding: var(--space-4) var(--space-12);
+    border-radius: var(--radius-sm);
+    white-space: nowrap;
+  }
+
+  a.badge {
+    position: relative;
+    pointer-events: auto;
+    text-decoration: none;
+    transition: opacity 0.2s ease;
+  }
+
+  a.badge::after {
+    content: "";
+    position: absolute;
+    inset: -0.3125rem;
+  }
+
+  a.badge:hover {
+    opacity: 0.85;
+  }
+
+  a.badge:focus-visible {
+    outline: 0.125rem solid var(--accent);
+    outline-offset: 0.125rem;
+  }
+
+  .badge--sale {
+    background: var(--badge-sale-bg);
+    color: var(--badge-sale-color);
+  }
+
+  .badge--stock {
+    background: var(--badge-stock-bg);
+    color: var(--badge-stock-color);
+  }
+
+  .badge--muted {
+    background: var(--badge-muted-bg);
+    color: var(--badge-muted-color);
+  }
+{% endstylesheet %}

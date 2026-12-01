@@ -1,0 +1,150 @@
+{%- doc -%}
+  Renders a section's eyebrow, title, and description, revealed with a masked line-by-line title. Outputs nothing when the title is blank.
+
+  @param {string} title - Section title.
+  @param {string} [eyebrow] - Small label above the title.
+  @param {string} [desc] - Paragraph under the title.
+  @param {string} [class] - Extra classes on the wrapper.
+  @param {string} [link_text] - Label of a trailing link.
+  @param {string} [link_url] - URL of the trailing link.
+  @param {string} [reveal] - Set to 'static' to fade the intro in without the masked title reveal.
+{%- enddoc -%}
+
+{%- if title != blank -%}
+  {%- liquid
+    assign intro_static = false
+    if reveal == 'static'
+      assign intro_static = true
+    endif
+    assign reveal_class = ''
+    if intro_static
+      assign reveal_class = ' reveal-js reveal--static-js'
+    endif
+  -%}
+  <div class="section-intro section-intro-js{% if class != blank %} {{ class }}{% endif %}{% if intro_static %} section-intro--static-reveal{% endif %}">
+    <div class="container-wide container-fluid">
+      <div class="row">
+        <div class="col-12 col-xl-10">
+          {%- if eyebrow != blank -%}
+            <span class="eyebrow{{ reveal_class }}">{{ eyebrow | escape }}</span>
+          {%- endif -%}
+
+          <h2 class="section-title{{ reveal_class }}">{{ title | escape | newline_to_br }}</h2>
+
+          {%- if desc != blank -%}
+            <p class="section-desc{{ reveal_class }}">{{ desc | escape }}</p>
+          {%- endif -%}
+
+          {%- if link_text != blank -%}
+            <a href="{{ link_url | default: routes.all_products_collection_url }}" class="section-link">
+              {{- link_text | escape -}}
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .section-intro {
+    background: var(--surface);
+    padding: var(--space-96) 0 var(--space-48);
+  }
+
+  .section-intro--flush {
+    background: transparent;
+  }
+
+  .section-intro--tight {
+    padding-bottom: var(--space-16);
+  }
+
+  .section-intro--center .row {
+    justify-content: center;
+  }
+
+  .section-intro--center .section-title,
+  .section-intro--center .eyebrow {
+    text-align: center;
+  }
+
+  .section-intro--center .section-desc {
+    margin-inline: auto;
+    text-align: center;
+  }
+
+  .eyebrow {
+    display: block;
+    margin-bottom: var(--space-20);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(var(--heading-rgb), 0.58);
+  }
+
+  .section-title {
+    margin: 0 0 var(--space-20);
+    font-family: var(--font-heading);
+    font-size: var(--display-96);
+    font-weight: var(--weight-light);
+    line-height: 0.88;
+    letter-spacing: -0.065em;
+    color: rgb(var(--heading-rgb));
+  }
+
+  .section-desc {
+    margin: 0;
+    max-width: 26.25rem;
+    font-size: var(--text-16);
+    line-height: 1.7;
+    color: rgba(var(--heading-rgb), 0.58);
+  }
+
+  @media (min-width: 1200px) and (max-width: 1439.98px) {
+    .section-title {
+      font-size: calc(var(--display-96) * 0.8);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .section-intro {
+      padding: var(--space-64) 0 var(--space-20);
+    }
+  }
+
+  .section-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    margin-top: var(--space-32);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .section-link svg {
+    flex: 0 0 auto;
+    transition: transform 0.28s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .section-link:hover {
+    color: var(--accent-dark);
+  }
+
+  .section-link:hover svg {
+    transform: translateX(0.25rem);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .section-link svg {
+      transition: none;
+    }
+  }
+{% endstylesheet %}

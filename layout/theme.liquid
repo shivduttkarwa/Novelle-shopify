@@ -34,7 +34,18 @@
           "global": "{{ 'global.js' | asset_url }}",
           "motion": "{{ 'motion.js' | asset_url }}",
           "intro": "{{ 'intro.js' | asset_url }}",
+          "cart": "{{ 'cart.js' | asset_url }}",
+          "collection-loadmore": "{{ 'collection-loadmore.js' | asset_url }}",
+          "curated-gl": "{{ 'curated-gl.js' | asset_url }}",
+          "editorial-pointer": "{{ 'editorial-pointer.js' | asset_url }}",
           "footer-liquid": "{{ 'footer-liquid.js' | asset_url }}",
+          "hero-canvas": "{{ 'hero-canvas.js' | asset_url }}",
+          "hero-text": "{{ 'hero-text.js' | asset_url }}",
+          "reveal": "{{ 'reveal.js' | asset_url }}",
+          "ritual-entrance": "{{ 'ritual-entrance.js' | asset_url }}",
+          "ritual-mobile": "{{ 'ritual-mobile.js' | asset_url }}",
+          "ritual-peel": "{{ 'ritual-peel.js' | asset_url }}",
+          "swiper": "{{ 'swiper-bundle.min.js' | asset_url }}",
           "gsap": "{{ 'gsap.min.js' | asset_url }}",
           "gsap-scrolltrigger": "{{ 'gsap-scrolltrigger.min.js' | asset_url }}",
           "gsap-splittext": "{{ 'gsap-splittext.min.js' | asset_url }}"
@@ -58,6 +69,9 @@
 
     {% sections 'footer-group' %}
 
+    <script type="application/json" id="CartState">
+      {"count": {{ cart.item_count }}, "items": [{% for item in cart.items %}[{{ item.variant_id }}, {{ item.quantity }}]{% unless forloop.last %},{% endunless %}{% endfor %}]}
+    </script>
     <script src="{{ 'animations.js' | asset_url }}" type="module"></script>
   </body>
 </html>

@@ -1,0 +1,228 @@
+{%- liquid
+  assign link = section.settings.link | default: routes.all_products_collection_url
+-%}
+
+{%- if section.blocks.size > 0 -%}
+  <concern-cards class="svc-section svc-section--concerns">
+    {%- render 'section-intro',
+      eyebrow: section.settings.eyebrow,
+      title: section.settings.title,
+      desc: section.settings.description,
+      class: 'section-intro--flush',
+      link_text: section.settings.link_text,
+      link_url: link
+    -%}
+
+    <div class="container-wide">
+      <div class="swiper concerns-swiper">
+        {%- render 'service-cards', blocks: section.blocks, link_text: section.settings.card_link_text, default_url: link -%}
+      </div>
+    </div>
+  </concern-cards>
+
+  {{ 'swiper-bundle.min.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'concern-cards.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+
+{% stylesheet %}
+  concern-cards {
+    display: block;
+  }
+
+  .svc-section--concerns {
+    position: relative;
+    z-index: 2;
+    padding: var(--space-80) 0 var(--space-96);
+    overflow: visible;
+  }
+
+  .swiper.concerns-swiper {
+    overflow: visible;
+  }
+
+  @media (max-width: 991px) {
+    .svc-section--concerns {
+      padding: var(--space-64) 0 var(--space-80);
+    }
+
+    .svc-section--concerns .svc-cards {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .svc-section--concerns {
+      --svc-photo-size: min(50%, 10rem);
+      --svc-photo-spread: 50%;
+      --svc-photo-tilt-1: -16deg;
+      --svc-photo-tilt-2: 13deg;
+      --svc-photo-drop: 105%;
+      padding: var(--space-40) 0 0;
+    }
+
+    .swiper.concerns-swiper {
+      overflow: hidden;
+      margin-inline: calc(var(--container-gutter) * -1);
+      padding-inline: var(--container-gutter);
+      padding-bottom: 10.5rem;
+    }
+
+    .svc-section--concerns .svc-cards {
+      display: flex;
+      grid-template-columns: none;
+      gap: 0;
+      align-items: flex-start;
+    }
+
+    .concerns-swiper:not(.swiper-initialized) .svc-cards {
+      gap: 14px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .svc-section--concerns .svc-cell {
+      flex-shrink: 0;
+      height: auto;
+    }
+
+    .concerns-swiper:not(.swiper-initialized) .svc-cell {
+      width: calc((100% - 14px * 0.12) / 1.12);
+    }
+
+    .svc-section--concerns .svc-photos {
+      align-items: flex-end;
+    }
+
+    .svc-section--concerns .swiper-slide-active .svc-photo,
+    .svc-section--concerns .swiper-slide-active .svc-photo img,
+    .svc-section--concerns .swiper-slide-active .svc-photo .svc-placeholder {
+      transition-timing-function: var(--svc-ease-back);
+    }
+
+    .svc-section--concerns .swiper-slide-active .svc-photo--first {
+      transform: translate3d(calc(-1 * var(--svc-photo-spread)), var(--svc-photo-drop), 0) rotateZ(var(--svc-photo-tilt-1));
+    }
+
+    .svc-section--concerns .swiper-slide-active .svc-photo--second {
+      transform: translate3d(var(--svc-photo-spread), var(--svc-photo-drop), 0) rotateZ(var(--svc-photo-tilt-2));
+    }
+
+    .svc-section--concerns .swiper-slide-active .svc-more {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.concerns.name",
+  "tag": "section",
+  "class": "concerns-section",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.concerns.settings.eyebrow",
+      "default": "Skin Goals"
+    },
+    {
+      "type": "textarea",
+      "id": "title",
+      "label": "t:sections.concerns.settings.title",
+      "default": "What is your skin asking for?"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:sections.concerns.settings.description",
+      "default": "Start from the thing that bothers you most — we will take it from there."
+    },
+    {
+      "type": "text",
+      "id": "link_text",
+      "label": "t:sections.concerns.settings.link_text",
+      "default": "Shop everything"
+    },
+    {
+      "type": "url",
+      "id": "link",
+      "label": "t:sections.concerns.settings.link",
+      "info": "t:sections.concerns.settings.link_info"
+    },
+    {
+      "type": "text",
+      "id": "card_link_text",
+      "label": "t:sections.concerns.settings.card_link_text",
+      "default": "Shop this concern"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "concern",
+      "name": "t:sections.concerns.blocks.concern.name",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "t:sections.concerns.blocks.concern.settings.icon",
+          "options": [
+            { "value": "facial", "label": "t:sections.concerns.icons.sun" },
+            { "value": "ritual", "label": "t:sections.concerns.icons.drop" },
+            { "value": "bridal", "label": "t:sections.concerns.icons.sparkles" },
+            { "value": "consult", "label": "t:sections.concerns.icons.lightbulb" },
+            { "value": "analysis", "label": "t:sections.concerns.icons.magnifier" },
+            { "value": "virtual", "label": "t:sections.concerns.icons.video" }
+          ],
+          "default": "facial"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "t:sections.concerns.blocks.concern.settings.label",
+          "default": "Brighten"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:sections.concerns.blocks.concern.settings.heading",
+          "default": "Dullness & uneven tone"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "t:sections.concerns.blocks.concern.settings.text",
+          "default": "Vitamin C, gentle acids and niacinamide to wake up tired skin and even out what the mirror keeps showing you."
+        },
+        {
+          "type": "image_picker",
+          "id": "image_1",
+          "label": "t:sections.concerns.blocks.concern.settings.image_1"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_2",
+          "label": "t:sections.concerns.blocks.concern.settings.image_2"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "t:sections.concerns.blocks.concern.settings.link",
+          "info": "t:sections.concerns.blocks.concern.settings.link_info"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.concerns.presets.name",
+      "blocks": [
+        { "type": "concern" },
+        { "type": "concern", "settings": { "icon": "ritual", "label": "Hydrate", "heading": "Dryness & tightness", "text": "Barrier-first hydration — ceramides, squalane and humectants that hold water in instead of sitting on top." } },
+        { "type": "concern", "settings": { "icon": "bridal", "label": "Smooth", "heading": "Fine lines & firmness", "text": "Retinol and peptides worked into a routine your skin can actually keep up with, night after night." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

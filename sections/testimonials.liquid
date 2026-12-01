@@ -1,0 +1,718 @@
+{%- liquid
+  assign total = section.blocks.size
+  assign sides = 'left,right,left,right,left,right' | split: ','
+  assign sizes = '6.25rem,4.75rem,4rem,4rem,4.5rem,5.25rem' | split: ','
+  assign tops = '6%,10%,42%,46%,78%,80%' | split: ','
+  assign offsets = '21%,16%,calc(100% - 4.75rem),calc(100% - 4.75rem),28%,21%' | split: ','
+  assign durations = '11s,9s,8s,12s,13s,10s' | split: ','
+  assign delays = '0s,0.8s,1.2s,0.2s,0.4s,1.6s' | split: ','
+-%}
+
+{%- capture orbit_left -%}
+  {%- for block in section.blocks limit: 6 -%}
+    {%- assign i = forloop.index0 -%}
+    {%- if sides[i] == 'left' and block.settings.image != blank -%}
+      <button
+        type="button"
+        class="testi-bubble{% if forloop.first %} is-active{% endif %}"
+        data-testi-target="{{ i }}"
+        style="--bubble-size: {{ sizes[i] }}; top: {{ tops[i] }}; left: {{ offsets[i] }}; --float-duration: {{ durations[i] }}; --float-delay: {{ delays[i] }};"
+        aria-label="{{ 'sections.testimonials.show' | t: name: block.settings.name | escape }}"
+      >
+        {{ block.settings.image | image_url: width: 200 | image_tag: widths: '100, 150, 200', sizes: '6.25rem', alt: '', loading: 'lazy' }}
+      </button>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- capture orbit_right -%}
+  {%- for block in section.blocks limit: 6 -%}
+    {%- assign i = forloop.index0 -%}
+    {%- if sides[i] == 'right' and block.settings.image != blank -%}
+      <button
+        type="button"
+        class="testi-bubble{% if forloop.first %} is-active{% endif %}"
+        data-testi-target="{{ i }}"
+        style="--bubble-size: {{ sizes[i] }}; top: {{ tops[i] }}; right: {{ offsets[i] }}; --float-duration: {{ durations[i] }}; --float-delay: {{ delays[i] }};"
+        aria-label="{{ 'sections.testimonials.show' | t: name: block.settings.name | escape }}"
+      >
+        {{ block.settings.image | image_url: width: 200 | image_tag: widths: '100, 150, 200', sizes: '6.25rem', alt: '', loading: 'lazy' }}
+      </button>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- if total > 0 -%}
+  <testimonial-field class="testimonials">
+    {%- render 'section-intro',
+      eyebrow: section.settings.eyebrow,
+      title: section.settings.title,
+      class: 'section-intro--flush section-intro--center',
+      reveal: 'static'
+    -%}
+
+    <div class="testi-field reveal-js reveal--static-js">
+      {%- if orbit_left != blank -%}
+        <div class="testi-orbit testi-orbit--left">{{ orbit_left }}</div>
+      {%- endif -%}
+
+      <div class="testi-stage" aria-live="polite">
+        {%- for block in section.blocks -%}
+          {%- assign t = block.settings -%}
+          <article
+            class="testi-person{% if forloop.first %} is-active{% endif %}"
+            data-testi-card="{{ forloop.index0 }}"
+            {% unless forloop.first %}
+              aria-hidden="true" inert
+            {% endunless %}
+            {{ block.shopify_attributes }}
+          >
+            {%- if t.image != blank -%}
+              <span class="testi-avatar">
+                {{ t.image | image_url: width: 160 | image_tag: widths: '80, 120, 160', sizes: '5rem', alt: '', loading: 'lazy' }}
+              </span>
+            {%- endif -%}
+
+            {%- if t.name != blank -%}
+              <div class="testi-id">
+                <h3 class="testi-name">{{ t.name | escape }}</h3>
+                {%- if t.place != blank -%}
+                  <span class="testi-place">{{ t.place | escape }}</span>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+
+            {%- if t.rating > 0 -%}
+              <span class="testi-stars" role="img" aria-label="{{ 'sections.testimonials.rated' | t: rating: t.rating }}">
+                {%- for s in (1..t.rating) -%}
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.06 6.6.83-4.85 4.6 1.27 6.6L12 17.3l-5.92 3.29 1.27-6.6-4.85-4.6 6.6-.83z"/></svg>
+                {%- endfor -%}
+              </span>
+            {%- endif -%}
+
+            {%- if t.quote != blank -%}
+              <div class="testi-quote">
+                <span class="testi-mark" aria-hidden="true">
+                  <svg width="28" height="22" viewBox="0 0 48 34" fill="none" aria-hidden="true"><path d="M18.6 0C8.6 3.3 2 11.4 2 21.2 2 28.3 6.8 34 13.9 34c5.6 0 9.9-4.3 9.9-9.7 0-5.1-3.7-9-8.7-9-1 0-1.9.1-2.4.3C13.8 9.3 18.4 4.2 24.6 1.9L18.6 0zm22.8 0C31.4 3.3 24.8 11.4 24.8 21.2c0 7.1 4.8 12.8 11.9 12.8 5.6 0 9.9-4.3 9.9-9.7 0-5.1-3.7-9-8.7-9-1 0-1.9.1-2.4.3C36.6 9.3 41.2 4.2 47.4 1.9L41.4 0z" fill="currentColor"/></svg>
+                </span>
+                <p class="testi-text">{{ t.quote | escape }}</p>
+              </div>
+            {%- endif -%}
+
+            {%- assign product = t.product -%}
+            {%- if product != blank -%}
+              <div class="testi-prod-wrap">
+                {%- if section.settings.product_label != blank -%}
+                  <span class="testi-prod-label">{{ section.settings.product_label | escape }}</span>
+                {%- endif -%}
+                <div class="testi-prod">
+                  <a class="testi-prod-media" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
+                    {%- if product.featured_media -%}
+                      {{ product.featured_media.preview_image | image_url: width: 160 | image_tag: widths: '80, 120, 160', sizes: '4rem', alt: '', loading: 'lazy' }}
+                    {%- else -%}
+                      {{ 'product-1' | placeholder_svg_tag: 'testi-prod-placeholder' }}
+                    {%- endif -%}
+                  </a>
+                  <div class="testi-prod-body">
+                    <a class="testi-prod-name" href="{{ product.url }}">{{ product.title | escape }}</a>
+                    {%- assign excerpt = product.description | strip_html | strip_newlines | truncatewords: 8 -%}
+                    {%- if excerpt != blank -%}
+                      <span class="testi-prod-excerpt">{{ excerpt | escape }}</span>
+                    {%- endif -%}
+                    <span class="testi-prod-price">{% render 'price', product: product %}</span>
+                  </div>
+                  <a
+                    href="{{ product.url }}"
+                    class="btn btn-black testi-prod-btn"
+                    aria-label="{{ 'sections.testimonials.details_for' | t: title: product.title | escape }}"
+                  >
+                    {{- 'sections.testimonials.details' | t -}}
+                  </a>
+                </div>
+              </div>
+            {%- endif -%}
+          </article>
+        {%- endfor -%}
+      </div>
+
+      {%- if orbit_right != blank -%}
+        <div class="testi-orbit testi-orbit--right">{{ orbit_right }}</div>
+      {%- endif -%}
+    </div>
+
+    {%- if total > 1 -%}
+      <div class="testi-dots reveal-js reveal--static-js" role="tablist" aria-label="{{ 'sections.testimonials.choose' | t }}">
+        {%- for block in section.blocks -%}
+          <button
+            type="button"
+            class="testi-dot{% if forloop.first %} is-active{% endif %}"
+            data-testi-target="{{ forloop.index0 }}"
+            role="tab"
+            aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+            aria-label="{{ 'sections.testimonials.position' | t: index: forloop.index, total: total }}"
+          ></button>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </testimonial-field>
+
+  <script src="{{ 'testimonial-field.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+
+{% stylesheet %}
+  testimonial-field {
+    display: block;
+  }
+
+  .testimonials {
+    position: relative;
+    padding: clamp(5rem, 9vw, 8rem) 1.5rem clamp(4rem, 7vw, 6rem);
+    background: var(--surface);
+    text-align: center;
+    overflow: hidden;
+  }
+
+  .testimonials::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 20%;
+    width: min(60rem, 92%);
+    aspect-ratio: 1;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(var(--accent-soft-rgb), 0.1), transparent 62%);
+    pointer-events: none;
+  }
+
+  .testimonials .section-intro {
+    position: relative;
+    z-index: 2;
+    padding: 0 0 var(--space-8);
+  }
+
+  .testimonials .section-title {
+    font-size: var(--display-64);
+    letter-spacing: -0.05em;
+  }
+
+  .testi-field {
+    --testi-stage: 30rem;
+    position: relative;
+    max-width: 74rem;
+    margin: var(--space-32) auto 0;
+    min-height: 26rem;
+    touch-action: pan-y;
+  }
+
+  .testi-orbit {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: max(0rem, calc((100% - var(--testi-stage)) / 2));
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .testi-orbit--left {
+    left: 0;
+  }
+
+  .testi-orbit--right {
+    right: 0;
+  }
+
+  .testi-bubble {
+    position: absolute;
+    width: var(--bubble-size, 4rem);
+    height: var(--bubble-size, 4rem);
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    display: block;
+    background: none;
+    pointer-events: auto;
+    transform-origin: 50% 0%;
+    animation: bubble-float var(--float-duration, 10s) linear infinite;
+    animation-delay: var(--float-delay, 0s);
+    transition: none;
+  }
+
+  .testi-bubble img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    display: block;
+    filter: saturate(0.85);
+    box-shadow: 0 0 0 0.125rem rgb(var(--white-rgb)), 0 0.625rem 1.5rem rgba(var(--ink-rgb), 0.14);
+    will-change: transform;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease, filter 0.4s ease;
+  }
+
+  .testi-bubble:hover img,
+  .testi-bubble:focus-visible img {
+    filter: none;
+    transform: scale(1.1);
+    box-shadow: 0 0 0 0.125rem rgb(var(--white-rgb)), 0 0 0 0.25rem rgba(var(--accent-rgb), 0.45), 0 0.75rem 1.75rem rgba(var(--ink-rgb), 0.2);
+  }
+
+  .testi-bubble.is-active {
+    z-index: 3;
+  }
+
+  .testi-bubble.is-active img {
+    filter: none;
+    transform: scale(1.26);
+    box-shadow: 0 0 0 0.1875rem rgb(var(--white-rgb)), 0 0 0 0.3125rem var(--accent), 0 1rem 2.25rem rgba(var(--ink-rgb), 0.24);
+  }
+
+  @keyframes bubble-float {
+    0% {
+      transform: rotate(0deg) translate(-0.625rem) rotate(0deg);
+    }
+
+    100% {
+      transform: rotate(360deg) translate(-0.625rem) rotate(-360deg);
+    }
+  }
+
+  .testi-stage {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-areas: "testi";
+    max-width: var(--testi-stage, 30rem);
+    margin: 0 auto;
+    perspective: 100rem;
+  }
+
+  .testi-person {
+    position: relative;
+    grid-area: testi;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: var(--space-12);
+    padding: var(--space-32) var(--space-32) var(--space-20);
+    border-radius: var(--radius);
+    background:
+      radial-gradient(125% 70% at 50% 0%, rgba(var(--accent-soft-rgb), 0.14), rgba(var(--accent-soft-rgb), 0) 68%),
+      linear-gradient(180deg, rgb(var(--white-rgb)) 0%, rgb(var(--cream-rgb)) 100%);
+    border: 0.0625rem solid var(--border-soft);
+    box-shadow: 0 1.75rem 4rem rgba(var(--ink-rgb), 0.1), 0 0.125rem 0.375rem rgba(var(--ink-rgb), 0.03);
+    opacity: 0;
+    visibility: hidden;
+    transform-origin: 50% 0%;
+    transform: translateY(-1.25rem) rotateX(45deg) scale(0.97);
+    transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.4, 0, 1, 1), visibility 0s linear 0.24s;
+    pointer-events: none;
+  }
+
+  .testi-person.is-active {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) rotateX(0deg) scale(1);
+    transition: opacity 0.38s ease 0.16s, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.16s, visibility 0s linear 0.16s;
+    pointer-events: auto;
+  }
+
+  .testi-avatar {
+    flex: 0 0 auto;
+    width: 5rem;
+    height: 5rem;
+    border-radius: 50%;
+    display: block;
+    overflow: hidden;
+    box-shadow: 0 0 0 0.25rem rgb(var(--white-rgb)), 0 0 0 0.3125rem var(--border), 0 0.75rem 1.75rem rgba(var(--ink-rgb), 0.18);
+  }
+
+  .testi-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .testi-id {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.1875rem;
+  }
+
+  .testi-name {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--text-20);
+    font-weight: var(--weight-semibold);
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+    color: var(--text);
+  }
+
+  .testi-place,
+  .testi-prod-label {
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .testi-place {
+    color: var(--muted);
+  }
+
+  .testi-stars {
+    display: inline-flex;
+    gap: 0.1875rem;
+    padding: 0.3125rem 0.5625rem;
+    border-radius: var(--radius-pill);
+    background: rgba(var(--accent-rgb), 0.08);
+    color: var(--accent);
+  }
+
+  .testi-quote {
+    width: 100%;
+    margin-top: var(--space-4);
+  }
+
+  .testi-person .testi-mark {
+    position: absolute;
+    top: 1.375rem;
+    left: 1.5rem;
+    transform: scale(1.2);
+    transform-origin: 0 0;
+    color: var(--accent);
+    opacity: 0.16;
+    pointer-events: none;
+  }
+
+  .testi-text {
+    position: relative;
+    margin: 0 auto;
+    max-width: 23.5rem;
+    font-family: var(--font-heading);
+    font-size: clamp(1.125rem, 1.45vw, 1.375rem);
+    font-weight: var(--weight-medium);
+    line-height: 1.45;
+    letter-spacing: -0.015em;
+    color: var(--text);
+    text-wrap: balance;
+  }
+
+  .testi-prod-wrap {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-8);
+    width: 100%;
+    margin-top: auto;
+  }
+
+  .testi-prod {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-16);
+    width: 100%;
+    padding: var(--space-12);
+    text-align: left;
+    border-radius: var(--radius);
+    background: rgb(var(--white-rgb));
+    border: 0.0625rem solid var(--border);
+    box-shadow: 0 0.75rem 1.75rem rgba(var(--ink-rgb), 0.07);
+    transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+
+  .testi-prod:hover {
+    transform: translateY(-0.125rem);
+    border-color: var(--border-strong);
+    box-shadow: 0 1.125rem 2.5rem rgba(var(--ink-rgb), 0.12);
+  }
+
+  .testi-prod-media {
+    flex: 0 0 auto;
+    width: 4rem;
+    height: 4rem;
+    overflow: hidden;
+    border-radius: var(--radius);
+    background: var(--fill-subtle);
+  }
+
+  .testi-prod-media img,
+  .testi-prod-placeholder {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .testi-prod-body {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .testi-prod-label {
+    color: var(--accent);
+    text-align: center;
+  }
+
+  .testi-prod-name {
+    font-family: var(--font-body);
+    font-size: 1.125rem;
+    font-weight: var(--weight-medium);
+    line-height: 1.3;
+    color: var(--text);
+    text-decoration: none;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .testi-prod-name:hover,
+  .testi-prod-name:focus-visible {
+    color: var(--accent);
+  }
+
+  .testi-prod-excerpt {
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--muted);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .testi-prod-price {
+    font-size: var(--text-16);
+    font-weight: var(--weight-semibold);
+    color: var(--muted);
+  }
+
+  .testi-prod-price del {
+    opacity: 0.55;
+    margin-right: 0.3em;
+  }
+
+  .testi-prod-price ins {
+    text-decoration: none;
+    color: var(--accent);
+  }
+
+  .testi-prod .testi-prod-btn {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 0;
+    height: 2.75rem;
+    padding: 0 var(--space-16);
+  }
+
+  .testi-dots {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    gap: var(--space-12);
+    margin-top: var(--space-32);
+  }
+
+  .testi-dot {
+    width: 0.4375rem;
+    height: 0.4375rem;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: rgba(var(--ink-rgb), 0.5);
+    cursor: pointer;
+    transition: background 0.25s ease, transform 0.25s ease;
+  }
+
+  .testi-dot:hover {
+    background: var(--muted);
+  }
+
+  .testi-dot.is-active {
+    background: var(--accent);
+    transform: scale(1.35);
+  }
+
+  @media (max-width: 991.98px) {
+    .testi-orbit {
+      display: none;
+    }
+
+    .testi-field {
+      min-height: auto;
+    }
+  }
+
+  @media (max-width: 575.98px) {
+    .testimonials {
+      padding-left: var(--space-20);
+      padding-right: var(--space-20);
+    }
+
+    .testi-field {
+      margin-top: var(--space-24);
+    }
+
+    .testi-person {
+      padding: var(--space-24) var(--space-16) var(--space-16);
+      gap: var(--space-12);
+    }
+
+    .testi-avatar {
+      width: 4.25rem;
+      height: 4.25rem;
+    }
+
+    .testi-person .testi-mark {
+      top: 0.875rem;
+      left: 1rem;
+      transform: scale(1);
+    }
+
+    .testi-text {
+      max-width: 100%;
+      font-size: 1.125rem;
+      line-height: 1.5;
+    }
+
+    .testi-prod {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: var(--space-8) var(--space-12);
+      padding: var(--space-8);
+    }
+
+    .testi-prod-media {
+      width: 3.5rem;
+      height: 3.5rem;
+    }
+
+    .testi-prod .testi-prod-btn {
+      grid-column: 2;
+      justify-self: start;
+      width: auto;
+      height: 2.5rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .testi-bubble {
+      animation: none;
+    }
+
+    .testi-bubble img {
+      transition: box-shadow 0.2s linear, filter 0.2s linear;
+    }
+
+    .testi-person {
+      transition: opacity 0.15s linear, visibility 0s linear 0.15s;
+      transform: none;
+    }
+
+    .testi-person.is-active {
+      transition: opacity 0.15s linear 0.15s, visibility 0s linear 0.15s;
+      transform: none;
+    }
+
+    .testi-prod:hover {
+      transform: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.testimonials.name",
+  "tag": "section",
+  "class": "testimonials-section",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.testimonials.settings.eyebrow",
+      "default": "Customer Stories"
+    },
+    {
+      "type": "textarea",
+      "id": "title",
+      "label": "t:sections.testimonials.settings.title",
+      "default": "Loved by real skin"
+    },
+    {
+      "type": "text",
+      "id": "product_label",
+      "label": "t:sections.testimonials.settings.product_label",
+      "default": "Reviewed in this story"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "testimonial",
+      "name": "t:sections.testimonials.blocks.testimonial.name",
+      "settings": [
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "t:sections.testimonials.blocks.testimonial.settings.quote",
+          "default": "My skin has never looked calmer. Three products, one routine, and the change was obvious within a fortnight."
+        },
+        {
+          "type": "text",
+          "id": "name",
+          "label": "t:sections.testimonials.blocks.testimonial.settings.name",
+          "default": "Charlotte B."
+        },
+        {
+          "type": "text",
+          "id": "place",
+          "label": "t:sections.testimonials.blocks.testimonial.settings.place",
+          "default": "London, UK"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:sections.testimonials.blocks.testimonial.settings.image",
+          "info": "t:sections.testimonials.blocks.testimonial.settings.image_info"
+        },
+        {
+          "type": "range",
+          "id": "rating",
+          "label": "t:sections.testimonials.blocks.testimonial.settings.rating",
+          "min": 0,
+          "max": 5,
+          "step": 1,
+          "default": 5
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "t:sections.testimonials.blocks.testimonial.settings.product"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.testimonials.presets.name",
+      "blocks": [
+        { "type": "testimonial" },
+        { "type": "testimonial", "settings": { "quote": "The barrier balm rescued me after months of over-exfoliating. Nothing else came close.", "name": "Isla M.", "place": "Sydney, Australia" } },
+        { "type": "testimonial", "settings": { "quote": "Clean formulas that actually perform. The texture is beautiful and nothing has ever irritated me.", "name": "Layla H.", "place": "Dubai, UAE" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

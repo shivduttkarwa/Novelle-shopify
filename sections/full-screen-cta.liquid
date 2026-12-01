@@ -1,0 +1,774 @@
+{%- liquid
+  assign s = section.settings
+  assign has_heading = false
+  if s.heading_start != blank or s.heading_emphasis != blank or s.heading_end != blank
+    assign has_heading = true
+  endif
+  assign spot_count = 0
+  for block in section.blocks
+    if block.settings.product != blank
+      assign spot_count = spot_count | plus: 1
+    endif
+  endfor
+-%}
+
+<full-cta class="fullcta" aria-label="{{ s.button_label | default: s.heading_start | escape }}">
+  <div class="fullcta-media">
+    {%- if s.image != blank -%}
+      <picture>
+        {%- if s.mobile_image != blank -%}
+          <source
+            media="(max-width: 767.98px)"
+            srcset="{{ s.mobile_image | image_url: width: 550 }} 550w, {{ s.mobile_image | image_url: width: 750 }} 750w, {{ s.mobile_image | image_url: width: 1100 }} 1100w, {{ s.mobile_image | image_url: width: 1500 }} 1500w"
+            sizes="100vw"
+            width="{{ s.mobile_image.width }}"
+            height="{{ s.mobile_image.height }}"
+          >
+        {%- endif -%}
+        {{
+          s.image
+          | image_url: width: 2560
+          | image_tag:
+            widths: '750, 1100, 1500, 1920, 2560',
+            sizes: '100vw',
+            alt: s.image.alt,
+            loading: 'lazy',
+            class: 'fullcta-bg'
+        }}
+      </picture>
+    {%- else -%}
+      {{ 'lifestyle-1' | placeholder_svg_tag: 'fullcta-bg fullcta-placeholder' }}
+    {%- endif -%}
+  </div>
+
+  <div class="fullcta-overlay"></div>
+
+  {%- if spot_count > 0 -%}
+    <div class="fullcta-spots">
+      {%- for block in section.blocks -%}
+        {%- assign product = block.settings.product -%}
+        {%- if product != blank -%}
+          {%- liquid
+            assign x = block.settings.horizontal
+            assign y = block.settings.vertical
+            assign side = 'right'
+            if x > 60
+              assign side = 'left'
+            endif
+            assign card_id = 'FullctaCard-' | append: block.id
+            assign excerpt = product.description | strip_html | strip_newlines | truncatewords: 16
+          -%}
+          <div
+            class="fullcta-spot"
+            data-side="{{ side }}"
+            style="--sx: {{ x }}%; --sy: {{ y }}%; --look-i: {{ forloop.index0 }};"
+            {{ block.shopify_attributes }}
+          >
+            <button
+              type="button"
+              class="fullcta-spot-dot"
+              aria-expanded="false"
+              aria-controls="{{ card_id }}"
+              aria-label="{{ 'sections.fullcta.view_product' | t: title: product.title | escape }}"
+            >
+              <span></span>
+            </button>
+            <div class="fullcta-spot-card" id="{{ card_id }}">
+              <a class="fullcta-spot-media" href="{{ product.url }}" tabindex="-1" aria-hidden="true">
+                {%- if product.featured_media -%}
+                  {{
+                    product.featured_media.preview_image
+                    | image_url: width: 340
+                    | image_tag: widths: '120, 240, 340', sizes: '136px', alt: '', loading: 'lazy'
+                  }}
+                {%- endif -%}
+              </a>
+              <span class="fullcta-spot-info">
+                {%- if product.type != blank -%}
+                  <span class="fullcta-spot-cat"><span>{{ product.type | escape }}</span></span>
+                {%- endif -%}
+                <a class="fullcta-spot-name" href="{{ product.url }}">{{ product.title | escape }}</a>
+                <span class="fullcta-spot-price">{% render 'price', product: product %}</span>
+                {%- if excerpt != blank -%}
+                  <span class="fullcta-spot-excerpt"><span>{{ excerpt | escape }}</span></span>
+                {%- endif -%}
+                <span class="fullcta-spot-actions">
+                  {%- assign view_label = 'sections.fullcta.view_product_short' | t -%}
+                  {%- render 'card-actions', product: product, button_class: 'btn-accent', show_label: true, fallback_label: view_label -%}
+                </span>
+              </span>
+            </div>
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+
+  <div class="fullcta-inner">
+    {%- if s.label != blank -%}
+      <p class="fullcta-label reveal-js reveal--static-js">{{ s.label | escape }}</p>
+    {%- endif -%}
+
+    {%- if has_heading -%}
+      <h2 class="fullcta-heading reveal-js reveal--static-js">
+        {{- s.heading_start | escape -}}
+        {%- if s.heading_emphasis != blank %} <em>{{ s.heading_emphasis | escape }}</em>{% endif -%}
+        {%- if s.heading_end != blank %} {{ s.heading_end | escape }}{% endif -%}
+      </h2>
+    {%- endif -%}
+
+    {%- if s.button_label != blank -%}
+      <div class="fullcta-btns">
+        <a
+          href="{{ s.button_link | default: routes.all_products_collection_url }}"
+          class="btn btn-outline btn-arrow-right reveal-js reveal--static-js"
+          data-reveal-delay="0.15"
+        >
+          <span>{{ s.button_label | escape }}</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        {%- if s.button_2_label != blank -%}
+          <a
+            href="{{ s.button_2_link | default: routes.all_products_collection_url }}"
+            class="btn btn-white-outline reveal-js reveal--static-js"
+            data-reveal-delay="0.28"
+          >
+            <span>{{ s.button_2_label | escape }}</span>
+          </a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</full-cta>
+
+{%- if spot_count > 0 -%}
+  <script src="{{ 'full-cta.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+
+{% stylesheet %}
+  full-cta {
+    display: flex;
+  }
+
+  .fullcta {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  @media (max-width: 767.98px) {
+    .fullcta {
+      height: 90vh;
+      min-height: 0;
+      align-items: center;
+    }
+  }
+
+  .fullcta-media,
+  .fullcta-media picture {
+    position: absolute;
+    inset: 0;
+  }
+
+  .fullcta-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .fullcta-placeholder {
+    background:
+      linear-gradient(135deg, rgba(var(--white-rgb), 0.62) 0%, rgba(var(--white-rgb), 0) 48%),
+      linear-gradient(315deg, rgba(207, 195, 178, 0.26) 0%, rgba(207, 195, 178, 0) 46%),
+      #f6e9e6;
+    fill: rgba(118, 103, 83, 0.24);
+  }
+
+  .fullcta-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: rgba(10, 10, 8, 0.42);
+  }
+
+  .fullcta-spots {
+    display: none;
+  }
+
+  @media (min-width: 992px) and (hover: hover) {
+    .fullcta-spots {
+      display: block;
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .fullcta-spot {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .fullcta-spot.is-open {
+      z-index: 1;
+    }
+
+    .fullcta-spot-dot {
+      --look-glow: 255, 234, 206;
+      position: absolute;
+      left: var(--sx);
+      top: var(--sy);
+      transform: translate(-50%, -50%);
+      width: 3.5rem;
+      height: 3.5rem;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: none;
+      pointer-events: auto;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fullcta-spot-dot::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 3.5rem;
+      height: 3.5rem;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(var(--look-glow), 0) 34%, rgba(var(--look-glow), 0.22) 46%, rgba(var(--look-glow), 0.06) 58%, rgba(var(--look-glow), 0) 74%);
+      animation: look-breathe 4.2s ease-in-out infinite;
+      animation-delay: calc(var(--look-i, 0) * 0.34s);
+      pointer-events: none;
+    }
+
+    .fullcta-spot-dot::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 2.75rem;
+      height: 2.75rem;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      border-radius: 50%;
+      opacity: 0;
+      transform: translate(-50%, -50%);
+      animation: look-ripple 3.4s cubic-bezier(0.22, 0.7, 0.3, 1) infinite;
+      animation-delay: calc(var(--look-i, 0) * 0.34s);
+      pointer-events: none;
+    }
+
+    .fullcta-spot-dot > span {
+      position: relative;
+      width: 1.0625rem;
+      height: 1.0625rem;
+      border-radius: 50%;
+      border: 0.0625rem solid rgba(255, 255, 255, 0.92);
+      background: transparent;
+      box-shadow: 0 0 1.125rem rgba(var(--look-glow), 0.45), 0 0.25rem 0.75rem rgba(var(--ink-rgb), 0.3);
+      transition: width 0.5s cubic-bezier(0.22, 1.1, 0.36, 1), height 0.5s cubic-bezier(0.22, 1.1, 0.36, 1), border-color 0.4s ease;
+    }
+
+    .fullcta-spot:hover .fullcta-spot-dot > span,
+    .fullcta-spot.is-open .fullcta-spot-dot > span {
+      width: 1.3125rem;
+      height: 1.3125rem;
+      border-color: #fff;
+    }
+
+    .fullcta-spot:hover .fullcta-spot-dot::before,
+    .fullcta-spot:hover .fullcta-spot-dot::after {
+      animation-play-state: paused;
+    }
+
+    .fullcta-spot-card {
+      --tip-x: 2rem;
+      --spot-dur: 460ms;
+      --spot-in: 420ms;
+      --spot-out: 260ms;
+      --spot-ease: cubic-bezier(0.32, 0.72, 0, 1);
+      position: absolute;
+      left: var(--sx);
+      top: var(--sy);
+      transform: translateX(var(--tip-x)) translateY(-50%) scale(0.86);
+      transform-origin: left center;
+      display: flex;
+      align-items: center;
+      gap: var(--space-12);
+      width: 16.5rem;
+      padding: 0.5rem 1rem 0.5rem 0.5rem;
+      border: 0.0625rem solid rgba(var(--white-rgb), 0.46);
+      border-radius: 0.75rem;
+      background: rgba(250, 249, 247, 0.84);
+      -webkit-backdrop-filter: blur(0.875rem) saturate(1.1);
+      backdrop-filter: blur(0.875rem) saturate(1.1);
+      box-shadow:
+        inset 0 0.0625rem 0 rgba(var(--white-rgb), 0.72),
+        0 0.0625rem 0.25rem rgba(var(--ink-rgb), 0.08),
+        0 1rem 2.5rem rgba(var(--ink-rgb), 0.22);
+      text-decoration: none;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition:
+        opacity var(--spot-out) ease,
+        transform var(--spot-out) var(--spot-ease),
+        visibility 0s linear var(--spot-out),
+        width var(--spot-dur) var(--spot-ease),
+        padding var(--spot-dur) var(--spot-ease),
+        gap var(--spot-dur) var(--spot-ease);
+    }
+
+    .fullcta-spot[data-side="left"] .fullcta-spot-card {
+      --tip-x: calc(-100% - 1rem);
+      transform-origin: right center;
+    }
+
+    .fullcta-spot.is-open .fullcta-spot-card {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(var(--tip-x)) translateY(-50%) scale(1);
+      transition:
+        opacity var(--spot-in) ease,
+        transform var(--spot-in) var(--spot-ease),
+        visibility 0s,
+        width var(--spot-dur) var(--spot-ease),
+        padding var(--spot-dur) var(--spot-ease),
+        gap var(--spot-dur) var(--spot-ease);
+    }
+
+    .fullcta-spot-media {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 3.75rem;
+      height: 3.75rem;
+      border-radius: 0.5rem;
+      flex-shrink: 0;
+      overflow: hidden;
+      background: #f6e9e6;
+      transition:
+        width var(--spot-dur) var(--spot-ease),
+        height var(--spot-dur) var(--spot-ease),
+        border-radius var(--spot-dur) var(--spot-ease);
+    }
+
+    .fullcta-spot-media img {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border: 0.0625rem solid rgba(var(--white-rgb), 0.42);
+      border-radius: inherit;
+    }
+
+    .fullcta-spot-info {
+      display: flex;
+      position: relative;
+      z-index: 1;
+      flex-direction: column;
+      gap: 0.1875rem;
+      min-width: 0;
+      flex: 1 1 auto;
+      text-align: left;
+      transition: gap var(--spot-dur) var(--spot-ease);
+    }
+
+    .fullcta-spot-cat,
+    .fullcta-spot-excerpt,
+    .fullcta-spot-actions {
+      display: grid;
+      grid-template-rows: 0fr;
+      overflow: hidden;
+      opacity: 0;
+      transition:
+        grid-template-rows var(--spot-dur) var(--spot-ease),
+        margin var(--spot-dur) var(--spot-ease),
+        opacity var(--spot-dur) var(--spot-ease);
+    }
+
+    .fullcta-spot-cat > *,
+    .fullcta-spot-excerpt > *,
+    .fullcta-spot-actions > * {
+      align-self: start;
+      min-height: 0;
+    }
+
+    .fullcta-spot-cat > span {
+      display: block;
+      overflow: hidden;
+      font-family: var(--font-body);
+      font-size: var(--text-10);
+      font-weight: var(--weight-medium);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(var(--ink-rgb), 0.62);
+      line-height: 1.2;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .fullcta-spot-excerpt > span {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 4;
+      line-clamp: 4;
+      overflow: hidden;
+      width: 13rem;
+      font-family: var(--font-body);
+      font-size: var(--text-12);
+      line-height: 1.5;
+      color: rgba(var(--ink-rgb), 0.66);
+    }
+
+    .fullcta-spot-name {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      overflow: hidden;
+      min-height: calc(2 * 1.25em);
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: var(--weight-medium);
+      color: rgba(var(--ink-rgb), 0.92);
+      line-height: 1.25;
+      text-decoration: none;
+      transition: font-size var(--spot-dur) var(--spot-ease);
+    }
+
+    .fullcta-spot-price {
+      font-family: var(--font-body);
+      font-size: var(--text-12);
+      color: rgba(var(--ink-rgb), 0.66);
+      line-height: 1.25;
+      white-space: nowrap;
+      transition:
+        font-size var(--spot-dur) var(--spot-ease),
+        color var(--spot-dur) ease;
+    }
+
+    .fullcta-spot-price ins {
+      text-decoration: none;
+    }
+
+    .fullcta-spot-price del {
+      opacity: 0.6;
+      margin-right: 0.25rem;
+    }
+
+    .fullcta-spot-price .unit-price {
+      display: block;
+    }
+
+    .fullcta-spot-actions .card-actions {
+      margin-top: 0;
+    }
+
+    .fullcta-spot-actions .card-atc-wrap,
+    .fullcta-spot-actions .view-cart-btn {
+      height: 2.75rem;
+    }
+
+    .fullcta-spot-actions .btn {
+      min-width: 0;
+      padding: 0 var(--space-20);
+      font-size: var(--text-12);
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+
+    .fullcta-spot.is-open.is-expanded .fullcta-spot-card {
+      width: 24.5rem;
+      gap: var(--space-16);
+      padding: var(--space-16);
+    }
+
+    .fullcta-spot.is-open.is-expanded .fullcta-spot-media {
+      width: 8.5rem;
+      height: 10rem;
+      border-radius: 0.625rem;
+    }
+
+    .fullcta-spot.is-open.is-expanded .fullcta-spot-info {
+      gap: 0.3125rem;
+    }
+
+    .fullcta-spot.is-open.is-expanded .fullcta-spot-cat,
+    .fullcta-spot.is-open.is-expanded .fullcta-spot-excerpt,
+    .fullcta-spot.is-open.is-expanded .fullcta-spot-actions {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .fullcta-spot.is-open.is-expanded .fullcta-spot-cat {
+      margin-bottom: 0.0625rem;
+    }
+
+    .fullcta-spot.is-open.is-expanded .fullcta-spot-excerpt {
+      margin-top: 0.125rem;
+    }
+
+    .fullcta-spot.is-open.is-expanded .fullcta-spot-actions {
+      margin-top: var(--space-12);
+    }
+
+    .fullcta-spot.is-open.is-expanded .fullcta-spot-name {
+      font-size: var(--text-20);
+      font-weight: var(--weight-regular);
+      font-family: var(--font-heading);
+      letter-spacing: -0.02em;
+    }
+
+    .fullcta-spot.is-open.is-expanded .fullcta-spot-price {
+      font-size: var(--text-16);
+      color: rgba(var(--ink-rgb), 0.75);
+    }
+  }
+
+  @keyframes look-breathe {
+    0%,
+    100% {
+      opacity: 0.55;
+      transform: translate(-50%, -50%) scale(0.86);
+    }
+
+    50% {
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1.12);
+    }
+  }
+
+  @keyframes look-ripple {
+    0% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.46);
+    }
+
+    18% {
+      opacity: 0.62;
+    }
+
+    70% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.25);
+    }
+
+    100% {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.25);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fullcta-spot-dot::before,
+    .fullcta-spot-dot::after {
+      animation: none;
+    }
+
+    .fullcta-spot-card {
+      --spot-dur: 0.01ms;
+      --spot-in: 0.01ms;
+      --spot-out: 0.01ms;
+    }
+
+    .fullcta-spot-dot > span {
+      transition-duration: 0.01ms;
+    }
+  }
+
+  .fullcta-inner {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-40);
+    padding: 0 var(--space-32) var(--space-96);
+    text-align: center;
+  }
+
+  @media (max-width: 767.98px) {
+    .fullcta-inner {
+      padding: 0 var(--space-24);
+    }
+  }
+
+  .fullcta-heading {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(3.25rem, 8vw, 7.5rem);
+    font-weight: var(--weight-light);
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--on-dark-strong);
+  }
+
+  .fullcta-heading em {
+    font-family: var(--font-body);
+    font-style: italic;
+    font-weight: var(--weight-light);
+    color: var(--on-dark-cream);
+  }
+
+  .fullcta-label {
+    display: block;
+    margin: 0;
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(var(--white-rgb), 0.75);
+  }
+
+  .fullcta-btns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-16);
+  }
+
+  @media (max-width: 767px) {
+    .fullcta-heading {
+      font-size: var(--display-96);
+    }
+
+    .fullcta-btns {
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+    }
+
+    .fullcta-btns .btn {
+      width: min(100%, 17.5rem);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.fullcta.name",
+  "tag": "section",
+  "class": "fullcta-section",
+  "max_blocks": 5,
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:sections.fullcta.settings.image",
+      "info": "t:sections.fullcta.settings.image_info"
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_image",
+      "label": "t:sections.fullcta.settings.mobile_image"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "t:sections.fullcta.settings.label"
+    },
+    {
+      "type": "text",
+      "id": "heading_start",
+      "label": "t:sections.fullcta.settings.heading_start",
+      "default": "For"
+    },
+    {
+      "type": "text",
+      "id": "heading_emphasis",
+      "label": "t:sections.fullcta.settings.heading_emphasis",
+      "info": "t:sections.fullcta.settings.heading_emphasis_info",
+      "default": "every"
+    },
+    {
+      "type": "text",
+      "id": "heading_end",
+      "label": "t:sections.fullcta.settings.heading_end",
+      "default": "skin."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:sections.fullcta.settings.button_label",
+      "default": "Shop All Products"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "t:sections.fullcta.settings.button_link"
+    },
+    {
+      "type": "text",
+      "id": "button_2_label",
+      "label": "t:sections.fullcta.settings.button_2_label"
+    },
+    {
+      "type": "url",
+      "id": "button_2_link",
+      "label": "t:sections.fullcta.settings.button_2_link"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "hotspot",
+      "name": "t:sections.fullcta.blocks.hotspot.name",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "t:sections.fullcta.blocks.hotspot.settings.product"
+        },
+        {
+          "type": "range",
+          "id": "horizontal",
+          "label": "t:sections.fullcta.blocks.hotspot.settings.horizontal",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 50
+        },
+        {
+          "type": "range",
+          "id": "vertical",
+          "label": "t:sections.fullcta.blocks.hotspot.settings.vertical",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 30
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.fullcta.presets.name",
+      "blocks": [
+        { "type": "hotspot", "settings": { "horizontal": 11, "vertical": 30 } },
+        { "type": "hotspot", "settings": { "horizontal": 31, "vertical": 30 } },
+        { "type": "hotspot", "settings": { "horizontal": 50, "vertical": 32 } },
+        { "type": "hotspot", "settings": { "horizontal": 70, "vertical": 30 } },
+        { "type": "hotspot", "settings": { "horizontal": 89, "vertical": 30 } }
+      ]
+    }
+  ]
+}
+{% endschema %}

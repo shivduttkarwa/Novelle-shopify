@@ -1,0 +1,480 @@
+{%- liquid
+  assign chosen_ids = ''
+  for block in section.blocks
+    if block.settings.product != blank
+      assign chosen_ids = chosen_ids | append: ',' | append: block.settings.product.id | append: ','
+    endif
+  endfor
+  assign auto_pool = collections.all.products
+  assign auto_used = ''
+-%}
+
+{%- render 'section-intro',
+  eyebrow: section.settings.eyebrow,
+  title: section.settings.title,
+  desc: section.settings.description
+-%}
+
+{%- if section.blocks.size > 0 -%}
+  <curated-glow class="curated">
+    <div class="curated-row">
+      <canvas class="curated-gl" aria-hidden="true"></canvas>
+
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign product = block.settings.product
+          if product == blank and block.settings.heading == blank
+            for candidate in auto_pool
+              assign candidate_key = ',' | append: candidate.id | append: ','
+              unless chosen_ids contains candidate_key or auto_used contains candidate_key
+                assign product = candidate
+                assign auto_used = auto_used | append: candidate_key
+                break
+              endunless
+            endfor
+          endif
+
+          assign name = block.settings.heading | default: product.title
+          assign desc = block.settings.text
+          if desc == blank and product != blank
+            assign desc = product.description | strip_html | strip_newlines | truncatewords: 22
+          endif
+          assign url = block.settings.link | default: product.url | default: routes.all_products_collection_url
+          assign image = block.settings.image | default: product.featured_image
+        -%}
+        <a
+          class="curated-tile"
+          href="{{ url }}"
+          {% if image != blank %}
+            data-gl-image="{{ image | image_url: width: 1600 }}"
+          {% endif %}
+          {{ block.shopify_attributes }}
+        >
+          <div class="curated-image-wrap">
+            {%- if image != blank -%}
+              {{
+                image
+                | image_url: width: 1600
+                | image_tag:
+                  widths: '500, 750, 1000, 1300, 1600',
+                  sizes: '(max-width: 1024px) 100vw, 50vw',
+                  alt: name,
+                  loading: 'lazy',
+                  class: 'curated-image'
+              }}
+            {%- else -%}
+              {%- assign placeholder_name = 'product-' | append: forloop.index -%}
+              {{ placeholder_name | placeholder_svg_tag: 'curated-image curated-placeholder' }}
+            {%- endif -%}
+          </div>
+
+          <div class="curated-overlay"></div>
+
+          <div class="curated-info">
+            <span class="curated-base">
+              <h3 class="curated-name">
+                {%- if name != blank -%}
+                  {{- name | escape -}}
+                {%- else -%}
+                  {{- 'sections.curated.placeholder_title' | t -}}
+                {%- endif -%}
+              </h3>
+
+              {%- if desc != blank -%}
+                <p class="curated-desc">{{ desc | escape }}</p>
+              {%- endif -%}
+
+              <span class="curated-foot">
+                {%- if product != blank -%}
+                  <span class="curated-price">{% render 'price', product: product %}</span>
+                {%- endif -%}
+                <span class="curated-go">
+                  <span class="curated-go-label">{{ 'sections.curated.shop_now' | t }}</span>
+                  <span class="curated-go-dot" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                  </span>
+                </span>
+              </span>
+            </span>
+          </div>
+        </a>
+      {%- endfor -%}
+    </div>
+  </curated-glow>
+
+  <script src="{{ 'curated-glow.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+
+{% stylesheet %}
+  curated-glow {
+    display: block;
+  }
+
+  .curated {
+    --cg-black: #111111;
+    --cg-white: #ffffff;
+    --cg-ease: cubic-bezier(0.19, 1, 0.22, 1);
+    width: 100%;
+    background: var(--cg-white);
+  }
+
+  .curated-row {
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: 80vh;
+  }
+
+  .curated-tile {
+    position: relative;
+    width: 50%;
+    height: 100%;
+    overflow: hidden;
+    display: block;
+    background: #dfe5e1;
+    isolation: isolate;
+  }
+
+  .curated-gl {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: none;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .curated.is-webgl .curated-gl {
+    display: block;
+  }
+
+  .curated.is-webgl .curated-tile {
+    z-index: 2;
+    background: transparent;
+  }
+
+  .curated.is-webgl .curated-image-wrap {
+    opacity: 0;
+  }
+
+  .curated-image-wrap {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .curated-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+  }
+
+  .curated-placeholder {
+    background:
+      linear-gradient(135deg, rgba(var(--white-rgb), 0.62) 0%, rgba(var(--white-rgb), 0) 48%),
+      linear-gradient(315deg, rgba(207, 195, 178, 0.26) 0%, rgba(207, 195, 178, 0) 46%),
+      #f6e9e6;
+    fill: rgba(118, 103, 83, 0.24);
+  }
+
+  .curated-overlay {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    z-index: 3;
+    width: 100%;
+    height: 72%;
+    background: linear-gradient(
+      to top,
+      rgba(var(--black-rgb), 0.88) 0%,
+      rgba(var(--black-rgb), 0.62) 30%,
+      rgba(var(--black-rgb), 0.24) 60%,
+      rgba(var(--black-rgb), 0) 100%
+    );
+    opacity: 1;
+    transition: opacity 480ms ease;
+    pointer-events: none;
+  }
+
+  .curated-tile:hover .curated-overlay {
+    opacity: 0.92;
+  }
+
+  .curated-info {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: flex-end;
+    padding: clamp(1.5rem, 2.6vw, 2.75rem);
+    color: var(--cg-white);
+    text-align: right;
+    pointer-events: none;
+  }
+
+  .curated-base {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-16);
+  }
+
+  .curated-name {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: calc(var(--display-48) * 0.8);
+    font-weight: var(--weight-regular);
+    line-height: 0.98;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  .curated-desc {
+    max-width: 24rem;
+    margin: 0 0 0 auto;
+    font-size: var(--text-16);
+    line-height: 1.55;
+    color: rgba(var(--white-rgb), 0.76);
+  }
+
+  .curated-foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-20);
+    margin-top: var(--space-8);
+  }
+
+  .curated-price {
+    font-family: var(--font-heading);
+    font-size: var(--text-24);
+    line-height: 1;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .curated-price del {
+    margin-right: 0.4em;
+    opacity: 0.55;
+    font-size: 0.7em;
+  }
+
+  .curated-price ins {
+    text-decoration: none;
+  }
+
+  .curated-price .unit-price {
+    display: block;
+    margin-top: var(--space-4);
+    font-size: var(--text-12);
+  }
+
+  .curated-go {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-16);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+  }
+
+  .curated-go-label {
+    opacity: 0;
+    transform: translateX(0.75rem);
+    transition:
+      opacity 420ms ease,
+      transform 560ms var(--cg-ease);
+  }
+
+  .curated-tile:hover .curated-go-label,
+  .curated-tile:focus-visible .curated-go-label {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .curated-go-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    flex-shrink: 0;
+    border: 0.0625rem solid rgba(var(--white-rgb), 0.5);
+    border-radius: 50%;
+    transition:
+      background-color 420ms ease,
+      border-color 420ms ease,
+      color 420ms ease;
+  }
+
+  .curated-tile:hover .curated-go-dot {
+    background: var(--cg-white);
+    border-color: var(--cg-white);
+    color: var(--cg-black);
+  }
+
+  .curated-go-dot svg {
+    transition: transform 560ms var(--cg-ease);
+  }
+
+  .curated-tile:hover .curated-go-dot svg {
+    transform: translateX(0.15rem);
+  }
+
+  .curated-tile::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: linear-gradient(to bottom, rgba(var(--white-rgb), 0) 45%, rgba(var(--black-rgb), 0.12) 100%);
+    pointer-events: none;
+    opacity: 1;
+    transition: opacity 450ms ease;
+  }
+
+  .curated-tile:hover::after {
+    opacity: 0;
+  }
+
+  @media (max-width: 1024px) {
+    .curated-row {
+      height: auto;
+      min-height: 0;
+      flex-direction: column;
+    }
+
+    .curated-tile {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1 / 1;
+    }
+
+    .curated-overlay {
+      height: 68%;
+      background: linear-gradient(
+        to top,
+        rgba(var(--black-rgb), 0.92) 0%,
+        rgba(var(--black-rgb), 0.7) 34%,
+        rgba(var(--black-rgb), 0.3) 64%,
+        rgba(var(--black-rgb), 0) 100%
+      );
+    }
+
+    .curated-base {
+      gap: var(--space-12);
+    }
+
+    .curated-go-label {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .curated-go-dot {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+
+    .curated-name {
+      font-size: var(--display-32);
+    }
+
+    .curated-price {
+      font-size: var(--text-20);
+    }
+
+    .curated-desc {
+      display: none;
+    }
+
+    .curated-foot {
+      gap: var(--space-16);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.curated.name",
+  "tag": "section",
+  "class": "curated-section",
+  "max_blocks": 2,
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.curated.settings.eyebrow",
+      "default": "Signature Duo"
+    },
+    {
+      "type": "textarea",
+      "id": "title",
+      "label": "t:sections.curated.settings.title",
+      "default": "Curated Glow"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:sections.curated.settings.description",
+      "default": "Handpicked essentials for a luminous, skin-first daily ritual."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tile",
+      "name": "t:sections.curated.blocks.tile.name",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "t:sections.curated.blocks.tile.settings.product",
+          "info": "t:sections.curated.blocks.tile.settings.product_info"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:sections.curated.blocks.tile.settings.image",
+          "info": "t:sections.curated.blocks.tile.settings.image_info"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:sections.curated.blocks.tile.settings.heading",
+          "info": "t:sections.curated.blocks.tile.settings.heading_info"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "t:sections.curated.blocks.tile.settings.text"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "t:sections.curated.blocks.tile.settings.link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.curated.presets.name",
+      "blocks": [
+        {
+          "type": "tile"
+        },
+        {
+          "type": "tile"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

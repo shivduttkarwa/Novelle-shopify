@@ -1,0 +1,479 @@
+{%- liquid
+  assign s = section.settings
+  assign before = s.before_image | default: s.after_image
+  assign before_mobile = s.before_image_mobile
+  assign after = s.after_image | default: s.before_image
+  assign after_mobile = s.after_image_mobile
+  if s.before_image == blank
+    assign before_mobile = s.after_image_mobile
+  endif
+  if s.after_image == blank
+    assign after_mobile = s.before_image_mobile
+  endif
+  assign start = s.start | at_least: 0 | at_most: 100
+  assign range_id = 'BeforeAfterRange-' | append: section.id
+  assign button_link = s.button_link | default: routes.all_products_collection_url
+-%}
+
+<before-after class="ba{% if s.desaturate %} ba--drained{% endif %}">
+  {%- if s.eyebrow != blank or s.title != blank or s.description != blank -%}
+    {%- render 'section-intro',
+      eyebrow: s.eyebrow,
+      title: s.title,
+      desc: s.description,
+      class: 'section-intro--flush',
+      reveal: 'static'
+    -%}
+  {%- endif -%}
+
+  <div
+    class="ba-frame reveal-js reveal--static-js"
+    style="--ba-pos: {{ start }}%;"
+    data-start="{{ start }}"
+  >
+    <div class="ba-layer ba-layer--after">
+      <picture class="ba-media">
+        {%- if after_mobile != blank -%}
+          <source
+            media="(max-width: 767.98px)"
+            srcset="{{ after_mobile | image_url: width: 750 }} 750w, {{ after_mobile | image_url: width: 1100 }} 1100w, {{ after_mobile | image_url: width: 1500 }} 1500w"
+            sizes="100vw"
+            width="{{ after_mobile.width }}"
+            height="{{ after_mobile.height }}"
+          >
+        {%- endif -%}
+        {%- if after != blank -%}
+          {{
+            after
+            | image_url: width: 3000
+            | image_tag: widths: '750, 1100, 1500, 1920, 2400, 3000', sizes: '100vw', alt: after.alt, loading: 'lazy'
+          }}
+        {%- else -%}
+          {{ 'lifestyle-2' | placeholder_svg_tag: 'ba-placeholder' }}
+        {%- endif -%}
+      </picture>
+      {%- if s.after_label != blank -%}
+        <span class="ba-tag ba-tag--after" aria-hidden="true">{{ s.after_label | escape }}</span>
+      {%- endif -%}
+    </div>
+
+    <div class="ba-layer ba-layer--before">
+      <picture class="ba-media">
+        {%- if before_mobile != blank -%}
+          <source
+            media="(max-width: 767.98px)"
+            srcset="{{ before_mobile | image_url: width: 750 }} 750w, {{ before_mobile | image_url: width: 1100 }} 1100w, {{ before_mobile | image_url: width: 1500 }} 1500w"
+            sizes="100vw"
+            width="{{ before_mobile.width }}"
+            height="{{ before_mobile.height }}"
+          >
+        {%- endif -%}
+        {%- if before != blank -%}
+          {{
+            before
+            | image_url: width: 3000
+            | image_tag: widths: '750, 1100, 1500, 1920, 2400, 3000', sizes: '100vw', alt: before.alt, loading: 'lazy'
+          }}
+        {%- else -%}
+          {{ 'lifestyle-1' | placeholder_svg_tag: 'ba-placeholder' }}
+        {%- endif -%}
+      </picture>
+      {%- if s.before_label != blank -%}
+        <span class="ba-tag ba-tag--before" aria-hidden="true">{{ s.before_label | escape }}</span>
+      {%- endif -%}
+    </div>
+
+    <div class="ba-divider" aria-hidden="true">
+      <span class="ba-handle">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+      </span>
+    </div>
+
+    {%- if s.overlay != blank or s.note != blank or s.button_label != blank -%}
+      <div class="ba-content">
+        {%- if s.overlay != blank -%}
+          <p class="ba-overlay">{{ s.overlay | escape | newline_to_br }}</p>
+        {%- endif -%}
+        {%- if s.note != blank -%}
+          <p class="ba-note">{{ s.note | escape }}</p>
+        {%- endif -%}
+        {%- if s.button_label != blank -%}
+          <a class="btn btn-black ba-btn" href="{{ button_link }}">{{ s.button_label | escape }}</a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    <label class="visually-hidden" for="{{ range_id }}">{{ 'sections.before_after.range_label' | t }}</label>
+    <input
+      class="ba-range"
+      id="{{ range_id }}"
+      type="range"
+      min="0"
+      max="100"
+      step="1"
+      value="{{ start | round }}"
+      data-ba-range
+    >
+  </div>
+</before-after>
+
+<script src="{{ 'before-after.js' | asset_url }}" type="module"></script>
+
+{% stylesheet %}
+  before-after {
+    display: block;
+  }
+
+  .ba {
+    position: relative;
+    padding: 0 0 var(--space-96);
+    overflow: hidden;
+  }
+
+  .ba-frame {
+    --ba-pos: 50%;
+    position: relative;
+    width: 100%;
+    height: 90vh;
+    min-height: 26rem;
+    line-height: 0;
+    isolation: isolate;
+    touch-action: pan-y;
+    cursor: ew-resize;
+    user-select: none;
+    background: var(--surface);
+  }
+
+  .ba-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ba-layer--after {
+    z-index: 1;
+  }
+
+  .ba-layer--before {
+    z-index: 2;
+    width: var(--ba-pos);
+    overflow: hidden;
+  }
+
+  .ba--drained .ba-layer--before img,
+  .ba--drained .ba-layer--before .ba-placeholder {
+    filter: grayscale(100%);
+  }
+
+  .ba-media,
+  .ba-media img,
+  .ba-media .ba-placeholder {
+    display: block;
+    height: 100%;
+  }
+
+  .ba-media {
+    width: var(--ba-w, 100vw);
+  }
+
+  .ba-media img,
+  .ba-media .ba-placeholder {
+    width: 100%;
+  }
+
+  .ba-media img {
+    object-fit: cover;
+    object-position: center;
+    pointer-events: none;
+  }
+
+  .ba-placeholder {
+    background: #f6e9e6;
+    fill: rgba(118, 103, 83, 0.24);
+  }
+
+  .ba-layer--before .ba-placeholder {
+    background: #e9dfd2;
+  }
+
+  .ba-tag {
+    position: absolute;
+    top: var(--space-24);
+    z-index: 3;
+    padding: 0.4375rem var(--space-16);
+    border: 0.0625rem solid rgba(var(--white-rgb), 0.4);
+    border-radius: 62.4375rem;
+    background: rgba(var(--ink-rgb), 0.58);
+    backdrop-filter: blur(0.375rem);
+    color: var(--on-dark-strong);
+    font-size: var(--text-10);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.16em;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  .ba-tag--before {
+    left: var(--space-24);
+  }
+
+  .ba-tag--after {
+    right: var(--space-24);
+  }
+
+  .ba-divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--ba-pos);
+    z-index: 4;
+    width: 0.3125rem;
+    transform: translateX(-50%);
+    background: var(--surface);
+    box-shadow: 0 0 1.25rem rgba(var(--ink-rgb), 0.35);
+    pointer-events: none;
+  }
+
+  .ba-handle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.0625rem;
+    width: 3.25rem;
+    height: 3.25rem;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: 0 0.5rem 1.5rem rgba(var(--ink-rgb), 0.28);
+    color: var(--text);
+  }
+
+  .ba-content {
+    position: absolute;
+    left: 50%;
+    bottom: var(--space-64);
+    z-index: 5;
+    width: min(90%, 46rem);
+    transform: translateX(-50%);
+    text-align: center;
+    line-height: normal;
+    pointer-events: none;
+  }
+
+  .ba-overlay {
+    margin: 0;
+    color: var(--on-dark-strong);
+    font-family: var(--font-heading);
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: var(--weight-semibold);
+    line-height: 1.08;
+    text-shadow: 0 0.125rem 1.5rem rgba(var(--ink-rgb), 0.45);
+  }
+
+  .ba-note {
+    margin: var(--space-16) 0 0;
+    color: rgba(var(--white-rgb), 0.82);
+    font-size: var(--text-16);
+    line-height: 1.6;
+    text-shadow: 0 0.125rem 1rem rgba(var(--ink-rgb), 0.45);
+  }
+
+  .ba-btn {
+    margin-top: var(--space-32);
+    pointer-events: auto;
+  }
+
+  .ba-range {
+    position: absolute;
+    inset: auto 0 0 0;
+    z-index: 6;
+    width: 100%;
+    height: 0.0625rem;
+    margin: 0;
+    opacity: 0;
+    cursor: ew-resize;
+  }
+
+  .ba-range:focus-visible {
+    height: 100%;
+    opacity: 1;
+    outline: 0.125rem solid var(--accent);
+    outline-offset: -0.25rem;
+  }
+
+  @media (max-width: 991.98px) {
+    .ba {
+      padding-bottom: var(--space-64);
+    }
+
+    .ba-frame {
+      height: 90vh;
+      min-height: 22rem;
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    .ba-frame {
+      height: 90vh;
+      cursor: default;
+    }
+
+    .ba-tag {
+      top: var(--space-16);
+      padding: 0.375rem var(--space-12);
+    }
+
+    .ba-tag--before {
+      left: var(--space-16);
+    }
+
+    .ba-tag--after {
+      right: var(--space-16);
+    }
+
+    .ba-handle {
+      width: 2.75rem;
+      height: 2.75rem;
+    }
+
+    .ba-note {
+      font-size: 0.875rem;
+    }
+
+    .ba-content {
+      bottom: var(--space-40);
+    }
+
+    .ba-content .ba-btn {
+      width: auto;
+      margin-top: var(--space-24);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.before_after.name",
+  "tag": "section",
+  "class": "before-after-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.before_after.settings.eyebrow",
+      "default": "Real Results"
+    },
+    {
+      "type": "textarea",
+      "id": "title",
+      "label": "t:sections.before_after.settings.title",
+      "default": "See the difference"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:sections.before_after.settings.description",
+      "default": "Drag the slider to compare eight weeks of the ritual."
+    },
+    {
+      "type": "header",
+      "content": "t:sections.before_after.headers.before"
+    },
+    {
+      "type": "image_picker",
+      "id": "before_image",
+      "label": "t:sections.before_after.settings.before_image",
+      "info": "t:sections.before_after.settings.image_info"
+    },
+    {
+      "type": "image_picker",
+      "id": "before_image_mobile",
+      "label": "t:sections.before_after.settings.before_image_mobile"
+    },
+    {
+      "type": "text",
+      "id": "before_label",
+      "label": "t:sections.before_after.settings.before_label",
+      "default": "Before"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.before_after.headers.after"
+    },
+    {
+      "type": "image_picker",
+      "id": "after_image",
+      "label": "t:sections.before_after.settings.after_image"
+    },
+    {
+      "type": "image_picker",
+      "id": "after_image_mobile",
+      "label": "t:sections.before_after.settings.after_image_mobile"
+    },
+    {
+      "type": "text",
+      "id": "after_label",
+      "label": "t:sections.before_after.settings.after_label",
+      "default": "After"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.before_after.headers.overlay"
+    },
+    {
+      "type": "textarea",
+      "id": "overlay",
+      "label": "t:sections.before_after.settings.overlay",
+      "default": "Eight weeks of glow"
+    },
+    {
+      "type": "text",
+      "id": "note",
+      "label": "t:sections.before_after.settings.note"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:sections.before_after.settings.button_label",
+      "default": "Shop the Ritual"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "t:sections.before_after.settings.button_link",
+      "info": "t:sections.before_after.settings.button_link_info"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.before_after.headers.slider"
+    },
+    {
+      "type": "range",
+      "id": "start",
+      "label": "t:sections.before_after.settings.start",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 50
+    },
+    {
+      "type": "checkbox",
+      "id": "desaturate",
+      "label": "t:sections.before_after.settings.desaturate",
+      "default": false
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.before_after.presets.name"
+    }
+  ]
+}
+{% endschema %}

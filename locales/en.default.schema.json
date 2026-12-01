@@ -12,6 +12,8 @@
         "background": "Background",
         "surface": "Card background",
         "text": "Text",
+        "heading": "Section headings",
+        "heading_info": "Section titles, their small labels, and descriptions",
         "muted": "Secondary text",
         "accent": "Accent",
         "on_accent": "Text on accent",
@@ -22,7 +24,11 @@
         "dark_background": "Background",
         "dark_text": "Text",
         "sale_badge_background": "Sale badge background",
-        "sale_badge_text": "Sale badge text"
+        "sale_badge_text": "Sale badge text",
+        "low_stock_badge_background": "Low stock badge background",
+        "low_stock_badge_text": "Low stock badge text",
+        "sold_out_badge_background": "Sold out badge background",
+        "sold_out_badge_text": "Sold out badge text"
       }
     },
     "typography": {
@@ -59,6 +65,27 @@
         "facebook": "Facebook",
         "x": "X",
         "youtube": "YouTube"
+      }
+    },
+    "badges": {
+      "name": "Product badges",
+      "settings": {
+        "info": "Badges show in a fixed order of strength: Sold out, Sale, Low stock, Bestseller, New. Add a product tag like badge:Award winner to show your own badge first, or badge:hide to show none.",
+        "max": "Badges per product",
+        "show_sold_out": "Show sold out badge",
+        "show_sale": "Show sale badge",
+        "sale_percent": "Show the discount percentage",
+        "sale_min_percent": "Minimum discount for a percentage",
+        "sale_min_percent_info": "Smaller discounts show the word Sale instead",
+        "sale_collection": "Sale badge link",
+        "show_low_stock": "Show low stock badge",
+        "low_stock_threshold": "Low stock at",
+        "low_stock_threshold_info": "Units left, for products whose inventory Shopify tracks",
+        "bestseller_collection": "Bestsellers collection",
+        "bestseller_collection_info": "Products in this collection get a Bestseller badge that links to it",
+        "show_new": "Show new badge",
+        "new_days": "New for",
+        "new_collection": "New badge link"
       }
     }
   },
@@ -99,6 +126,125 @@
     "predictive_search": {
       "name": "Predictive search"
     },
+    "hero": {
+      "name": "Hero slideshow",
+      "headers": {
+        "rail": "Category rail",
+        "buttons": "Buttons"
+      },
+      "settings": {
+        "rail_info": "Three labels under the large word. Each one moves the slideshow to the slide in the same position.",
+        "subtitle_1": "Left label",
+        "subtitle_2": "Center label",
+        "subtitle_3": "Right label",
+        "button_2_style": "Second button style",
+        "button_2_style_info": "Applies to the second button on every slide",
+        "static_button_label": "Fixed button label",
+        "static_button_label_info": "Stays the same on every slide. Leave empty to hide it.",
+        "static_button_link": "Fixed button link",
+        "static_button_style": "Fixed button style"
+      },
+      "options": {
+        "white_outline": "Outline",
+        "solid_white": "Solid white",
+        "dark": "Dark",
+        "accent": "Accent"
+      },
+      "blocks": {
+        "slide": {
+          "name": "Slide",
+          "settings": {
+            "image": "Image",
+            "image_info": "1920 x 1080px .jpg recommended",
+            "mobile_image": "Mobile image",
+            "mobile_image_info": "Shown on screens narrower than 768px. 750 x 1334px .jpg recommended.",
+            "label": "Label",
+            "label_info": "One short word shown large above the rail, like Glow or Protect",
+            "product": "Product",
+            "product_info": "Fills the heading, text, and button link when they are left empty",
+            "heading": "Heading",
+            "text": "Text",
+            "button_label": "Button label",
+            "button_link": "Button link",
+            "button_link_info": "Leave empty to link to the product, or to all products",
+            "button_2_label": "Second button label",
+            "button_2_label_info": "Leave empty to show one button",
+            "button_2_link": "Second button link"
+          }
+        }
+      },
+      "presets": {
+        "name": "Hero slideshow"
+      }
+    },
+    "shop_by_category": {
+      "name": "Shop by category",
+      "settings": {
+        "eyebrow": "Eyebrow",
+        "title": "Heading",
+        "description": "Description",
+        "collections": "Collections",
+        "collections_info": "Leave empty to show your six largest collections, those with an image first"
+      },
+      "presets": {
+        "name": "Shop by category"
+      }
+    },
+    "editorial": {
+      "name": "Editorial slideshow",
+      "settings": {
+        "eyebrow": "Eyebrow",
+        "title": "Heading",
+        "description": "Description",
+        "button_label": "Button label",
+        "button_label_info": "Used on slides without a product",
+        "product_button_label": "Product button label",
+        "product_button_label_info": "Used on slides that feature a product"
+      },
+      "blocks": {
+        "slide": {
+          "name": "Slide",
+          "settings": {
+            "image": "Image",
+            "image_info": "1360 x 1580px .jpg recommended. Leave empty to use the product image.",
+            "product": "Product",
+            "product_info": "Shows the product name and price on the card, and fills the text, image, and link when they are empty",
+            "text": "Text",
+            "link": "Link",
+            "link_info": "Leave empty to link to the product, or to all products"
+          }
+        }
+      },
+      "presets": {
+        "name": "Editorial slideshow"
+      }
+    },
+    "curated": {
+      "name": "Curated glow",
+      "settings": {
+        "eyebrow": "Eyebrow",
+        "title": "Heading",
+        "description": "Description"
+      },
+      "blocks": {
+        "tile": {
+          "name": "Product panel",
+          "settings": {
+            "product": "Product",
+            "product_info": "Leave the product and heading empty to show one of your products automatically",
+            "image": "Image",
+            "image_info": "1600 x 1800px .jpg recommended. Leave empty to use the product image.",
+            "heading": "Heading",
+            "heading_info": "Leave empty to use the product title",
+            "text": "Text",
+            "link": "Link"
+          }
+        }
+      },
+      "presets": {
+        "name": "Curated glow"
+      }
+    },
     "footer": {
       "name": "Footer",
       "headers": {
@@ -137,6 +283,355 @@
         "show_payment_icons": "Show payment icons",
         "color_background": "Background",
         "color_text": "Text"
+      }
+    },
+    "bestsellers": {
+      "name": "Shop bestsellers",
+      "settings": {
+        "eyebrow": "Eyebrow",
+        "title": "Heading",
+        "description": "Description",
+        "collection": "Collection",
+        "collection_info": "Leave empty to use the bestsellers collection from Product badges, or all products",
+        "products_to_show": "Products to show"
+      },
+      "presets": {
+        "name": "Shop bestsellers"
+      }
+    },
+    "eos": {
+      "name": "End of season sale",
+      "headers": {
+        "tiers": "Discount tiers",
+        "button": "Button",
+        "media": "Media",
+        "ticker": "Sale ticker"
+      },
+      "settings": {
+        "eyebrow": "Eyebrow",
+        "title_line_1": "Heading",
+        "title_line_2": "Second heading line",
+        "tiers_info": "Shown as text only. Set up the discounts themselves in Shopify admin under Discounts.",
+        "tier_1_value": "Small tier discount",
+        "tier_1_text": "Small tier text",
+        "tier_2_value": "Middle tier discount",
+        "tier_2_text": "Middle tier text",
+        "tier_3_value": "Top tier discount",
+        "tier_3_text": "Top tier text",
+        "tier_3_tag": "Top tier tag",
+        "button_label": "Button label",
+        "button_link": "Button link",
+        "note": "Note",
+        "video": "Video",
+        "image": "Image",
+        "image_info": "Shows when no video is selected, and while the video loads",
+        "sticker_text": "Sticker text",
+        "sticker_core": "Sticker center",
+        "show_ticker": "Show sale ticker",
+        "ticker_collection": "Ticker collection",
+        "ticker_collection_info": "Products on sale in this collection scroll under the panel. Leave empty to find sale products across the store."
+      },
+      "presets": {
+        "name": "End of season sale"
+      }
+    },
+    "fullcta": {
+      "name": "Fullscreen call to action",
+      "settings": {
+        "image": "Image",
+        "image_info": "2560 x 1440px .jpg recommended",
+        "mobile_image": "Mobile image",
+        "label": "Eyebrow",
+        "heading_start": "Heading",
+        "heading_emphasis": "Heading, italic part",
+        "heading_emphasis_info": "Shown in italics between the heading and its ending",
+        "heading_end": "Heading ending",
+        "button_label": "Button label",
+        "button_link": "Button link",
+        "button_2_label": "Second button label",
+        "button_2_link": "Second button link"
+      },
+      "blocks": {
+        "hotspot": {
+          "name": "Hotspot",
+          "settings": {
+            "product": "Product",
+            "horizontal": "Horizontal position",
+            "vertical": "Vertical position"
+          }
+        }
+      },
+      "presets": {
+        "name": "Fullscreen call to action"
+      }
+    },
+    "latest": {
+      "name": "Latest products",
+      "settings": {
+        "eyebrow": "Eyebrow",
+        "title": "Heading",
+        "description": "Description",
+        "collection": "Collection",
+        "collection_info": "Leave empty to show your newest products",
+        "products_to_show": "Products to show",
+        "button_label": "Button label",
+        "button_link": "Button link",
+        "button_link_info": "Leave empty to link to the collection, or to all products"
+      },
+      "presets": {
+        "name": "Latest products"
+      }
+    },
+    "ritual": {
+      "name": "The ritual",
+      "headers": {
+        "bundle": "Complete ritual button"
+      },
+      "settings": {
+        "eyebrow": "Eyebrow",
+        "heading": "Heading",
+        "description": "Description",
+        "bundle_product": "Ritual set product",
+        "bundle_product_info": "Shows a button for the set. Pick a product for each step to show how much the set saves.",
+        "bundle_label": "Button label",
+        "bundle_link": "Button link",
+        "bundle_link_info": "Leave empty to link to the set product"
+      },
+      "blocks": {
+        "step": {
+          "name": "Step",
+          "settings": {
+            "title": "Heading",
+            "title_info": "The first word shows large and the rest in italics below it",
+            "text": "Text",
+            "image": "Image",
+            "icon": "Icon",
+            "product": "Product",
+            "product_info": "Counts toward the saving shown on the ritual set button"
+          }
+        }
+      },
+      "icons": {
+        "droplet": "Water droplet",
+        "mist": "Facial mist",
+        "dropper": "Serum dropper",
+        "balm": "Balm jar",
+        "chamomile": "Chamomile",
+        "rose": "Rose",
+        "jasmine": "Jasmine",
+        "lotus": "Lotus",
+        "lavender": "Lavender",
+        "eucalyptus": "Eucalyptus",
+        "magnolia": "Magnolia",
+        "aloe": "Aloe"
+      },
+      "presets": {
+        "name": "The ritual"
+      }
+    },
+    "concerns": {
+      "name": "Shop by concern",
+      "settings": {
+        "eyebrow": "Eyebrow",
+        "title": "Heading",
+        "description": "Description",
+        "link_text": "Link label",
+        "link": "Link",
+        "link_info": "Leave empty to link to all products",
+        "card_link_text": "Card link label"
+      },
+      "blocks": {
+        "concern": {
+          "name": "Concern",
+          "settings": {
+            "icon": "Icon",
+            "label": "Label",
+            "heading": "Heading",
+            "text": "Text",
+            "image_1": "First image",
+            "image_2": "Second image",
+            "link": "Link",
+            "link_info": "Leave empty to use the section link"
+          }
+        }
+      },
+      "icons": {
+        "sun": "Sun",
+        "drop": "Drop",
+        "sparkles": "Sparkles",
+        "lightbulb": "Lightbulb",
+        "magnifier": "Magnifying glass",
+        "video": "Video camera"
+      },
+      "presets": {
+        "name": "Shop by concern"
+      }
+    },
+    "testimonials": {
+      "name": "Testimonials",
+      "settings": {
+        "eyebrow": "Eyebrow",
+        "title": "Heading",
+        "product_label": "Product label"
+      },
+      "blocks": {
+        "testimonial": {
+          "name": "Testimonial",
+          "settings": {
+            "quote": "Quote",
+            "name": "Name",
+            "place": "Place",
+            "image": "Photo",
+            "image_info": "Shows in the card and as a floating bubble on wide screens",
+            "rating": "Star rating",
+            "product": "Product"
+          }
+        }
+      },
+      "presets": {
+        "name": "Testimonials"
+      }
+    },
+    "spotlight": {
+      "name": "Product spotlight",
+      "settings": {
+        "eyebrow": "Eyebrow",
+        "title": "Heading",
+        "description": "Description",
+        "watermark": "Panel image",
+        "watermark_info": "Shown faintly on the colored panel, such as a reversed logo. Leave empty to hide it.",
+        "panel_from": "Panel start color",
+        "panel_info": "Leave empty to use the accent colors from Theme settings",
+        "panel_to": "Panel end color",
+        "autoplay": "Auto-rotate slides",
+        "autoplay_delay": "Change slides every"
+      },
+      "blocks": {
+        "slide": {
+          "name": "Product",
+          "headers": {
+            "benefits": "Benefits",
+            "stat": "Rating ring"
+          },
+          "settings": {
+            "product": "Product",
+            "product_info": "Leave empty to fill with the next product from your store",
+            "figure_image": "Foreground image",
+            "figure_image_info": "Sits over the panel. A transparent .png shows as a cutout. Leave empty to use the featured image.",
+            "cover_image": "Background image",
+            "cover_image_info": "Leave empty to use the second product image",
+            "mobile_cover_image": "Mobile background image",
+            "category": "Category",
+            "category_info": "Leave empty to use the product type",
+            "benefit_1_label": "First benefit",
+            "benefit_1_icon": "First benefit icon",
+            "benefit_2_label": "Second benefit",
+            "benefit_2_icon": "Second benefit icon",
+            "benefit_3_label": "Third benefit",
+            "benefit_3_icon": "Third benefit icon",
+            "benefit_4_label": "Fourth benefit",
+            "benefit_4_icon": "Fourth benefit icon",
+            "stat_percent": "Rating percentage",
+            "stat_percent_info": "Shown when the product has no reviews. Set to 0 to hide the ring.",
+            "stat_label": "Rating label"
+          }
+        }
+      },
+      "icons": {
+        "leaf": "Leaf",
+        "drop": "Drop",
+        "no_flask": "No chemicals",
+        "recycle": "Recycle",
+        "feather": "Feather",
+        "sprout": "Sprout",
+        "shield": "Shield",
+        "sparkle": "Sparkle",
+        "sun": "Sun",
+        "heart": "Heart"
+      },
+      "presets": {
+        "name": "Product spotlight"
+      }
+    },
+    "before_after": {
+      "name": "Before and after",
+      "headers": {
+        "before": "Before",
+        "after": "After",
+        "overlay": "Overlay",
+        "slider": "Divider"
+      },
+      "settings": {
+        "eyebrow": "Eyebrow",
+        "title": "Heading",
+        "description": "Description",
+        "before_image": "Before image",
+        "image_info": "With one image, it shows on both sides. Turn on black and white to tell them apart.",
+        "before_image_mobile": "Before mobile image",
+        "before_label": "Before label",
+        "after_image": "After image",
+        "after_image_mobile": "After mobile image",
+        "after_label": "After label",
+        "overlay": "Overlay heading",
+        "note": "Overlay text",
+        "button_label": "Button label",
+        "button_link": "Button link",
+        "button_link_info": "Leave empty to link to all products",
+        "start": "Divider start position",
+        "desaturate": "Show the before image in black and white"
+      },
+      "presets": {
+        "name": "Before and after"
+      }
+    },
+    "manifest": {
+      "name": "Manifest",
+      "headers": {
+        "intro": "Intro text",
+        "heading": "Heading"
+      },
+      "settings": {
+        "image": "Image",
+        "image_mobile": "Mobile image",
+        "kicker_1": "Intro line",
+        "kicker_2": "Second intro line",
+        "kicker_3": "Third intro line",
+        "title_1": "Heading",
+        "title_2": "Second heading line",
+        "title_3": "Third heading line"
+      },
+      "presets": {
+        "name": "Manifest"
+      }
+    },
+    "collection": {
+      "name": "Collection",
+      "headers": {
+        "banner": "Banner",
+        "products": "Products",
+        "filters": "Filters"
+      },
+      "settings": {
+        "image": "Banner image",
+        "image_info": "Used when the collection has no image of its own",
+        "mobile_image": "Mobile banner image",
+        "eyebrow": "Eyebrow",
+        "all_heading": "All products heading",
+        "all_heading_info": "Shown on the all products page. Other collections show their own name.",
+        "description": "Description",
+        "description_info": "Shown when the collection has no description of its own",
+        "products_per_page": "Products per page",
+        "columns": "Desktop layout",
+        "columns_options": {
+          "two": "Two columns",
+          "three": "Three columns",
+          "four": "Four columns",
+          "five": "Five columns",
+          "list": "List"
+        },
+        "show_layout_switch": "Show layout switcher",
+        "categories_menu": "Categories menu",
+        "categories_menu_info": "Leave empty to list every collection that has products. Add or remove filters in the Search and Discovery app."
       }
     }
   },

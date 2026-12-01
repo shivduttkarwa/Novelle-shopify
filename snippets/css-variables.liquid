@@ -28,6 +28,7 @@
     --font-body: {{ body_font.family }}, {{ body_font.fallback_families }};
 
     --ink-rgb: {{ settings.color_text.red }}, {{ settings.color_text.green }}, {{ settings.color_text.blue }};
+    --heading-rgb: {{ settings.color_heading.red }}, {{ settings.color_heading.green }}, {{ settings.color_heading.blue }};
     --cream-rgb: {{ settings.color_background.red }}, {{ settings.color_background.green }}, {{ settings.color_background.blue }};
     --white-rgb: {{ settings.color_dark_text.red }}, {{ settings.color_dark_text.green }}, {{ settings.color_dark_text.blue }};
     --muted-rgb: {{ settings.color_muted.red }}, {{ settings.color_muted.green }}, {{ settings.color_muted.blue }};
@@ -41,5 +42,9 @@
     --on-accent: {{ settings.color_on_accent }};
     --badge-sale-bg: {{ settings.color_sale_badge_background }};
     --badge-sale-color: {{ settings.color_sale_badge_text }};
+    --badge-stock-bg: {{ settings.color_low_stock_badge_background }};
+    --badge-stock-color: {{ settings.color_low_stock_badge_text }};
+    --badge-muted-bg: {{ settings.color_sold_out_badge_background }};
+    --badge-muted-color: {{ settings.color_sold_out_badge_text }};
   }
 {% endstyle %}

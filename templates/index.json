@@ -8,6 +8,488 @@
  * ------------------------------------------------------------
  */
 {
-  "sections": {},
-  "order": []
+  "sections": {
+    "hero": {
+      "type": "hero-slideshow",
+      "blocks": {
+        "slide_glow": {
+          "type": "slide",
+          "settings": {
+            "label": "Glow",
+            "heading": "Radiance Serum",
+            "text": "A featherlight botanical serum that leaves skin luminous from the very first drop.",
+            "button_label": "Shop Now"
+          }
+        },
+        "slide_hydrate": {
+          "type": "slide",
+          "settings": {
+            "label": "Hydrate",
+            "heading": "Hydra Veil Cream",
+            "text": "Deep, weightless moisture that holds all day and softens the look of fine lines.",
+            "button_label": "Shop Now"
+          }
+        },
+        "slide_nourish": {
+          "type": "slide",
+          "settings": {
+            "label": "Nourish",
+            "heading": "Nourish Body Oil",
+            "text": "Cold-pressed botanicals that sink in fast and leave a soft, lasting glow.",
+            "button_label": "Shop Now"
+          }
+        },
+        "slide_protect": {
+          "type": "slide",
+          "settings": {
+            "label": "Protect",
+            "heading": "Daily Shield SPF",
+            "text": "Invisible broad-spectrum protection that sits beautifully under makeup.",
+            "button_label": "Shop Now"
+          }
+        },
+        "slide_renew": {
+          "type": "slide",
+          "settings": {
+            "label": "Renew",
+            "heading": "Renewal Night Balm",
+            "text": "An overnight treatment that restores softness and bounce while you sleep.",
+            "button_label": "Shop Now"
+          }
+        }
+      },
+      "block_order": [
+        "slide_glow",
+        "slide_hydrate",
+        "slide_nourish",
+        "slide_protect",
+        "slide_renew"
+      ],
+      "settings": {
+        "subtitle_1": "Skincare",
+        "subtitle_2": "Cosmetics",
+        "subtitle_3": "Beauty",
+        "button_2_style": "white-outline",
+        "static_button_style": "white-outline"
+      }
+    },
+    "shop_by_category": {
+      "type": "shop-by-category",
+      "settings": {
+        "eyebrow": "Shop by category",
+        "title": "Find your ritual",
+        "description": "Six ways into the collection — from first cleanse to final glow."
+      }
+    },
+    "editorial_slideshow": {
+      "type": "editorial-slideshow",
+      "blocks": {
+        "edit_slide_1": {
+          "type": "slide",
+          "settings": {
+            "text": "Botanical skincare rituals designed for luminous skin, soft texture, and everyday radiance."
+          }
+        },
+        "edit_slide_2": {
+          "type": "slide",
+          "settings": {
+            "text": "Clean formulas, soft botanicals, and refined essentials for a calm beauty routine."
+          }
+        },
+        "edit_slide_3": {
+          "type": "slide",
+          "settings": {
+            "text": "A curated edit of everyday glow products made for modern skincare rituals."
+          }
+        },
+        "edit_slide_4": {
+          "type": "slide",
+          "settings": {
+            "text": "Soft hydration, botanical balance, and skin-first essentials for natural radiance."
+          }
+        }
+      },
+      "block_order": [
+        "edit_slide_1",
+        "edit_slide_2",
+        "edit_slide_3",
+        "edit_slide_4"
+      ],
+      "settings": {
+        "eyebrow": "Editorial Collection",
+        "title": "The Edit",
+        "description": "Curated botanicals and skin-first formulas for luminous, everyday beauty.",
+        "button_label": "Shop All",
+        "product_button_label": "Shop Now"
+      }
+    },
+    "curated_glow": {
+      "type": "curated-glow",
+      "blocks": {
+        "curated_tile_1": {
+          "type": "tile",
+          "settings": {}
+        },
+        "curated_tile_2": {
+          "type": "tile",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "curated_tile_1",
+        "curated_tile_2"
+      ],
+      "settings": {
+        "eyebrow": "Signature Duo",
+        "title": "Curated Glow",
+        "description": "Handpicked essentials for a luminous, skin-first daily ritual."
+      }
+    },
+    "shop_bestsellers": {
+      "type": "shop-bestsellers",
+      "settings": {
+        "eyebrow": "Customer Favourites",
+        "title": "Shop Bestsellers",
+        "description": "Our most-loved formulas, trusted by thousands worldwide.",
+        "products_to_show": 10
+      }
+    },
+    "end_of_season_sale": {
+      "type": "end-of-season-sale",
+      "settings": {
+        "eyebrow": "Limited Time — End of Season Sale",
+        "title_line_1": "End of the",
+        "title_line_2": "Season Sale!",
+        "tier_1_value": "20%",
+        "tier_1_text": "1–2 items",
+        "tier_2_value": "30%",
+        "tier_2_text": "3 items",
+        "tier_3_value": "40%",
+        "tier_3_text": "4+ items",
+        "tier_3_tag": "Best value",
+        "button_label": "Shop the Sale",
+        "note": "On sale items · while stocks last",
+        "sticker_text": "More Items · More Savings · Up to 40% Off ·",
+        "sticker_core": "−40%",
+        "show_ticker": true
+      }
+    },
+    "full_screen_cta": {
+      "type": "full-screen-cta",
+      "blocks": {
+        "hotspot_1": {
+          "type": "hotspot",
+          "settings": {
+            "horizontal": 11,
+            "vertical": 30
+          }
+        },
+        "hotspot_2": {
+          "type": "hotspot",
+          "settings": {
+            "horizontal": 31,
+            "vertical": 30
+          }
+        },
+        "hotspot_3": {
+          "type": "hotspot",
+          "settings": {
+            "horizontal": 50,
+            "vertical": 32
+          }
+        },
+        "hotspot_4": {
+          "type": "hotspot",
+          "settings": {
+            "horizontal": 70,
+            "vertical": 30
+          }
+        },
+        "hotspot_5": {
+          "type": "hotspot",
+          "settings": {
+            "horizontal": 89,
+            "vertical": 30
+          }
+        }
+      },
+      "block_order": [
+        "hotspot_1",
+        "hotspot_2",
+        "hotspot_3",
+        "hotspot_4",
+        "hotspot_5"
+      ],
+      "settings": {
+        "heading_start": "For",
+        "heading_emphasis": "every",
+        "heading_end": "skin.",
+        "button_label": "Shop All Products"
+      }
+    },
+    "latest_products": {
+      "type": "latest-products",
+      "settings": {
+        "eyebrow": "Just Arrived",
+        "title": "Latest Products",
+        "description": "Freshly launched formulas and seasonal essentials selected for your next skin ritual.",
+        "products_to_show": 10,
+        "button_label": "View all"
+      }
+    },
+    "the_ritual": {
+      "type": "the-ritual",
+      "blocks": {
+        "ritual_step_1": {
+          "type": "step",
+          "settings": {
+            "title": "Cleanse",
+            "text": "Begin with pure intention. Our gentle botanical cleansers dissolve impurities without stripping the skin’s natural balance, leaving a fresh, receptive canvas.",
+            "icon": "droplet"
+          }
+        },
+        "ritual_step_2": {
+          "type": "step",
+          "settings": {
+            "title": "Tone & Prep",
+            "text": "Restore skin’s equilibrium. Botanical tonics and essence waters refine pores, balance pH, and prime skin to absorb every active that follows.",
+            "icon": "mist"
+          }
+        },
+        "ritual_step_3": {
+          "type": "step",
+          "settings": {
+            "title": "Treat & Correct",
+            "text": "Targeted actives where they matter most. Concentrated serums address luminosity, firmness, and even tone at the cellular level.",
+            "icon": "dropper"
+          }
+        },
+        "ritual_step_4": {
+          "type": "step",
+          "settings": {
+            "title": "Restore & Protect",
+            "text": "Seal the ritual with nourishment. Rich creams and facial oils lock in actives, rebuild the moisture barrier, and leave skin visibly calm, plump, and glowing.",
+            "icon": "balm"
+          }
+        }
+      },
+      "block_order": [
+        "ritual_step_1",
+        "ritual_step_2",
+        "ritual_step_3",
+        "ritual_step_4"
+      ],
+      "settings": {
+        "eyebrow": "The Ritual",
+        "heading": "your daily skin ritual",
+        "description": "Four intentional steps, one luminous result. A complete routine designed around the skin you have.",
+        "bundle_label": "Buy Complete Ritual"
+      }
+    },
+    "shop_by_concern": {
+      "type": "shop-by-concern",
+      "blocks": {
+        "concern_1": {
+          "type": "concern",
+          "settings": {
+            "icon": "facial",
+            "label": "Brighten",
+            "heading": "Dullness & uneven tone",
+            "text": "Vitamin C, gentle acids and niacinamide to wake up tired skin and even out what the mirror keeps showing you."
+          }
+        },
+        "concern_2": {
+          "type": "concern",
+          "settings": {
+            "icon": "ritual",
+            "label": "Hydrate",
+            "heading": "Dryness & tightness",
+            "text": "Barrier-first hydration — ceramides, squalane and humectants that hold water in instead of sitting on top."
+          }
+        },
+        "concern_3": {
+          "type": "concern",
+          "settings": {
+            "icon": "bridal",
+            "label": "Smooth",
+            "heading": "Fine lines & firmness",
+            "text": "Retinol and peptides worked into a routine your skin can actually keep up with, night after night."
+          }
+        }
+      },
+      "block_order": [
+        "concern_1",
+        "concern_2",
+        "concern_3"
+      ],
+      "settings": {
+        "eyebrow": "Skin Goals",
+        "title": "What is your skin asking for?",
+        "description": "Start from the thing that bothers you most — we will take it from there.",
+        "link_text": "Shop everything",
+        "card_link_text": "Shop this concern"
+      }
+    },
+    "testimonials": {
+      "type": "testimonials",
+      "blocks": {
+        "testimonial_1": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "My skin has never looked calmer. Three products, one routine, and the change was obvious within a fortnight.",
+            "name": "Charlotte B.",
+            "place": "London, UK",
+            "rating": 5
+          }
+        },
+        "testimonial_2": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "The barrier balm rescued me after months of over-exfoliating. Nothing else came close.",
+            "name": "Isla M.",
+            "place": "Sydney, Australia",
+            "rating": 5
+          }
+        },
+        "testimonial_3": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "Clean formulas that actually perform. The texture is beautiful and nothing has ever irritated me.",
+            "name": "Layla H.",
+            "place": "Dubai, UAE",
+            "rating": 5
+          }
+        },
+        "testimonial_4": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "I have reordered the glow serum three times now. It sits perfectly under makeup.",
+            "name": "Emma T.",
+            "place": "Toronto, Canada",
+            "rating": 5
+          }
+        },
+        "testimonial_5": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "Customer care helped me build a routine over chat in minutes. Genuinely thoughtful service.",
+            "name": "Sophie W.",
+            "place": "Auckland, New Zealand",
+            "rating": 5
+          }
+        },
+        "testimonial_6": {
+          "type": "testimonial",
+          "settings": {
+            "quote": "The cleansing oil is a permanent fixture now — it never strips and my skin feels soft, not tight.",
+            "name": "Ava K.",
+            "place": "New York, USA",
+            "rating": 5
+          }
+        }
+      },
+      "block_order": [
+        "testimonial_1",
+        "testimonial_2",
+        "testimonial_3",
+        "testimonial_4",
+        "testimonial_5",
+        "testimonial_6"
+      ],
+      "settings": {
+        "eyebrow": "Customer Stories",
+        "title": "Loved by real skin",
+        "product_label": "Reviewed in this story"
+      }
+    },
+    "product_spotlight": {
+      "type": "product-spotlight",
+      "blocks": {
+        "slide_1": {
+          "type": "slide",
+          "settings": {
+            "stat_percent": 96,
+            "stat_label": "Would recommend"
+          }
+        },
+        "slide_2": {
+          "type": "slide",
+          "settings": {
+            "stat_percent": 96,
+            "stat_label": "Would recommend"
+          }
+        },
+        "slide_3": {
+          "type": "slide",
+          "settings": {
+            "stat_percent": 96,
+            "stat_label": "Would recommend"
+          }
+        },
+        "slide_4": {
+          "type": "slide",
+          "settings": {
+            "stat_percent": 96,
+            "stat_label": "Would recommend"
+          }
+        }
+      },
+      "block_order": [
+        "slide_1",
+        "slide_2",
+        "slide_3",
+        "slide_4"
+      ],
+      "settings": {
+        "eyebrow": "In the Spotlight",
+        "title": "Loved by our community",
+        "description": "The formulas our customers write to us about most.",
+        "autoplay": false,
+        "autoplay_delay": 6
+      }
+    },
+    "before_after": {
+      "type": "before-after",
+      "settings": {
+        "eyebrow": "Real Results",
+        "title": "See the difference",
+        "description": "Drag the slider to compare eight weeks of the ritual.",
+        "before_label": "Before",
+        "after_label": "After",
+        "overlay": "Eight weeks of glow",
+        "note": "",
+        "button_label": "Shop the Ritual",
+        "button_link": "",
+        "start": 50,
+        "desaturate": false
+      }
+    },
+    "manifest": {
+      "type": "manifest",
+      "settings": {
+        "kicker_1": ".make your skin comfortable",
+        "kicker_2": "trust your glow and feel calm",
+        "kicker_3": "in every skincare ritual+",
+        "title_1": "modern ritual",
+        "title_2": "for timeless",
+        "title_3": "radiance"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "shop_by_category",
+    "editorial_slideshow",
+    "curated_glow",
+    "shop_bestsellers",
+    "end_of_season_sale",
+    "full_screen_cta",
+    "latest_products",
+    "the_ritual",
+    "shop_by_concern",
+    "testimonials",
+    "product_spotlight",
+    "before_after",
+    "manifest"
+  ]
 }

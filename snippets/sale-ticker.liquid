@@ -1,0 +1,171 @@
+{%- doc -%}
+  Renders a slow-scrolling strip of products on sale, built for dark bands. Outputs nothing when no product is on sale.
+
+  @param {collection} [collection] - Products to show. Empty: the first sale products found in the store.
+{%- enddoc -%}
+
+{%- liquid
+  assign pool = collection.products
+  if collection == blank
+    assign pool = collections.all.products
+  endif
+  assign sale_count = 0
+-%}
+
+{%- capture items -%}
+  {%- for product in pool -%}
+    {%- if sale_count >= 10 -%}{%- break -%}{%- endif -%}
+    {%- if product.compare_at_price > product.price -%}
+      {%- assign sale_count = sale_count | plus: 1 -%}
+      {%- assign off = product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price | round -%}
+      <a class="sale-ticker-item" href="{{ product.url }}">
+        {%- if product.featured_media -%}
+          {{
+            product.featured_media.preview_image
+            | image_url: width: 96, height: 96, crop: 'center'
+            | image_tag: alt: '', loading: 'lazy', width: 48, height: 48
+          }}
+        {%- endif -%}
+        <span class="sale-ticker-name">{{ product.title | escape }}</span>
+        <span class="sale-ticker-price">{% render 'price', product: product %}</span>
+        {%- if off > 0 -%}
+          <span class="sale-ticker-off">{{ 'sections.sale_ticker.off' | t: percent: off }}</span>
+        {%- endif -%}
+      </a>
+      <span class="sale-ticker-star" aria-hidden="true">&#10022;</span>
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- if sale_count > 0 -%}
+  {%- liquid
+    assign repeats = 8 | divided_by: sale_count | plus: 1
+    if repeats < 1
+      assign repeats = 1
+    endif
+    assign hidden_items = items | replace: '<a class="sale-ticker-item"', '<a tabindex="-1" class="sale-ticker-item"'
+  -%}
+  <div class="sale-ticker" role="region" aria-label="{{ 'sections.sale_ticker.label' | t }}">
+    <div class="sale-ticker-track">
+      <div class="sale-ticker-group">
+        {%- for i in (1..repeats) -%}
+          {%- if forloop.first -%}{{ items }}{%- else -%}{{ hidden_items }}{%- endif -%}
+        {%- endfor -%}
+      </div>
+      <div class="sale-ticker-group" aria-hidden="true">
+        {%- for i in (1..repeats) -%}{{ hidden_items }}{%- endfor -%}
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% stylesheet %}
+  .sale-ticker {
+    overflow: hidden;
+    display: flex;
+    border-bottom: 0.0625rem solid rgba(var(--cream-rgb), 0.12);
+    padding: var(--space-20) 0;
+  }
+
+  .sale-ticker-track {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+    backface-visibility: hidden;
+    animation: sale-ticker 42s linear infinite;
+  }
+
+  .sale-ticker:hover .sale-ticker-track,
+  .sale-ticker:focus-within .sale-ticker-track {
+    animation-play-state: paused;
+  }
+
+  .sale-ticker-group {
+    display: flex;
+    align-items: center;
+    gap: var(--space-32);
+    padding-right: var(--space-32);
+  }
+
+  .sale-ticker-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-16);
+    color: inherit;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .sale-ticker-item img {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  .sale-ticker-name {
+    font-family: var(--font-heading);
+    font-size: var(--text-20);
+    letter-spacing: -0.01em;
+    color: rgba(var(--cream-rgb), 0.75);
+    transition: color 0.18s;
+  }
+
+  .sale-ticker-item:hover .sale-ticker-name {
+    color: var(--on-dark-cream);
+  }
+
+  .sale-ticker-price {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-8);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    color: rgba(var(--cream-rgb), 0.5);
+  }
+
+  .sale-ticker-price ins {
+    text-decoration: none;
+  }
+
+  .sale-ticker-price del {
+    opacity: 0.6;
+  }
+
+  .sale-ticker-price .unit-price {
+    margin-left: var(--space-8);
+  }
+
+  .sale-ticker-off {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-medium);
+    color: #111111;
+    background: var(--on-dark-cream);
+    border-radius: 999px;
+    padding: 0.125rem 0.5rem;
+    white-space: nowrap;
+  }
+
+  .sale-ticker-star {
+    color: rgba(var(--cream-rgb), 0.3);
+    font-size: var(--text-12);
+  }
+
+  @keyframes sale-ticker {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sale-ticker-track {
+      animation: none;
+    }
+  }
+{% endstylesheet %}

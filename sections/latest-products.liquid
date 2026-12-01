@@ -1,0 +1,146 @@
+{%- liquid
+  assign limit = section.settings.products_to_show
+  if section.settings.collection != blank
+    assign products = section.settings.collection.products
+    assign view_all = section.settings.collection.url
+  else
+    assign products = collections.all.products | sort: 'created_at' | reverse
+    assign view_all = routes.all_products_collection_url
+  endif
+  assign sizes = '(min-width: 1025px) 18vw, (min-width: 768px) 23vw, 46vw'
+-%}
+
+{%- render 'section-intro',
+  eyebrow: section.settings.eyebrow,
+  title: section.settings.title,
+  desc: section.settings.description,
+  class: 'latest-intro'
+-%}
+
+<div class="latest">
+  <div class="latest-grid">
+    {%- for product in products limit: limit -%}
+      {%- render 'product-card', product: product, sizes: sizes, exclude_badge: 'new' -%}
+    {%- else -%}
+      {%- for i in (1..5) -%}
+        {%- render 'product-card', placeholder: i, sizes: sizes -%}
+      {%- endfor -%}
+    {%- endfor -%}
+  </div>
+
+  {%- if section.settings.button_label != blank -%}
+    <div class="latest-cta reveal-js reveal--static-js">
+      <a href="{{ section.settings.button_link | default: view_all }}" class="btn btn-black">{{ section.settings.button_label | escape }}</a>
+    </div>
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .latest {
+    background: var(--surface);
+    max-width: 120rem;
+    margin-inline: auto;
+    padding: 0 var(--space-80) var(--space-96);
+  }
+
+  .latest-intro {
+    padding-bottom: var(--space-48);
+  }
+
+  .latest-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: var(--space-24) var(--space-20);
+    overflow-x: clip;
+  }
+
+  .latest-cta {
+    text-align: center;
+    margin-top: var(--space-48);
+  }
+
+  @media (max-width: 1024px) {
+    .latest-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .latest {
+      padding: 0 var(--space-24) var(--space-64);
+    }
+
+    .latest-intro {
+      padding-bottom: var(--space-32);
+    }
+
+    .latest-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: var(--space-20) var(--space-12);
+    }
+
+    .latest-cta {
+      margin-top: var(--space-32);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.latest.name",
+  "tag": "section",
+  "class": "latest-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.latest.settings.eyebrow",
+      "default": "Just Arrived"
+    },
+    {
+      "type": "textarea",
+      "id": "title",
+      "label": "t:sections.latest.settings.title",
+      "default": "Latest Products"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:sections.latest.settings.description",
+      "default": "Freshly launched formulas and seasonal essentials selected for your next skin ritual."
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "t:sections.latest.settings.collection",
+      "info": "t:sections.latest.settings.collection_info"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "t:sections.latest.settings.products_to_show",
+      "min": 2,
+      "max": 20,
+      "step": 1,
+      "default": 10
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:sections.latest.settings.button_label",
+      "default": "View all"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "t:sections.latest.settings.button_link",
+      "info": "t:sections.latest.settings.button_link_info"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.latest.presets.name"
+    }
+  ]
+}
+{% endschema %}

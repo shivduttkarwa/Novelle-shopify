@@ -1,0 +1,201 @@
+{%- liquid
+  assign chosen = section.settings.collections
+  assign limit = 6
+  if chosen != blank
+    assign limit = 12
+  endif
+  assign shown = 0
+-%}
+
+{%- capture cards -%}
+  {%- if chosen != blank -%}
+    {%- for collection in chosen -%}
+      {%- if shown >= limit -%}{%- break -%}{%- endif -%}
+      {%- assign shown = shown | plus: 1 -%}
+      {%- render 'collection-card', collection: collection -%}
+    {%- endfor -%}
+  {%- else -%}
+    {%- assign by_size = collections | sort: 'all_products_count' | reverse -%}
+    {%- for collection in by_size -%}
+      {%- if shown >= limit -%}{%- break -%}{%- endif -%}
+      {%- if collection.all_products_count > 0 and collection.image != blank -%}
+        {%- assign shown = shown | plus: 1 -%}
+        {%- render 'collection-card', collection: collection -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- for collection in by_size -%}
+      {%- if shown >= limit -%}{%- break -%}{%- endif -%}
+      {%- if collection.all_products_count > 0 and collection.image == blank -%}
+        {%- assign shown = shown | plus: 1 -%}
+        {%- render 'collection-card', collection: collection -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- if cards == blank and request.design_mode -%}
+  {%- capture cards -%}
+    {%- for i in (1..6) -%}
+      {%- render 'collection-card', placeholder: i -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+{%- endif -%}
+
+{%- if cards != blank -%}
+  {{ 'swiper-bundle.min.css' | asset_url | stylesheet_tag }}
+
+  {%- render 'section-intro',
+    eyebrow: section.settings.eyebrow,
+    title: section.settings.title,
+    desc: section.settings.description
+  -%}
+
+  <theme-slider
+    class="shopcat"
+    data-options='{"slidesPerView":1.35,"spaceBetween":14,"speed":620,"grabCursor":true,"watchOverflow":true,"keyboard":{"enabled":true},"breakpoints":{"600":{"slidesPerView":2.7,"spaceBetween":16},"1024":{"slidesPerView":4.2,"spaceBetween":18},"1440":{"slidesPerView":5.2,"spaceBetween":18}}}'
+  >
+    {%- liquid
+      assign prev_label = 'sections.shop_by_category.previous' | t
+      assign next_label = 'sections.shop_by_category.next' | t
+      render 'slider-nav', base: 'shopcat', prev_label: prev_label, next_label: next_label
+    -%}
+
+    <div class="swiper shopcat-swiper">
+      <div class="swiper-wrapper">
+        {{ cards }}
+      </div>
+    </div>
+  </theme-slider>
+
+  <script src="{{ 'theme-slider.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+
+{% stylesheet %}
+  theme-slider {
+    display: block;
+  }
+
+  .shopcat {
+    position: relative;
+    background: var(--surface);
+    max-width: 120rem;
+    margin-inline: auto;
+    padding: 0 var(--space-80) var(--space-96);
+  }
+
+  .shopcat-nav {
+    position: absolute;
+    top: -5.25rem;
+    right: 5rem;
+  }
+
+  .shopcat-swiper {
+    overflow: visible;
+    overflow-x: clip;
+  }
+
+  .shopcat-swiper .swiper-slide {
+    height: auto;
+  }
+
+  .shopcat-swiper:not(.swiper-initialized) .swiper-wrapper {
+    gap: 14px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .shopcat-swiper:not(.swiper-initialized) .swiper-slide {
+    width: calc((100% - 14px * 0.35) / 1.35);
+  }
+
+  @media (min-width: 600px) {
+    .shopcat-swiper:not(.swiper-initialized) .swiper-wrapper {
+      gap: 16px;
+    }
+
+    .shopcat-swiper:not(.swiper-initialized) .swiper-slide {
+      width: calc((100% - 16px * 1.7) / 2.7);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .shopcat-swiper:not(.swiper-initialized) .swiper-wrapper {
+      gap: 18px;
+    }
+
+    .shopcat-swiper:not(.swiper-initialized) .swiper-slide {
+      width: calc((100% - 18px * 3.2) / 4.2);
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .shopcat-swiper:not(.swiper-initialized) .swiper-slide {
+      width: calc((100% - 18px * 4.2) / 5.2);
+    }
+  }
+
+  @media (max-width: 1200px) {
+    .shopcat {
+      padding: 0 var(--space-40) var(--space-80);
+    }
+
+    .shopcat-nav {
+      right: 2.5rem;
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    .shopcat-nav {
+      position: static;
+      justify-content: space-between;
+      padding-top: var(--space-24);
+      padding-bottom: var(--space-20);
+    }
+  }
+
+  @media (max-width: 575.98px) {
+    .shopcat {
+      padding: 0 var(--space-20) var(--space-64);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.shop_by_category.name",
+  "tag": "section",
+  "class": "shopcat-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.shop_by_category.settings.eyebrow",
+      "default": "Shop by category"
+    },
+    {
+      "type": "textarea",
+      "id": "title",
+      "label": "t:sections.shop_by_category.settings.title",
+      "default": "Find your ritual"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:sections.shop_by_category.settings.description",
+      "default": "Six ways into the collection — from first cleanse to final glow."
+    },
+    {
+      "type": "collection_list",
+      "id": "collections",
+      "label": "t:sections.shop_by_category.settings.collections",
+      "info": "t:sections.shop_by_category.settings.collections_info",
+      "limit": 12
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.shop_by_category.presets.name"
+    }
+  ]
+}
+{% endschema %}

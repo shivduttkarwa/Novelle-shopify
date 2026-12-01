@@ -1,0 +1,973 @@
+{%- liquid
+  assign s = section.settings
+  assign chosen_ids = ''
+  for block in section.blocks
+    if block.settings.product != blank
+      assign chosen_ids = chosen_ids | append: ',' | append: block.settings.product.id | append: ','
+    endif
+  endfor
+  assign auto_used = ''
+  assign slide_count = 0
+  assign panel_style = ''
+  if s.panel_from != blank
+    assign panel_style = panel_style | append: '--spot-panel-from: ' | append: s.panel_from | append: ';'
+  endif
+  if s.panel_to != blank
+    assign panel_style = panel_style | append: '--spot-panel-to: ' | append: s.panel_to | append: ';'
+  endif
+-%}
+
+{%- assign figures = '' -%}
+{%- capture slides -%}
+  {%- for block in section.blocks -%}
+    {%- liquid
+      assign b = block.settings
+      assign product = b.product
+      if product == blank
+        for candidate in collections.all.products
+          assign key = ',' | append: candidate.id | append: ','
+          unless chosen_ids contains key or auto_used contains key
+            assign product = candidate
+            assign auto_used = auto_used | append: key
+            break
+          endunless
+        endfor
+      endif
+    -%}
+    {%- if product != blank -%}
+      {%- liquid
+        assign slide_count = slide_count | plus: 1
+        assign cover = b.cover_image | default: product.media[1].preview_image | default: product.featured_media.preview_image
+        assign category = b.category | default: product.type
+        assign rating = product.metafields.reviews.rating.value
+        assign rating_count = product.metafields.reviews.rating_count.value
+        assign percent = 0
+        assign stat_label = ''
+        if rating and rating_count > 0
+          assign rating_value = rating.rating | default: rating
+          assign rating_max = rating.scale_max | default: 5
+          assign percent = rating_value | times: 100.0 | divided_by: rating_max | round
+          assign stat_label = 'sections.spotlight.reviews' | t: count: rating_count
+        elsif b.stat_percent > 0
+          assign percent = b.stat_percent
+          assign stat_label = b.stat_label
+        endif
+        assign dash = percent | times: 295 | divided_by: 100.0 | round
+        assign view_label = 'sections.fullcta.view_product_short' | t
+      -%}
+      {%- capture tags -%}
+        {%- for n in (1..4) -%}
+          {%- assign label_key = 'benefit_' | append: n | append: '_label' -%}
+          {%- assign icon_key = 'benefit_' | append: n | append: '_icon' -%}
+          {%- if b[label_key] != blank -%}
+            <span class="spot-tag">{% render 'benefit-icon', icon: b[icon_key] %}<span>{{ b[label_key] | escape }}</span></span>
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endcapture -%}
+      {%- if tags == blank -%}
+        {%- capture tags -%}
+          {%- assign tag_count = 0 -%}
+          {%- for collection in product.collections -%}
+            {%- if tag_count >= 3 -%}{%- break -%}{%- endif -%}
+            {%- unless collection.handle == 'frontpage' or collection.handle == 'all' -%}
+              {%- assign tag_count = tag_count | plus: 1 -%}
+              <span class="spot-tag"><span>{{ collection.title | escape }}</span></span>
+            {%- endunless -%}
+          {%- endfor -%}
+        {%- endcapture -%}
+      {%- endif -%}
+      <div class="swiper-slide spot-item" {{ block.shopify_attributes }}>
+        <article class="spot-card">
+          {%- if cover -%}
+            <picture>
+              {%- if b.mobile_cover_image != blank -%}
+                <source
+                  media="(max-width: 991.98px)"
+                  srcset="{{ b.mobile_cover_image | image_url: width: 600 }} 600w, {{ b.mobile_cover_image | image_url: width: 900 }} 900w, {{ b.mobile_cover_image | image_url: width: 1200 }} 1200w"
+                  sizes="calc(100vw - 3rem)"
+                  width="{{ b.mobile_cover_image.width }}"
+                  height="{{ b.mobile_cover_image.height }}"
+                >
+              {%- endif -%}
+              {{
+                cover
+                | image_url: width: 1600
+                | image_tag:
+                  widths: '600, 900, 1200, 1600',
+                  sizes: '(max-width: 991.98px) calc(100vw - 3rem), 75vw',
+                  alt: '',
+                  loading: 'lazy',
+                  class: 'spot-cover'
+              }}
+            </picture>
+          {%- endif -%}
+
+          <div class="spot-content">
+            {%- if category != blank -%}
+              <p class="spot-cat">{{ category | escape }}</p>
+            {%- endif -%}
+            <h3 class="spot-title"><a href="{{ product.url }}">{{ product.title | escape }}</a></h3>
+            <span class="spot-price">{% render 'price', product: product %}</span>
+
+            {%- if tags != blank or percent > 0 -%}
+              <div class="spot-meta">
+                {%- if tags != blank -%}
+                  <div class="spot-tags">
+                    <span class="spot-tags-title">{{ 'sections.spotlight.why' | t }}</span>
+                    <div class="spot-tags-group">{{ tags }}</div>
+                  </div>
+                {%- endif -%}
+                {%- if tags != blank and percent > 0 -%}
+                  <span class="spot-rule" aria-hidden="true"></span>
+                {%- endif -%}
+                {%- if percent > 0 -%}
+                  <div class="spot-stat">
+                    <div class="spot-ring">
+                      <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+                        <circle class="spot-ring-track" cx="50" cy="50" r="47" fill="none" />
+                        <circle class="spot-ring-value" cx="50" cy="50" r="47" fill="none" stroke-dasharray="{{ dash }} 295" />
+                      </svg>
+                      <span class="spot-ring-num">{{ percent }}%</span>
+                    </div>
+                    {%- if stat_label != blank -%}
+                      <span class="spot-stat-label">{{ stat_label | escape }}</span>
+                    {%- endif -%}
+                  </div>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+
+            <div class="spot-actions">
+              {%- render 'card-actions', product: product, button_class: 'btn-accent', show_label: true, fallback_label: view_label -%}
+            </div>
+          </div>
+        </article>
+      </div>
+      {%- capture figure_markup -%}
+        {%- assign figure = b.figure_image | default: product.featured_media.preview_image -%}
+        <div class="spot-figure{% if slide_count == 1 %} is-active{% endif %}{% if b.figure_image != blank %} spot-figure--cutout{% endif %}">
+          {%- if figure -%}
+            {{ figure | image_url: width: 700 | image_tag: widths: '300, 450, 700', sizes: '21.875rem', alt: '', loading: 'lazy' }}
+          {%- else -%}
+            {{ 'product-1' | placeholder_svg_tag: 'spot-placeholder' }}
+          {%- endif -%}
+        </div>
+      {%- endcapture -%}
+      {%- assign figures = figures | append: figure_markup -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+{%- if slide_count > 0 -%}
+  {{ 'swiper-bundle.min.css' | asset_url | stylesheet_tag }}
+
+  <product-spotlight
+    class="spot"
+    {% if panel_style != blank %}
+      style="{{ panel_style }}"
+    {% endif %}
+    {% if s.autoplay %}
+      data-autoplay="{{ s.autoplay_delay }}"
+    {% endif %}
+  >
+    {%- render 'section-intro',
+      eyebrow: s.eyebrow,
+      title: s.title,
+      desc: s.description,
+      class: 'section-intro--flush',
+      reveal: 'static'
+    -%}
+
+    <div class="spot-stage reveal-js reveal--static-js">
+      <div class="spot-panel" aria-hidden="true">
+        {%- if s.watermark != blank -%}
+          {{ s.watermark | image_url: width: 1000 | image_tag: class: 'spot-watermark', alt: '', loading: 'lazy' }}
+        {%- endif -%}
+      </div>
+
+      <div class="spot-figures" aria-hidden="true">{{ figures }}</div>
+
+      {%- if slide_count > 1 -%}
+        <button class="spot-nav spot-prev" type="button" aria-label="{{ 'sections.spotlight.previous' | t }}" data-slider-prev>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+        </button>
+        <button class="spot-nav spot-next" type="button" aria-label="{{ 'sections.spotlight.next' | t }}" data-slider-next>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      {%- endif -%}
+
+      <div class="swiper spot-slider">
+        <div class="swiper-wrapper">{{ slides }}</div>
+      </div>
+
+      {%- if slide_count > 1 -%}
+        <div class="spot-dots swiper-pagination"></div>
+      {%- endif -%}
+    </div>
+  </product-spotlight>
+
+  <script src="{{ 'product-spotlight.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+
+{% stylesheet %}
+  product-spotlight {
+    display: block;
+  }
+
+  .spot {
+    --spot-radius: var(--radius);
+    --spot-panel-from: var(--accent);
+    --spot-panel-to: var(--accent-dark);
+    position: relative;
+    padding: 0 0 var(--space-96);
+    overflow: hidden;
+  }
+
+  .spot-stage {
+    position: relative;
+    width: min(100% - 7rem, var(--container));
+    height: 37.5rem;
+    margin-inline: auto;
+  }
+
+  .spot-panel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 50%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    border-radius: var(--spot-radius);
+    background-image: linear-gradient(-45deg, var(--spot-panel-from) 0%, var(--spot-panel-to) 100%);
+    box-shadow: 0 1.875rem 5rem rgba(var(--ink-rgb), 0.22);
+  }
+
+  .spot-watermark {
+    position: absolute;
+    top: 50%;
+    left: 5.5rem;
+    width: 31.875rem;
+    height: auto;
+    max-width: none;
+    display: block;
+    opacity: 0.2;
+    transform: translate(-50%, -50%) rotate(-90deg);
+  }
+
+  .spot-figures {
+    --spot-fig-anchor: -50%;
+    --spot-fig-x: 62vw;
+    --spot-fig-y: 38vh;
+    --spot-fig-turn: 92deg;
+    position: absolute;
+    top: 50%;
+    left: 25%;
+    z-index: 3;
+    width: 21.875rem;
+    transform: translate(-45%, -50%);
+    pointer-events: none;
+  }
+
+  .spot-figure {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    opacity: 0;
+    transform-origin: 50% 85%;
+    transform: translate(calc(var(--spot-fig-x) * -1), calc(var(--spot-fig-anchor) - var(--spot-fig-y))) rotate(calc(var(--spot-fig-turn) * -1));
+    transition: opacity 0.35s ease, transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .spot-figures.is-prev .spot-figure,
+  .spot-figures.is-next .spot-figure.is-leaving {
+    transform: translate(var(--spot-fig-x), calc(var(--spot-fig-anchor) - var(--spot-fig-y))) rotate(var(--spot-fig-turn));
+  }
+
+  .spot-figures.is-prev .spot-figure.is-leaving {
+    transform: translate(calc(var(--spot-fig-x) * -1), calc(var(--spot-fig-anchor) - var(--spot-fig-y))) rotate(calc(var(--spot-fig-turn) * -1));
+  }
+
+  .spot-figures .spot-figure.is-leaving {
+    transition: opacity 0.4s ease 0.25s, transform 0.75s cubic-bezier(0.55, 0, 0.9, 0.3);
+  }
+
+  .spot-figures .spot-figure.is-active {
+    opacity: 1;
+    transform: translate(0, var(--spot-fig-anchor)) rotate(0deg);
+    transition: opacity 0.3s ease 0.25s, transform 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.2s;
+  }
+
+  .spot-figure img,
+  .spot-figure .spot-placeholder {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    display: block;
+    object-fit: cover;
+    border-radius: var(--spot-radius);
+    box-shadow: 0 1.75rem 4rem rgba(var(--ink-rgb), 0.35);
+  }
+
+  .spot-placeholder {
+    background:
+      linear-gradient(135deg, rgba(var(--white-rgb), 0.62) 0%, rgba(var(--white-rgb), 0) 48%),
+      linear-gradient(315deg, rgba(207, 195, 178, 0.26) 0%, rgba(207, 195, 178, 0) 46%),
+      #f6e9e6;
+    fill: rgba(118, 103, 83, 0.24);
+  }
+
+  .spot-figure--cutout img {
+    object-fit: contain;
+    border-radius: 0;
+    box-shadow: none;
+    filter: drop-shadow(0 1.8rem 1.55rem rgba(var(--ink-rgb), 0.38));
+  }
+
+  .spot .spot-slider {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    width: 75%;
+    height: 85%;
+    margin: 0;
+    transform: translateY(-50%);
+    border-radius: var(--spot-radius);
+    box-shadow: 0 1.75rem 4.9rem rgba(var(--ink-rgb), 0.35);
+  }
+
+  .spot .spot-slider .swiper-wrapper,
+  .spot .spot-item {
+    height: 100%;
+  }
+
+  .spot-slider:not(.swiper-initialized) .spot-item:not(:first-child) {
+    display: none;
+  }
+
+  .spot-card {
+    position: relative;
+    height: 100%;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    border-radius: var(--spot-radius);
+    background: var(--surface-dark);
+  }
+
+  .spot-cover {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    opacity: 0.55;
+  }
+
+  .spot-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(90deg, rgba(var(--ink-rgb), 0.94) 32%, rgba(var(--ink-rgb), 0.55) 100%);
+  }
+
+  .spot-content {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    padding: var(--space-32) var(--space-64) var(--space-32) 15.625rem;
+  }
+
+  .spot-content > * {
+    opacity: 0;
+    transform: translateY(2.5rem);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+
+  .swiper-slide-active .spot-content > *,
+  .spot-slider:not(.swiper-initialized) .spot-content > * {
+    opacity: 1;
+    transform: none;
+  }
+
+  .swiper-slide-active .spot-content > *:nth-child(1) { transition-delay: 0.1s; }
+  .swiper-slide-active .spot-content > *:nth-child(2) { transition-delay: 0.2s; }
+  .swiper-slide-active .spot-content > *:nth-child(3) { transition-delay: 0.3s; }
+  .swiper-slide-active .spot-content > *:nth-child(4) { transition-delay: 0.4s; }
+  .swiper-slide-active .spot-content > *:nth-child(5) { transition-delay: 0.5s; }
+
+  .spot-cat {
+    margin: 0 0 var(--space-8);
+    color: var(--on-dark-muted);
+    text-transform: uppercase;
+  }
+
+  .spot-title {
+    margin: 0 0 var(--space-12);
+    font-family: var(--font-heading);
+    font-size: var(--display-32);
+    font-weight: var(--weight-regular);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .spot-title a {
+    color: var(--on-dark-strong);
+    text-decoration: none;
+  }
+
+  .spot-title a:hover {
+    color: var(--accent-soft);
+  }
+
+  .spot-price {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: var(--text-24);
+    color: var(--on-dark-strong);
+  }
+
+  .spot-price ins {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .spot-price del {
+    margin-right: var(--space-8);
+    opacity: 0.5;
+    font-size: var(--text-16);
+  }
+
+  .spot-price .unit-price {
+    display: block;
+    font-size: var(--text-12);
+    color: var(--on-dark-muted);
+  }
+
+  .spot-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-32);
+    margin-top: var(--space-32);
+  }
+
+  .spot-rule {
+    width: 0.0625rem;
+    align-self: stretch;
+    flex-shrink: 0;
+    background: var(--border-inverse);
+  }
+
+  .spot-tags-title {
+    display: block;
+    margin-bottom: var(--space-12);
+    color: var(--on-dark-muted);
+    text-transform: uppercase;
+  }
+
+  .spot-tags-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+  }
+
+  .spot-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    padding: var(--space-8) var(--space-16);
+    border: 0.0625rem solid var(--border-inverse);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-12);
+    line-height: 1.2;
+    color: var(--on-dark);
+  }
+
+  .spot-tag svg {
+    width: 0.875rem;
+    height: 0.875rem;
+    flex-shrink: 0;
+    color: var(--accent-soft);
+  }
+
+  .spot-stat {
+    flex-shrink: 0;
+    text-align: center;
+    color: var(--on-dark);
+  }
+
+  .spot-ring {
+    position: relative;
+    width: 5.25rem;
+    height: 5.25rem;
+    margin: 0 auto var(--space-8);
+  }
+
+  .spot-ring svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .spot-ring circle {
+    stroke-width: 4;
+    transform: rotate(180deg) scaleY(-1);
+    transform-origin: 50%;
+  }
+
+  .spot-ring-track {
+    stroke: var(--fill-inverse);
+  }
+
+  .spot-ring-value {
+    stroke: var(--accent-soft);
+    opacity: 0.85;
+  }
+
+  .swiper-slide-active .spot-ring-value {
+    animation: spot-ring 1s ease-out 0.5s forwards;
+  }
+
+  @keyframes spot-ring {
+    0% {
+      stroke-dasharray: 0 295;
+    }
+  }
+
+  .spot-ring-num {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: var(--font-heading);
+    font-size: var(--text-20);
+    color: var(--on-dark-strong);
+  }
+
+  .spot-stat-label {
+    display: block;
+    max-width: 8rem;
+    color: var(--on-dark-muted);
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+
+  .spot-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-24);
+    margin-top: var(--space-32);
+  }
+
+  .spot-actions .card-actions {
+    flex: 0 0 auto;
+    margin-top: 0;
+  }
+
+  .spot-actions .card-atc-wrap {
+    flex: 0 0 auto;
+    width: 12.5rem;
+    height: 2.875rem;
+  }
+
+  .spot-actions .qty-stepper {
+    --stepper-bg: var(--accent);
+    --stepper-fg: var(--on-dark-strong);
+    --stepper-border: var(--accent);
+    --stepper-divider: rgba(var(--white-rgb), 0.3);
+    --stepper-hover-bg: rgba(var(--white-rgb), 0.16);
+    --stepper-hover-fg: var(--on-dark-strong);
+  }
+
+  .spot-actions .view-cart-btn {
+    height: 2.875rem;
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+  }
+
+  .spot-actions .view-cart-btn.is-active {
+    max-width: 8.5rem;
+  }
+
+  .spot-actions .view-cart-btn:hover {
+    background: var(--accent);
+    color: var(--on-dark-strong);
+  }
+
+  .spot-actions .card-message {
+    left: 0;
+    right: auto;
+    text-align: left;
+    color: var(--accent-soft);
+  }
+
+  .spot-nav {
+    position: absolute;
+    top: 50%;
+    z-index: 6;
+    width: 3.5rem;
+    height: 3.5rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0.0625rem solid var(--border);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: background-color var(--anim-default), color var(--anim-default), border-color var(--anim-default), opacity var(--anim-default);
+  }
+
+  .spot-nav:hover {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--on-dark-strong);
+  }
+
+  .spot-nav.swiper-button-disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+
+  .spot-prev {
+    left: 0;
+    transform: translate(-50%, -50%);
+  }
+
+  .spot-next {
+    right: 0;
+    transform: translate(50%, -50%);
+  }
+
+  .spot .spot-dots {
+    display: none;
+    position: static;
+    margin-top: var(--space-24);
+    text-align: center;
+  }
+
+  .spot .spot-dots .swiper-pagination-bullet {
+    width: 1.25rem;
+    height: 0.125rem;
+    margin: 0 0.1875rem !important;
+    border-radius: 0;
+    background: rgba(var(--ink-rgb), 0.5);
+    opacity: 1;
+    transition: background-color 0.3s ease, width 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+  }
+
+  .spot .spot-dots .swiper-pagination-bullet-active {
+    width: 2.25rem;
+    background: var(--text);
+  }
+
+  @media (max-width: 1199.98px) {
+    .spot-figures { width: 19rem; }
+    .spot-content { padding-left: 13.5rem; padding-right: var(--space-40); }
+    .spot-meta { gap: var(--space-24); }
+    .spot-ring { width: 4.5rem; height: 4.5rem; }
+  }
+
+  @media (min-width: 1200px) and (max-width: 1439.98px) {
+    .spot { padding-bottom: var(--space-48); }
+    .spot .section-intro { padding: var(--space-40) 0 var(--space-12); }
+    .spot-stage { height: 27rem; }
+    .spot-figures { width: 16.5rem; }
+    .spot-watermark { width: 24rem; }
+    .spot-content { padding: var(--space-20) var(--space-40) var(--space-20) 12.5rem; }
+    .spot-title { font-size: var(--text-24); }
+    .spot-price { font-size: var(--text-20); }
+    .spot-meta { gap: var(--space-24); margin-top: var(--space-20); }
+    .spot-actions { gap: var(--space-16); margin-top: var(--space-20); }
+    .spot-ring { width: 4.25rem; height: 4.25rem; }
+  }
+
+  @media (max-width: 991.98px) {
+    .spot { padding: 0 0 var(--space-64); }
+
+    .spot-stage {
+      width: min(100% - 3rem, var(--container));
+      height: auto;
+      padding-top: 12rem;
+    }
+
+    .spot-panel {
+      left: 50%;
+      width: 100%;
+      height: 17rem;
+      align-items: flex-start;
+      transform: translateX(-50%);
+    }
+
+    .spot-watermark {
+      position: relative;
+      top: auto;
+      left: auto;
+      width: min(100%, 20rem);
+      height: auto;
+      margin: var(--space-32) auto 0;
+      transform: none;
+    }
+
+    .spot-figures {
+      --spot-fig-anchor: 0px;
+      --spot-fig-x: 85vw;
+      --spot-fig-y: 22vh;
+      --spot-fig-turn: 38deg;
+      top: 2.5rem;
+      left: 50%;
+      width: 13rem;
+      transform: translateX(-50%);
+    }
+
+    .spot-figure { top: 0; }
+
+    .spot .spot-slider {
+      position: relative;
+      top: 0;
+      width: 100%;
+      height: auto;
+      margin: 0;
+      transform: none;
+    }
+
+    .spot .spot-slider .swiper-wrapper,
+    .spot .spot-item { height: auto; }
+
+    .spot-card { align-items: flex-start; }
+
+    .spot-content {
+      padding: 10rem var(--space-32) var(--space-40);
+      text-align: center;
+    }
+
+    .spot-card::after {
+      background: linear-gradient(180deg, rgba(var(--ink-rgb), 0.6) 0%, rgba(var(--ink-rgb), 0.94) 45%);
+    }
+
+    .spot-meta {
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: var(--space-24);
+    }
+
+    .spot-tags-group { justify-content: center; }
+
+    .spot-rule {
+      width: 100%;
+      height: 0.0625rem;
+      align-self: auto;
+    }
+
+    .spot-stat-label { max-width: none; }
+    .spot-actions { justify-content: center; }
+    .spot-nav { top: 8.5rem; }
+    .spot-prev { transform: translate(0, -50%); }
+    .spot-next { transform: translate(0, -50%); }
+    .spot .spot-dots { display: block; }
+  }
+
+  @media (max-width: 575.98px) {
+    .spot { padding-bottom: var(--space-48); }
+    .spot .section-intro { padding: var(--space-48) 0 var(--space-16); }
+    .spot-panel { height: 10.5rem; }
+    .spot-figures { width: 8.5rem; top: 1.5rem; }
+    .spot-stage { padding-top: 7rem; }
+    .spot-content { padding: 6rem var(--space-20) var(--space-32); }
+    .spot-nav { top: 8.75rem; width: 2.75rem; height: 2.75rem; }
+
+    .spot-meta {
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: var(--space-20);
+      margin-top: var(--space-24);
+      text-align: left;
+    }
+
+    .spot-tags { flex: 1 1 auto; min-width: 0; }
+    .spot-tags-title { margin-bottom: var(--space-8); font-size: var(--text-10); }
+    .spot-tags-group { justify-content: flex-start; }
+    .spot-tag { padding: var(--space-8) var(--space-12); }
+
+    .spot-rule {
+      width: 0.0625rem;
+      height: auto;
+      align-self: stretch;
+    }
+
+    .spot-ring { width: 3.75rem; height: 3.75rem; }
+    .spot-ring-num { font-size: var(--text-16); }
+    .spot-stat-label { max-width: 4.5rem; font-size: var(--text-10); }
+    .spot-actions { gap: var(--space-16); margin-top: var(--space-24); justify-content: center; }
+    .spot-actions .card-atc-wrap { width: 12.5rem; flex: 0 0 auto; }
+    .spot .spot-dots { margin-top: var(--space-16); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spot-figures {
+      --spot-fig-x: 0rem;
+      --spot-fig-y: 0rem;
+      --spot-fig-turn: 0deg;
+    }
+
+    .spot-figure,
+    .spot-content > * {
+      transition: none;
+    }
+
+    .swiper-slide-active .spot-ring-value {
+      animation: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.spotlight.name",
+  "tag": "section",
+  "class": "spotlight-section",
+  "max_blocks": 8,
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.spotlight.settings.eyebrow",
+      "default": "In the Spotlight"
+    },
+    {
+      "type": "textarea",
+      "id": "title",
+      "label": "t:sections.spotlight.settings.title",
+      "default": "Loved by our community"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:sections.spotlight.settings.description",
+      "default": "The formulas our customers write to us about most."
+    },
+    {
+      "type": "image_picker",
+      "id": "watermark",
+      "label": "t:sections.spotlight.settings.watermark",
+      "info": "t:sections.spotlight.settings.watermark_info"
+    },
+    {
+      "type": "color",
+      "id": "panel_from",
+      "label": "t:sections.spotlight.settings.panel_from",
+      "info": "t:sections.spotlight.settings.panel_info"
+    },
+    {
+      "type": "color",
+      "id": "panel_to",
+      "label": "t:sections.spotlight.settings.panel_to"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "t:sections.spotlight.settings.autoplay",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "autoplay_delay",
+      "label": "t:sections.spotlight.settings.autoplay_delay",
+      "min": 2,
+      "max": 20,
+      "step": 1,
+      "unit": "s",
+      "default": 6
+    }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "t:sections.spotlight.blocks.slide.name",
+      "settings": [
+        {
+          "type": "product",
+          "id": "product",
+          "label": "t:sections.spotlight.blocks.slide.settings.product",
+          "info": "t:sections.spotlight.blocks.slide.settings.product_info"
+        },
+        {
+          "type": "image_picker",
+          "id": "figure_image",
+          "label": "t:sections.spotlight.blocks.slide.settings.figure_image",
+          "info": "t:sections.spotlight.blocks.slide.settings.figure_image_info"
+        },
+        {
+          "type": "image_picker",
+          "id": "cover_image",
+          "label": "t:sections.spotlight.blocks.slide.settings.cover_image",
+          "info": "t:sections.spotlight.blocks.slide.settings.cover_image_info"
+        },
+        {
+          "type": "image_picker",
+          "id": "mobile_cover_image",
+          "label": "t:sections.spotlight.blocks.slide.settings.mobile_cover_image"
+        },
+        {
+          "type": "text",
+          "id": "category",
+          "label": "t:sections.spotlight.blocks.slide.settings.category",
+          "info": "t:sections.spotlight.blocks.slide.settings.category_info"
+        },
+        {
+          "type": "header",
+          "content": "t:sections.spotlight.blocks.slide.headers.benefits"
+        },
+        { "type": "text", "id": "benefit_1_label", "label": "t:sections.spotlight.blocks.slide.settings.benefit_1_label" },
+        { "type": "select", "id": "benefit_1_icon", "label": "t:sections.spotlight.blocks.slide.settings.benefit_1_icon", "options": [ { "value": "leaf", "label": "t:sections.spotlight.icons.leaf" }, { "value": "drop", "label": "t:sections.spotlight.icons.drop" }, { "value": "no-flask", "label": "t:sections.spotlight.icons.no_flask" }, { "value": "recycle", "label": "t:sections.spotlight.icons.recycle" }, { "value": "feather", "label": "t:sections.spotlight.icons.feather" }, { "value": "sprout", "label": "t:sections.spotlight.icons.sprout" }, { "value": "shield", "label": "t:sections.spotlight.icons.shield" }, { "value": "sparkle", "label": "t:sections.spotlight.icons.sparkle" }, { "value": "sun", "label": "t:sections.spotlight.icons.sun" }, { "value": "heart", "label": "t:sections.spotlight.icons.heart" } ], "default": "leaf" },
+        { "type": "text", "id": "benefit_2_label", "label": "t:sections.spotlight.blocks.slide.settings.benefit_2_label" },
+        { "type": "select", "id": "benefit_2_icon", "label": "t:sections.spotlight.blocks.slide.settings.benefit_2_icon", "options": [ { "value": "leaf", "label": "t:sections.spotlight.icons.leaf" }, { "value": "drop", "label": "t:sections.spotlight.icons.drop" }, { "value": "no-flask", "label": "t:sections.spotlight.icons.no_flask" }, { "value": "recycle", "label": "t:sections.spotlight.icons.recycle" }, { "value": "feather", "label": "t:sections.spotlight.icons.feather" }, { "value": "sprout", "label": "t:sections.spotlight.icons.sprout" }, { "value": "shield", "label": "t:sections.spotlight.icons.shield" }, { "value": "sparkle", "label": "t:sections.spotlight.icons.sparkle" }, { "value": "sun", "label": "t:sections.spotlight.icons.sun" }, { "value": "heart", "label": "t:sections.spotlight.icons.heart" } ], "default": "drop" },
+        { "type": "text", "id": "benefit_3_label", "label": "t:sections.spotlight.blocks.slide.settings.benefit_3_label" },
+        { "type": "select", "id": "benefit_3_icon", "label": "t:sections.spotlight.blocks.slide.settings.benefit_3_icon", "options": [ { "value": "leaf", "label": "t:sections.spotlight.icons.leaf" }, { "value": "drop", "label": "t:sections.spotlight.icons.drop" }, { "value": "no-flask", "label": "t:sections.spotlight.icons.no_flask" }, { "value": "recycle", "label": "t:sections.spotlight.icons.recycle" }, { "value": "feather", "label": "t:sections.spotlight.icons.feather" }, { "value": "sprout", "label": "t:sections.spotlight.icons.sprout" }, { "value": "shield", "label": "t:sections.spotlight.icons.shield" }, { "value": "sparkle", "label": "t:sections.spotlight.icons.sparkle" }, { "value": "sun", "label": "t:sections.spotlight.icons.sun" }, { "value": "heart", "label": "t:sections.spotlight.icons.heart" } ], "default": "sparkle" },
+        { "type": "text", "id": "benefit_4_label", "label": "t:sections.spotlight.blocks.slide.settings.benefit_4_label" },
+        { "type": "select", "id": "benefit_4_icon", "label": "t:sections.spotlight.blocks.slide.settings.benefit_4_icon", "options": [ { "value": "leaf", "label": "t:sections.spotlight.icons.leaf" }, { "value": "drop", "label": "t:sections.spotlight.icons.drop" }, { "value": "no-flask", "label": "t:sections.spotlight.icons.no_flask" }, { "value": "recycle", "label": "t:sections.spotlight.icons.recycle" }, { "value": "feather", "label": "t:sections.spotlight.icons.feather" }, { "value": "sprout", "label": "t:sections.spotlight.icons.sprout" }, { "value": "shield", "label": "t:sections.spotlight.icons.shield" }, { "value": "sparkle", "label": "t:sections.spotlight.icons.sparkle" }, { "value": "sun", "label": "t:sections.spotlight.icons.sun" }, { "value": "heart", "label": "t:sections.spotlight.icons.heart" } ], "default": "heart" },
+        {
+          "type": "header",
+          "content": "t:sections.spotlight.blocks.slide.headers.stat"
+        },
+        {
+          "type": "range",
+          "id": "stat_percent",
+          "label": "t:sections.spotlight.blocks.slide.settings.stat_percent",
+          "info": "t:sections.spotlight.blocks.slide.settings.stat_percent_info",
+          "min": 0,
+          "max": 100,
+          "step": 1,
+          "unit": "%",
+          "default": 96
+        },
+        {
+          "type": "text",
+          "id": "stat_label",
+          "label": "t:sections.spotlight.blocks.slide.settings.stat_label",
+          "default": "Would recommend"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.spotlight.presets.name",
+      "blocks": [
+        { "type": "slide" },
+        { "type": "slide" },
+        { "type": "slide" },
+        { "type": "slide" }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,44 @@
+{%- doc -%}
+  Renders one storefront filter value as a checkbox styled like the sidebar's round tick rows, with its result count.
+
+  @param {object} value - The filter value.
+  @param {string} form_id - ID of the filter form the checkbox belongs to.
+  @param {string} input_id - Unique ID for the checkbox.
+{%- enddoc -%}
+
+{%- liquid
+  assign disabled = false
+  if value.count == 0 and value.active == false
+    assign disabled = true
+  endif
+-%}
+<li>
+  <input
+    type="checkbox"
+    class="shop-input"
+    name="{{ value.param_name }}"
+    value="{{ value.value | escape }}"
+    id="{{ input_id }}"
+    form="{{ form_id }}"
+    {% if value.active %}
+      checked
+    {% endif %}
+    {% if disabled %}
+      disabled
+    {% endif %}
+  >
+  <label for="{{ input_id }}" class="side-link{% if value.active %} is-active{% endif %}{% if disabled %} is-disabled{% endif %}">
+    <span class="side-box" aria-hidden="true"></span>
+    {%- if value.swatch.image -%}
+      <span class="side-swatch" style="background-image: url({{ value.swatch.image | image_url: width: 48 }});" aria-hidden="true"></span>
+    {%- elsif value.swatch.color -%}
+      <span class="side-swatch" style="background-color: {{ value.swatch.color }};" aria-hidden="true"></span>
+    {%- elsif value.image -%}
+      <span class="side-swatch" style="background-image: url({{ value.image | image_url: width: 48 }});" aria-hidden="true"></span>
+    {%- endif -%}
+    <span class="side-label">{{ value.label | escape }}</span>
+    {%- if value.count != nil -%}
+      <span class="side-count">{{ value.count }}</span>
+    {%- endif -%}
+  </label>
+</li>

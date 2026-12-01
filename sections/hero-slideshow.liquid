@@ -1,0 +1,1006 @@
+{%- liquid
+  assign heading_tag = 'h2'
+  if section.index == 1
+    assign heading_tag = 'h1'
+  endif
+
+  assign first_index = 0
+  for block in section.blocks
+    if block.settings.image != blank
+      assign first_index = forloop.index0
+      break
+    endif
+  endfor
+  assign first_slide = section.blocks[first_index]
+
+  assign button_2_class = 'btn-' | append: section.settings.button_2_style
+  assign static_class = 'btn-' | append: section.settings.static_button_style
+  assign image_count = 0
+-%}
+
+{%- capture slides_json -%}
+  {%- for block in section.blocks -%}
+    {%- liquid
+      assign product = block.settings.product
+      assign heading = block.settings.heading
+      if heading == blank and product != blank
+        assign heading = product.title
+      endif
+      assign text = block.settings.text
+      if text == blank and product != blank
+        assign text = product.description | strip_html | strip_newlines | truncatewords: 22
+      endif
+      assign button_url = block.settings.button_link | default: product.url | default: routes.all_products_collection_url
+      assign button_2_url = block.settings.button_2_link | default: routes.all_products_collection_url
+
+      if forloop.index0 == first_index
+        assign first_label = block.settings.label
+        assign first_heading = heading
+        assign first_text = text
+        assign first_button = block.settings.button_label
+        assign first_button_url = button_url
+        assign first_button_2 = block.settings.button_2_label
+        assign first_button_2_url = button_2_url
+      endif
+    -%}
+    {%- if block.settings.image != blank -%}
+      {%- liquid
+        assign image = block.settings.image
+        assign mobile = block.settings.mobile_image
+        assign image_count = image_count | plus: 1
+      -%}
+      {%- unless image_count == 1 %},{% endunless -%}
+      {
+        "blockId": {{ block.id | json }},
+        "src": {{ image | image_url: width: 1920 | json }},
+        "srcset": "{{ image | image_url: width: 750 }} 750w, {{ image | image_url: width: 1100 }} 1100w, {{ image | image_url: width: 1500 }} 1500w, {{ image | image_url: width: 1920 }} 1920w, {{ image | image_url: width: 2560 }} 2560w",
+        {%- if mobile != blank -%}
+          "mobileSrc": {{ mobile | image_url: width: 1100 | json }},
+          "mobileSrcset": "{{ mobile | image_url: width: 550 }} 550w, {{ mobile | image_url: width: 750 }} 750w, {{ mobile | image_url: width: 1100 }} 1100w, {{ mobile | image_url: width: 1500 }} 1500w",
+        {%- endif -%}
+        "label": {{ block.settings.label | json }},
+        "heading": {{ heading | json }},
+        "text": {{ text | json }},
+        "button": { "text": {{ block.settings.button_label | json }}, "url": {{ button_url | json }} },
+        "button2": { "text": {{ block.settings.button_2_label | json }}, "url": {{ button_2_url | json }} }
+      }
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+<hero-slideshow
+  class="hero d-flex align-items-stretch{% if image_count == 0 %} is-placeholder{% endif %}"
+  data-section-id="{{ section.id }}"
+>
+  <div class="hero-canvas-wrap">
+    <div class="hero-media{% if first_slide.settings.image != blank %} hero-media--image{% endif %}">
+      {%- if first_slide.settings.image != blank -%}
+        {%- liquid
+          assign fallback = first_slide.settings.image
+          assign fallback_mobile = first_slide.settings.mobile_image
+          assign fallback_loading = 'lazy'
+          assign fallback_priority = 'auto'
+          if section.index == 1
+            assign fallback_loading = 'eager'
+            assign fallback_priority = 'high'
+          endif
+        -%}
+        <picture>
+          {%- if fallback_mobile != blank -%}
+            <source
+              media="(max-width: 767.98px)"
+              srcset="{{ fallback_mobile | image_url: width: 550 }} 550w, {{ fallback_mobile | image_url: width: 750 }} 750w, {{ fallback_mobile | image_url: width: 1100 }} 1100w, {{ fallback_mobile | image_url: width: 1500 }} 1500w"
+              sizes="100vw"
+              width="{{ fallback_mobile.width }}"
+              height="{{ fallback_mobile.height }}"
+            >
+          {%- endif -%}
+          {{
+            fallback
+            | image_url: width: 1920
+            | image_tag:
+              widths: '750, 1100, 1500, 1920, 2560',
+              sizes: '100vw',
+              alt: fallback.alt,
+              loading: fallback_loading,
+              fetchpriority: fallback_priority,
+              class: 'hero-image'
+          }}
+        </picture>
+      {%- else -%}
+        {{ 'lifestyle-1' | placeholder_svg_tag: 'hero-placeholder' }}
+      {%- endif -%}
+    </div>
+    <canvas class="hero-canvas" data-hero-canvas aria-hidden="true"></canvas>
+  </div>
+
+  <div class="hero-content container-fluid px-3 px-sm-4 px-lg-5">
+    <div class="row h-100">
+      <div class="col-12 position-relative hero-stage">
+        <p class="hero-label" data-hero-label>{{ first_label | escape }}</p>
+
+        <div class="subtitles" data-hero-subtitles>
+          {%- assign subtitles = section.settings.subtitle_1 | append: '|' | append: section.settings.subtitle_2 | append: '|' | append: section.settings.subtitle_3 | split: '|' -%}
+          {%- for subtitle in subtitles -%}
+            <button
+              type="button"
+              class="hero-subtitle{% if forloop.first %} is-active{% endif %}"
+              data-hero-go="{{ forloop.index0 }}"
+              aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
+            >
+              <span>{{ subtitle | escape }}</span>
+            </button>
+          {%- endfor -%}
+        </div>
+
+        <div class="hero-bottom">
+          <div class="hero-panel">
+            {%- if first_heading != blank -%}
+              <{{ heading_tag }} class="hero-title" data-hero-heading>{{ first_heading | escape }}</{{ heading_tag }}>
+            {%- endif -%}
+            {%- if first_text != blank -%}
+              <p class="hero-panel-text" data-hero-text>{{ first_text | escape }}</p>
+            {%- endif -%}
+
+            <div class="cta-wrap">
+              {%- if first_button != blank -%}
+                <a class="btn btn-outline" href="{{ first_button_url }}" data-hero-cta>{{ first_button | escape }}</a>
+              {%- endif -%}
+              <a
+                class="btn {{ button_2_class }}"
+                href="{{ first_button_2_url }}"
+                data-hero-cta2
+                {% if first_button_2 == blank %}
+                  hidden
+                {% endif %}
+              >
+                {{- first_button_2 | escape -}}
+              </a>
+              {%- if section.settings.static_button_label != blank -%}
+                <a class="btn {{ static_class }}" href="{{ section.settings.static_button_link | default: routes.all_products_collection_url }}">
+                  {{- section.settings.static_button_label | escape -}}
+                </a>
+              {%- endif -%}
+            </div>
+          </div>
+
+          <div class="hero-controls" data-hero-controls hidden>
+            <button
+              type="button"
+              class="hero-pause"
+              aria-pressed="false"
+              aria-label="{{ 'sections.hero.pause' | t }}"
+              data-label-pause="{{ 'sections.hero.pause' | t }}"
+              data-label-play="{{ 'sections.hero.play' | t }}"
+              data-hero-pause
+            >
+              <svg class="hero-pause-icon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+              <svg class="hero-play-icon" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>
+            </button>
+            <div class="hero-dots">
+              {%- assign dot_index = 0 -%}
+              {%- for block in section.blocks -%}
+                {%- if block.settings.image != blank -%}
+                  {%- assign dot_number = dot_index | plus: 1 -%}
+                  <button
+                    type="button"
+                    class="hero-dot{% if dot_index == 0 %} is-active{% endif %}"
+                    aria-label="{{ 'sections.hero.go_to_slide' | t: number: dot_number }}"
+                    aria-current="{% if dot_index == 0 %}true{% else %}false{% endif %}"
+                    data-hero-dot="{{ dot_index }}"
+                    {{ block.shopify_attributes }}
+                  >
+                    <span class="hero-dot-track"><span class="hero-dot-fill"></span></span>
+                  </button>
+                  {%- assign dot_index = dot_index | plus: 1 -%}
+                {%- else -%}
+                  <span hidden {{ block.shopify_attributes }}></span>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button type="button" class="scroll-down" aria-label="{{ 'sections.hero.scroll_down' | t }}" data-hero-scroll>
+    <span class="scroll-dot"></span>
+    <span class="scroll-dot"></span>
+    <span class="scroll-dot"></span>
+  </button>
+
+  <script type="application/json" data-hero-slides>
+    [{{ slides_json }}]
+  </script>
+</hero-slideshow>
+
+<script src="{{ 'hero-slideshow.js' | asset_url }}" type="module"></script>
+
+{% stylesheet %}
+  hero-slideshow {
+    display: flex;
+  }
+
+  .hero {
+    position: relative;
+    width: 100%;
+    min-height: 87vh;
+    overflow: hidden;
+    isolation: isolate;
+    background: #13241d;
+  }
+
+  .hero-canvas-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background:
+      linear-gradient(135deg, rgba(var(--white-rgb), 0.62) 0%, rgba(var(--white-rgb), 0) 48%),
+      linear-gradient(315deg, rgba(207, 195, 178, 0.26) 0%, rgba(207, 195, 178, 0) 46%),
+      #f6e9e6;
+    touch-action: pan-y;
+  }
+
+  .hero-media,
+  .hero-media picture {
+    position: absolute;
+    inset: 0;
+  }
+
+  .hero-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .hero-media--image::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom right, rgba(11, 42, 31, 0.42) 0%, rgba(0, 0, 0, 0.02) 45%, rgba(0, 0, 0, 0.34) 100%);
+  }
+
+  .hero-placeholder {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    fill: rgba(118, 103, 83, 0.24);
+  }
+
+  .hero-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    opacity: 0;
+  }
+
+  .hero-canvas.is-drawn {
+    opacity: 1;
+  }
+
+  .hero.is-placeholder .hero-canvas {
+    display: none;
+  }
+
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      radial-gradient(62% 56% at 6% 88%, rgba(var(--black-rgb), 0.62) 0%, rgba(var(--black-rgb), 0.32) 42%, transparent 74%),
+      linear-gradient(to bottom, rgba(var(--black-rgb), 0.52) 0%, rgba(var(--black-rgb), 0.08) 22%, transparent 42%),
+      radial-gradient(circle at 50% 55%, rgba(var(--white-rgb), 0.025), transparent 36%),
+      linear-gradient(to bottom, rgba(var(--black-rgb), 0.04), rgba(var(--black-rgb), 0.15)),
+      linear-gradient(to right, rgba(var(--black-rgb), 0.05), transparent 28%, transparent 72%, rgba(var(--black-rgb), 0.18));
+  }
+
+  @media (max-width: 767.98px) {
+    .hero::after {
+      background:
+        linear-gradient(to top, rgba(var(--black-rgb), 0.66) 0%, rgba(var(--black-rgb), 0.34) 26%, transparent 54%),
+        linear-gradient(to bottom, rgba(var(--black-rgb), 0.52) 0%, rgba(var(--black-rgb), 0.08) 22%, transparent 42%),
+        linear-gradient(to bottom, rgba(var(--black-rgb), 0.04), rgba(var(--black-rgb), 0.15));
+    }
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    min-height: 90vh;
+    pointer-events: none;
+  }
+
+  @media (min-width: 992px) {
+    .hero,
+    .hero-content {
+      min-height: 100vh;
+    }
+  }
+
+  .hero-content .hero-stage {
+    --hero-sub-top: 41.2%;
+    --hero-sub-gap: var(--space-32);
+    --hero-bottom-space: 6.5rem;
+    display: grid;
+    grid-template-rows: minmax(auto, var(--hero-sub-top)) auto minmax(var(--hero-sub-gap), 1fr) auto var(--hero-bottom-space);
+    padding-inline: 0;
+  }
+
+  .hero-label {
+    grid-row: 1;
+    align-self: start;
+    justify-self: end;
+    margin: 8.1rem 1.9rem var(--space-24) 0;
+    color: var(--on-dark-cream);
+    font-family: var(--font-heading);
+    font-size: var(--display-48);
+    font-weight: var(--weight-semibold);
+    line-height: 0.9;
+    letter-spacing: -0.06em;
+    text-transform: uppercase;
+  }
+
+  .subtitles {
+    grid-row: 2;
+    margin: 0 1.9rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    align-items: end;
+    --look-glow: 255, 234, 206;
+    color: var(--on-dark-strong);
+    text-transform: uppercase;
+    font-size: var(--text-16);
+    font-weight: var(--weight-regular);
+    letter-spacing: -0.06em;
+    line-height: 1;
+    text-shadow: 0 0.125rem 1rem rgba(var(--black-rgb), 0.28);
+    pointer-events: auto;
+  }
+
+  .hero-subtitle {
+    position: relative;
+    appearance: none;
+    margin: 0;
+    padding: 0 0 var(--space-16);
+    border: 0;
+    border-bottom: 0.0625rem dashed rgba(var(--white-rgb), 0.3);
+    background: none;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+    color: rgba(var(--white-rgb), 0.35);
+    text-shadow: 0 0.125rem 0.75rem rgba(var(--black-rgb), 0.55);
+    cursor: pointer;
+    transition: color 0.35s ease, font-size 0.45s cubic-bezier(0.22, 1.1, 0.36, 1);
+  }
+
+  .hero-subtitle::before {
+    content: "";
+    position: absolute;
+    inset: -1.25rem 0 -1.75rem;
+  }
+
+  .hero-subtitle::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    width: 0.3125rem;
+    height: 0.3125rem;
+    border: 0.0625rem solid transparent;
+    border-radius: 50%;
+    background: rgba(var(--white-rgb), 0.38);
+    transition: width 0.35s ease, height 0.35s ease, background-color 0.35s ease, border-color 0.35s ease;
+  }
+
+  .hero-subtitle:nth-child(1) { text-align: left; }
+  .hero-subtitle:nth-child(2) { text-align: center; }
+  .hero-subtitle:nth-child(3) { text-align: right; }
+
+  .hero-subtitle:nth-child(1)::after { left: 0; transform: translateY(50%); }
+  .hero-subtitle:nth-child(2)::after { left: 50%; transform: translate(-50%, 50%); }
+  .hero-subtitle:nth-child(3)::after { right: 0; transform: translateY(50%); }
+
+  .hero-subtitle:hover,
+  .hero-subtitle:focus-visible {
+    color: rgba(var(--white-rgb), 0.85);
+  }
+
+  .hero-subtitle:hover::after,
+  .hero-subtitle:focus-visible::after {
+    background: rgba(var(--white-rgb), 0.75);
+  }
+
+  .hero-subtitle.is-active {
+    color: var(--on-dark-strong);
+    font-size: 1.09em;
+    font-weight: var(--weight-semibold);
+    text-shadow: 0 0.125rem 1rem rgba(var(--black-rgb), 0.4);
+  }
+
+  .hero-subtitle.is-active::after {
+    width: 0.875rem;
+    height: 0.875rem;
+    border-color: rgba(var(--white-rgb), 0.92);
+    background: transparent;
+    animation: hero-sub-ripple 2.6s linear infinite;
+  }
+
+  @keyframes hero-sub-ripple {
+    0% {
+      box-shadow: 0 0 0 0 rgba(var(--white-rgb), 0.5), 0 0 0 0.45rem rgba(var(--white-rgb), 0.24), 0 0 0.75rem rgba(var(--look-glow), 0.55), 0 0.25rem 0.5rem rgba(var(--ink-rgb), 0.3);
+    }
+    49.99% {
+      box-shadow: 0 0 0 0.45rem rgba(var(--white-rgb), 0.24), 0 0 0 0.9rem rgba(var(--white-rgb), 0), 0 0 0.75rem rgba(var(--look-glow), 0.55), 0 0.25rem 0.5rem rgba(var(--ink-rgb), 0.3);
+    }
+    50% {
+      box-shadow: 0 0 0 0.45rem rgba(var(--white-rgb), 0.24), 0 0 0 0 rgba(var(--white-rgb), 0), 0 0 0.75rem rgba(var(--look-glow), 0.55), 0 0.25rem 0.5rem rgba(var(--ink-rgb), 0.3);
+    }
+    100% {
+      box-shadow: 0 0 0 0.9rem rgba(var(--white-rgb), 0), 0 0 0 0.45rem rgba(var(--white-rgb), 0.24), 0 0 0.75rem rgba(var(--look-glow), 0.55), 0 0.25rem 0.5rem rgba(var(--ink-rgb), 0.3);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-subtitle {
+      transition-property: color;
+    }
+
+    .hero-subtitle.is-active::after {
+      animation: none;
+      box-shadow: 0 0 0.75rem rgba(var(--look-glow), 0.55), 0 0.25rem 0.5rem rgba(var(--ink-rgb), 0.3);
+    }
+  }
+
+  .hero-bottom {
+    grid-row: 4;
+    margin: 0 1.75rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-32);
+    pointer-events: none;
+  }
+
+  .hero-panel {
+    width: min(33rem, 48vw);
+    pointer-events: none;
+  }
+
+  .hero-title {
+    --hero-title-size: var(--display-80);
+    margin: 0 0 var(--space-20);
+    color: var(--on-dark-strong);
+    font-family: var(--font-heading);
+    font-size: min(var(--hero-title-size), 10vh);
+    font-weight: var(--weight-light);
+    line-height: 0.94;
+    letter-spacing: -0.055em;
+    text-shadow: 0 0.375rem 2.5rem rgba(var(--black-rgb), 0.3);
+  }
+
+  .hero-panel-text {
+    margin: 0 0 var(--space-32);
+    max-width: 25rem;
+    color: rgba(var(--white-rgb), 0.84);
+    font-family: var(--font-body);
+    font-size: var(--text-16);
+    font-weight: var(--weight-regular);
+    line-height: 1.6;
+    letter-spacing: -0.01em;
+    text-shadow: 0 0.125rem 1rem rgba(var(--black-rgb), 0.38);
+  }
+
+  .cta-wrap {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: var(--space-12);
+    pointer-events: auto;
+  }
+
+  .cta-wrap .btn[hidden] {
+    display: none;
+  }
+
+  @media (max-width: 640px) {
+    .hero .cta-wrap .btn {
+      width: auto;
+      min-width: 0;
+      padding: 0 var(--space-20);
+    }
+  }
+
+  .hero-controls {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: var(--space-20);
+    margin-bottom: -3.25rem;
+    pointer-events: auto;
+  }
+
+  .hero-controls[hidden] {
+    display: none;
+  }
+
+  .hero-pause {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 0.0625rem solid rgba(var(--white-rgb), 0.6);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--on-dark-strong);
+    cursor: pointer;
+    box-shadow: 0 0.0625rem 0.5rem rgba(var(--black-rgb), 0.3);
+    transition: background-color var(--anim-fast), border-color var(--anim-fast);
+  }
+
+  .hero-pause:hover {
+    background: rgba(var(--white-rgb), 0.16);
+    border-color: var(--on-dark-strong);
+  }
+
+  .hero-play-icon,
+  .hero.is-paused .hero-pause-icon {
+    display: none;
+  }
+
+  .hero.is-paused .hero-play-icon {
+    display: block;
+  }
+
+  .hero-dots {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+  }
+
+  .hero-dot {
+    display: block;
+    padding: var(--space-12) 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    line-height: 0;
+  }
+
+  .hero-dot-track {
+    display: block;
+    width: 1.75rem;
+    height: 0.1875rem;
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    background: rgba(var(--white-rgb), 0.38);
+    box-shadow: 0 0.0625rem 0.5rem rgba(var(--black-rgb), 0.45);
+    transition: width 0.55s cubic-bezier(0.7, 0, 0.3, 1), background var(--anim-fast);
+  }
+
+  .hero-dot:hover .hero-dot-track {
+    background: rgba(var(--white-rgb), 0.68);
+  }
+
+  .hero-dot.is-active .hero-dot-track {
+    width: 3.75rem;
+  }
+
+  .hero-dot-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--surface);
+    transform: scaleX(0);
+    transform-origin: left center;
+  }
+
+  .scroll-down {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-8);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: var(--space-8);
+    opacity: 0.6;
+    transition: opacity 0.3s ease;
+  }
+
+  .scroll-down:hover {
+    opacity: 1;
+  }
+
+  .scroll-dot {
+    display: block;
+    width: 0.3rem;
+    height: 0.3rem;
+    border-radius: 50%;
+    background: var(--surface);
+    animation: scroll-dot-fall 1.6s ease-in-out infinite;
+    opacity: 0;
+  }
+
+  .scroll-dot:nth-child(1) { animation-delay: 0s; }
+  .scroll-dot:nth-child(2) { animation-delay: 0.3s; }
+  .scroll-dot:nth-child(3) { animation-delay: 0.6s; }
+
+  @keyframes scroll-dot-fall {
+    0%   { opacity: 0;    transform: translateY(-0.5rem); }
+    30%  { opacity: 1;    transform: translateY(0); }
+    70%  { opacity: 0.4;  transform: translateY(0.5rem); }
+    100% { opacity: 0;    transform: translateY(1rem); }
+  }
+
+  @media (max-width: 991.98px) {
+    .scroll-down {
+      bottom: 0.5rem;
+      gap: var(--space-4);
+      padding: var(--space-4);
+    }
+  }
+
+  @media (max-width: 575.98px) {
+    .hero-content .hero-stage {
+      --hero-sub-top: 36%;
+      --hero-sub-gap: var(--space-24);
+      --hero-bottom-space: 3.25rem;
+    }
+
+    .hero-label {
+      margin: 6.1rem 1rem var(--space-16) 0;
+      font-size: calc(var(--display-32) * 1.1);
+    }
+
+    .subtitles {
+      margin: 0 1rem;
+      grid-template-columns: 1fr;
+      justify-items: start;
+      gap: var(--space-8);
+      font-size: var(--text-16);
+      font-weight: var(--weight-medium);
+    }
+
+    .hero-subtitle,
+    .hero-subtitle:nth-child(2),
+    .hero-subtitle:nth-child(3) {
+      padding: 0.375rem 0;
+      border-bottom: 0;
+      text-align: left;
+      color: rgba(var(--white-rgb), 0.38);
+    }
+
+    .hero-subtitle::before {
+      inset: -0.25rem 0;
+    }
+
+    .hero-subtitle::after {
+      display: none;
+    }
+
+    .hero-subtitle.is-active {
+      color: var(--on-dark-strong);
+    }
+
+    .hero-controls {
+      align-self: flex-end;
+      margin-bottom: 0;
+    }
+
+    .hero-dots {
+      display: none;
+    }
+
+    .hero-bottom {
+      margin: 0 1rem;
+      flex-direction: column-reverse;
+      align-items: stretch;
+      gap: var(--space-24);
+    }
+
+    .hero-panel {
+      width: auto;
+    }
+
+    .hero-title {
+      --hero-title-size: var(--display-96);
+      line-height: 0.88;
+      letter-spacing: -0.065em;
+      margin-bottom: var(--space-12);
+    }
+
+    .hero-panel-text {
+      max-width: none;
+      margin-bottom: var(--space-24);
+      font-size: var(--text-16);
+      line-height: 1.55;
+    }
+  }
+
+  @media (min-width: 576px) and (max-width: 991.98px) {
+    .hero-content .hero-stage {
+      --hero-sub-top: 42%;
+      --hero-bottom-space: 3.75rem;
+    }
+
+    .hero-label {
+      margin-top: 6.6rem;
+      margin-right: 1.15rem;
+      font-size: calc(var(--display-48) * 1.1);
+    }
+
+    .subtitles {
+      margin: 0 1.15rem;
+      font-size: var(--text-16);
+      font-weight: var(--weight-medium);
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .hero-bottom {
+      margin: 0 1.15rem;
+    }
+
+    .hero-panel {
+      width: min(30rem, 62vw);
+    }
+
+    .hero-title {
+      --hero-title-size: var(--display-96);
+    }
+  }
+
+  @media (min-width: 992px) and (max-width: 1439.98px) {
+    .hero-content .hero-stage { --hero-bottom-space: 5.2rem; }
+    .hero-label { margin-top: 7.2rem; margin-right: 1.5rem; }
+    .subtitles { margin: 0 1.5rem; }
+    .hero-bottom { margin: 0 1.5rem; }
+  }
+
+  @media (min-width: 1200px) and (max-width: 1439.98px) {
+    .hero-title {
+      --hero-title-size: calc(var(--display-80) * 0.8);
+    }
+  }
+
+  @media (min-width: 1920px) {
+    .hero-content .hero-stage {
+      --hero-bottom-space: 7rem;
+    }
+
+    .hero-label {
+      margin-top: 8.6rem;
+      margin-right: 2.5rem;
+      font-size: var(--display-64);
+    }
+
+    .subtitles {
+      margin: 0 2.5rem;
+      font-size: var(--text-20);
+    }
+
+    .hero-bottom {
+      margin: 0 2.5rem;
+    }
+
+    .hero-panel {
+      width: min(38rem, 42vw);
+    }
+
+    .hero-title {
+      --hero-title-size: var(--display-80);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.hero.name",
+  "tag": "section",
+  "class": "hero-section",
+  "max_blocks": 5,
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.hero.headers.rail"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:sections.hero.settings.rail_info"
+    },
+    {
+      "type": "text",
+      "id": "subtitle_1",
+      "label": "t:sections.hero.settings.subtitle_1",
+      "default": "Skincare"
+    },
+    {
+      "type": "text",
+      "id": "subtitle_2",
+      "label": "t:sections.hero.settings.subtitle_2",
+      "default": "Cosmetics"
+    },
+    {
+      "type": "text",
+      "id": "subtitle_3",
+      "label": "t:sections.hero.settings.subtitle_3",
+      "default": "Beauty"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.hero.headers.buttons"
+    },
+    {
+      "type": "select",
+      "id": "button_2_style",
+      "label": "t:sections.hero.settings.button_2_style",
+      "info": "t:sections.hero.settings.button_2_style_info",
+      "options": [
+        {
+          "value": "white-outline",
+          "label": "t:sections.hero.options.white_outline"
+        },
+        {
+          "value": "outline",
+          "label": "t:sections.hero.options.solid_white"
+        },
+        {
+          "value": "black",
+          "label": "t:sections.hero.options.dark"
+        },
+        {
+          "value": "accent",
+          "label": "t:sections.hero.options.accent"
+        }
+      ],
+      "default": "white-outline"
+    },
+    {
+      "type": "text",
+      "id": "static_button_label",
+      "label": "t:sections.hero.settings.static_button_label",
+      "info": "t:sections.hero.settings.static_button_label_info"
+    },
+    {
+      "type": "url",
+      "id": "static_button_link",
+      "label": "t:sections.hero.settings.static_button_link"
+    },
+    {
+      "type": "select",
+      "id": "static_button_style",
+      "label": "t:sections.hero.settings.static_button_style",
+      "options": [
+        {
+          "value": "white-outline",
+          "label": "t:sections.hero.options.white_outline"
+        },
+        {
+          "value": "outline",
+          "label": "t:sections.hero.options.solid_white"
+        },
+        {
+          "value": "black",
+          "label": "t:sections.hero.options.dark"
+        },
+        {
+          "value": "accent",
+          "label": "t:sections.hero.options.accent"
+        }
+      ],
+      "default": "white-outline"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "t:sections.hero.blocks.slide.name",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:sections.hero.blocks.slide.settings.image",
+          "info": "t:sections.hero.blocks.slide.settings.image_info"
+        },
+        {
+          "type": "image_picker",
+          "id": "mobile_image",
+          "label": "t:sections.hero.blocks.slide.settings.mobile_image",
+          "info": "t:sections.hero.blocks.slide.settings.mobile_image_info"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "t:sections.hero.blocks.slide.settings.label",
+          "info": "t:sections.hero.blocks.slide.settings.label_info",
+          "default": "Glow"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "t:sections.hero.blocks.slide.settings.product",
+          "info": "t:sections.hero.blocks.slide.settings.product_info"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "t:sections.hero.blocks.slide.settings.heading",
+          "default": "Radiance Serum"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "t:sections.hero.blocks.slide.settings.text",
+          "default": "A featherlight botanical serum that leaves skin luminous from the very first drop."
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "t:sections.hero.blocks.slide.settings.button_label",
+          "default": "Shop Now"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "t:sections.hero.blocks.slide.settings.button_link",
+          "info": "t:sections.hero.blocks.slide.settings.button_link_info"
+        },
+        {
+          "type": "text",
+          "id": "button_2_label",
+          "label": "t:sections.hero.blocks.slide.settings.button_2_label",
+          "info": "t:sections.hero.blocks.slide.settings.button_2_label_info"
+        },
+        {
+          "type": "url",
+          "id": "button_2_link",
+          "label": "t:sections.hero.blocks.slide.settings.button_2_link"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.hero.presets.name",
+      "blocks": [
+        {
+          "type": "slide"
+        },
+        {
+          "type": "slide",
+          "settings": {
+            "label": "Hydrate",
+            "heading": "Hydra Veil Cream",
+            "text": "Deep, weightless moisture that holds all day and softens the look of fine lines."
+          }
+        },
+        {
+          "type": "slide",
+          "settings": {
+            "label": "Nourish",
+            "heading": "Nourish Body Oil",
+            "text": "Cold-pressed botanicals that sink in fast and leave a soft, lasting glow."
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

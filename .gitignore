@@ -21,3 +21,6 @@ release
 
 # Local-only notes
 *.local.md
+
+# Demo store content (references resources that exist only in the demo store)
+demo-store/

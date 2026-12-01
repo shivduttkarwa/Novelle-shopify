@@ -96,7 +96,7 @@ Owner's directive, 2026-11-30: the theme is a faithful copy of the source design
 | Curated glow | Curated Glow | WebGL product surface | index | Curated glow |
 | Shop bestsellers | Shop Bestsellers | Product carousel | index | Shop bestsellers |
 | End of season sale | End of Season Sale | Sale banner | index | End of season sale |
-| Full-screen call to action | Full-Screen CTA | Full-screen image with shoppable hotspots | index | Full-screen call to action |
+| Fullscreen call to action | Full-Screen CTA | Full-screen image with shoppable hotspots | index | Fullscreen call to action ("Full-screen call to action" is 26 characters; Theme Check allows 25) |
 | Latest products | Latest Products | Product grid | index | Latest products |
 | The ritual | The Ritual | Ordered routine of steps with products | index | The ritual |
 | Shop by concern | Shop by Concern | Concern tiles linking to collections | index | Shop by concern |
@@ -151,6 +151,10 @@ Record every gate run. A claim without an entry here is not verified.
 | 2026-11-30 | `shopify theme check --fail-level info` | 38 files, no offenses |
 | 2026-12-01 | `audit.mjs` after the header and footer groups, selectors, and Follow on Shop | FAIL 0, MISSING 46, WARN 5 (three GSAP vendor files under R10.2, two in Skeleton's `blocks/text.liquid`) |
 | 2026-12-01 | `shopify theme check --fail-level info` | 42 files, no offenses |
+| 2026-12-01 | `audit.mjs` after all 14 home sections | FAIL 0, MISSING 45, WARN 7 (five GSAP and Swiper vendor files under R10.2, two in Skeleton's `blocks/text.liquid`) |
+| 2026-12-01 | `shopify theme check --fail-level info` after all 14 home sections | 69 files, no offenses |
+| 2026-12-01 | `audit.mjs` after the collection page | FAIL 0, MISSING 38, WARN 7 |
+| 2026-12-01 | `shopify theme check --fail-level info` after the collection page | 73 files, no offenses |
 | | `audit.mjs --strict` | |
 | | Lighthouse mobile: home / product / collection (performance, accessibility) | |
 | | Lighthouse desktop: home / product / collection (performance, accessibility) | |

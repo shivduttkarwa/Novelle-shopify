@@ -1,0 +1,178 @@
+{%- doc -%}
+  Renders quick add for a product: one-variant products add straight to the cart and turn into a quantity stepper with a View Cart link; others link to the product page.
+
+  @param {product} product - The product.
+  @param {string} [button_class] - Button style class. Defaults to 'btn-black'.
+  @param {boolean} [show_label] - Show the Add to Cart text beside the bag icon.
+  @param {string} [fallback_label] - Label of the link shown when the product cannot be added directly.
+{%- enddoc -%}
+
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+  assign button_class = button_class | default: 'btn-black'
+  assign can_add = false
+  if product.available and product.has_only_default_variant and variant.available and product.requires_selling_plan == false
+    assign can_add = true
+  endif
+-%}
+
+<card-actions class="card-actions" data-variant-id="{{ variant.id }}">
+  {%- if can_add -%}
+    {%- form 'product', product, class: 'card-atc-wrap' -%}
+      <input type="hidden" name="id" value="{{ variant.id }}">
+      <input type="hidden" name="quantity" value="1">
+      <button
+        type="submit"
+        class="btn {{ button_class }} card-atc-btn"
+        aria-label="{{ 'products.add_product_to_cart' | t: title: product.title | escape }}"
+        title="{{ 'products.add_to_cart' | t }}"
+      >
+        <svg class="atc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/></svg>
+        {%- if show_label -%}
+          <span class="atc-label">{{ 'products.add_to_cart_label' | t }}</span>
+        {%- endif -%}
+      </button>
+      {%- render 'stepper', class: 'stepper--ink stepper--fluid' -%}
+    {%- endform -%}
+    <a href="{{ routes.cart_url }}" class="view-cart-btn" data-view-cart>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/></svg>
+      <span>{{ 'products.view_cart' | t }}</span>
+    </a>
+  {%- else -%}
+    <a href="{{ product.url }}" class="btn {{ button_class }} card-shop-btn">
+      {%- if fallback_label != blank -%}
+        {{- fallback_label -}}
+      {%- elsif product.available -%}
+        {{- 'products.shop_now' | t -}}
+      {%- else -%}
+        {{- 'products.sold_out' | t -}}
+      {%- endif -%}
+    </a>
+  {%- endif -%}
+  <p class="card-message" role="status" data-card-message hidden></p>
+</card-actions>
+
+<script src="{{ 'card-actions.js' | asset_url }}" type="module"></script>
+
+{% stylesheet %}
+  .card-actions {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    gap: var(--space-8);
+    margin-top: auto;
+  }
+
+  .card-actions > .btn {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .atc-icon {
+    width: 1.1875rem;
+    height: 1.1875rem;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .card-atc-wrap {
+    position: relative;
+    flex: 1;
+    height: 2.625rem;
+    margin: 0;
+    padding: 0;
+    border-radius: var(--radius);
+  }
+
+  .card-atc-wrap .card-atc-btn {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    margin-top: 0;
+    opacity: 1;
+    pointer-events: auto;
+    transition: opacity 0.2s ease;
+  }
+
+  .card-atc-wrap.is-added .card-atc-btn {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .card-atc-wrap .qty-stepper {
+    --stepper-height: 100%;
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+  }
+
+  .card-atc-wrap.is-added .qty-stepper {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .view-cart-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+    flex-shrink: 0;
+    height: 2.625rem;
+    border-radius: var(--radius);
+    background: var(--text);
+    color: var(--on-dark-strong);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    overflow: hidden;
+    max-width: 0;
+    padding-inline: 0;
+    opacity: 0;
+    transition:
+      max-width 0.32s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+      padding-inline 0.32s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+      opacity 0.22s ease,
+      background 0.2s ease;
+  }
+
+  .view-cart-btn svg {
+    flex-shrink: 0;
+  }
+
+  .view-cart-btn.is-active {
+    max-width: 7rem;
+    padding-inline: var(--space-12);
+    opacity: 1;
+  }
+
+  .view-cart-btn:hover {
+    background: var(--accent-dark);
+  }
+
+  .card-message {
+    position: absolute;
+    top: calc(100% + var(--space-4));
+    right: 0;
+    z-index: 3;
+    width: max-content;
+    max-width: 16rem;
+    margin: 0;
+    font-size: var(--text-12);
+    line-height: 1.4;
+    text-align: right;
+    color: var(--accent-dark);
+  }
+{% endstylesheet %}

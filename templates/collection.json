@@ -11,7 +11,14 @@
   "sections": {
     "main": {
       "type": "collection",
-      "settings": {}
+      "settings": {
+        "eyebrow": "The Collection",
+        "all_heading": "Shop",
+        "description": "<p>Discover botanical skincare essentials for every step of your daily ritual.</p>",
+        "products_per_page": 20,
+        "columns": "5",
+        "show_layout_switch": true
+      }
     }
   },
   "order": [

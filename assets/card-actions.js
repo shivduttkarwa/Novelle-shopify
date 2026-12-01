@@ -1,0 +1,105 @@
+import { addVariant, quantityOf, setVariantQuantity } from 'cart';
+
+class CardActions extends HTMLElement {
+  connectedCallback() {
+    this.variantId = this.dataset.variantId;
+    this.form = this.querySelector('form');
+    this.wrap = this.querySelector('.card-atc-wrap');
+    this.number = this.querySelector('.qty-num');
+    this.viewCart = this.querySelector('[data-view-cart]');
+    this.message = this.querySelector('[data-card-message]');
+    if (!this.variantId || !this.form || !this.wrap) return;
+
+    this.controller = new AbortController();
+    const { signal } = this.controller;
+    this.target = quantityOf(this.variantId);
+    this.render(this.target);
+
+    this.form.addEventListener(
+      'submit',
+      (event) => {
+        event.preventDefault();
+        this.add();
+      },
+      { signal }
+    );
+    this.querySelector('.qty-plus')?.addEventListener('click', () => this.step(1), { signal });
+    this.querySelector('.qty-minus')?.addEventListener('click', () => this.step(-1), { signal });
+    document.addEventListener(
+      'theme:cart-updated',
+      () => {
+        if (this.busy) return;
+        this.target = quantityOf(this.variantId);
+        this.render(this.target);
+      },
+      { signal }
+    );
+  }
+
+  disconnectedCallback() {
+    this.controller?.abort();
+  }
+
+  render(quantity) {
+    const added = quantity > 0;
+    this.wrap.classList.toggle('is-added', added);
+    this.viewCart?.classList.toggle('is-active', added);
+    if (this.number) this.number.textContent = String(Math.max(1, quantity));
+  }
+
+  showMessage(text) {
+    if (!this.message) return;
+    this.message.textContent = text || '';
+    this.message.hidden = !text;
+  }
+
+  async add() {
+    this.busy = true;
+    this.showMessage('');
+    this.target = Math.max(1, this.target + 1);
+    this.render(this.target);
+    try {
+      await addVariant(this.variantId, 1);
+    } catch (error) {
+      this.showMessage(error.message);
+    } finally {
+      this.busy = false;
+      this.target = quantityOf(this.variantId);
+      this.render(this.target);
+    }
+  }
+
+  async step(delta) {
+    this.busy = true;
+    this.showMessage('');
+    this.target = Math.max(0, this.target + delta);
+    this.render(this.target);
+    try {
+      await setVariantQuantity(this.variantId, this.target);
+    } catch (error) {
+      this.showMessage(error.message);
+    } finally {
+      this.busy = false;
+      this.target = quantityOf(this.variantId);
+      this.render(this.target);
+    }
+  }
+}
+
+if (!customElements.get('card-actions')) customElements.define('card-actions', CardActions);
+
+if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches && !window.themeCardDots) {
+  window.themeCardDots = true;
+  document.addEventListener(
+    'scroll',
+    (event) => {
+      const track = event.target;
+      if (!track.classList?.contains('lp-track')) return;
+      const dots = track.closest('.lp-media')?.querySelectorAll('.lp-dot');
+      if (!dots?.length) return;
+      const index = Math.round(track.scrollLeft / track.clientWidth);
+      dots.forEach((dot, i) => dot.classList.toggle('is-active', i === index));
+    },
+    { capture: true, passive: true }
+  );
+}

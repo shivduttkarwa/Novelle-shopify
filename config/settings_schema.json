@@ -34,6 +34,13 @@
       },
       {
         "type": "color",
+        "id": "color_heading",
+        "label": "t:settings_schema.colors.settings.heading",
+        "info": "t:settings_schema.colors.settings.heading_info",
+        "default": "#111111"
+      },
+      {
+        "type": "color",
         "id": "color_muted",
         "label": "t:settings_schema.colors.settings.muted",
         "default": "#7D6B66"
@@ -104,6 +111,30 @@
         "id": "color_sale_badge_text",
         "label": "t:settings_schema.colors.settings.sale_badge_text",
         "default": "#FFFFFF"
+      },
+      {
+        "type": "color",
+        "id": "color_low_stock_badge_background",
+        "label": "t:settings_schema.colors.settings.low_stock_badge_background",
+        "default": "#F7ECE9"
+      },
+      {
+        "type": "color",
+        "id": "color_low_stock_badge_text",
+        "label": "t:settings_schema.colors.settings.low_stock_badge_text",
+        "default": "#743D35"
+      },
+      {
+        "type": "color",
+        "id": "color_sold_out_badge_background",
+        "label": "t:settings_schema.colors.settings.sold_out_badge_background",
+        "default": "#6B5B56"
+      },
+      {
+        "type": "color",
+        "id": "color_sold_out_badge_text",
+        "label": "t:settings_schema.colors.settings.sold_out_badge_text",
+        "default": "#FFFFFF"
       }
     ]
   },
@@ -132,6 +163,101 @@
         "id": "favicon",
         "label": "t:settings_schema.favicon.settings.favicon",
         "info": "t:settings_schema.favicon.settings.favicon_info"
+      }
+    ]
+  },
+  {
+    "name": "t:settings_schema.badges.name",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "t:settings_schema.badges.settings.info"
+      },
+      {
+        "type": "range",
+        "id": "badge_max",
+        "label": "t:settings_schema.badges.settings.max",
+        "min": 1,
+        "max": 3,
+        "step": 1,
+        "default": 1
+      },
+      {
+        "type": "checkbox",
+        "id": "badge_show_sold_out",
+        "label": "t:settings_schema.badges.settings.show_sold_out",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "badge_show_sale",
+        "label": "t:settings_schema.badges.settings.show_sale",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "badge_sale_percent",
+        "label": "t:settings_schema.badges.settings.sale_percent",
+        "default": true
+      },
+      {
+        "type": "range",
+        "id": "badge_sale_min_percent",
+        "label": "t:settings_schema.badges.settings.sale_min_percent",
+        "info": "t:settings_schema.badges.settings.sale_min_percent_info",
+        "min": 0,
+        "max": 50,
+        "step": 1,
+        "unit": "%",
+        "default": 10
+      },
+      {
+        "type": "collection",
+        "id": "badge_sale_collection",
+        "label": "t:settings_schema.badges.settings.sale_collection"
+      },
+      {
+        "type": "checkbox",
+        "id": "badge_show_low_stock",
+        "label": "t:settings_schema.badges.settings.show_low_stock",
+        "default": true
+      },
+      {
+        "type": "range",
+        "id": "badge_low_stock_threshold",
+        "label": "t:settings_schema.badges.settings.low_stock_threshold",
+        "info": "t:settings_schema.badges.settings.low_stock_threshold_info",
+        "min": 1,
+        "max": 20,
+        "step": 1,
+        "default": 5
+      },
+      {
+        "type": "collection",
+        "id": "badge_bestseller_collection",
+        "label": "t:settings_schema.badges.settings.bestseller_collection",
+        "info": "t:settings_schema.badges.settings.bestseller_collection_info"
+      },
+      {
+        "type": "checkbox",
+        "id": "badge_show_new",
+        "label": "t:settings_schema.badges.settings.show_new",
+        "default": true
+      },
+      {
+        "type": "range",
+        "id": "badge_new_days",
+        "label": "t:settings_schema.badges.settings.new_days",
+        "min": 1,
+        "max": 90,
+        "step": 1,
+        "unit": "d",
+        "default": 30
+      },
+      {
+        "type": "collection",
+        "id": "badge_new_collection",
+        "label": "t:settings_schema.badges.settings.new_collection"
       }
     ]
   },

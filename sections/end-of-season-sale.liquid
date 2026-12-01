@@ -1,0 +1,635 @@
+{%- liquid
+  assign s = section.settings
+  assign video = s.video
+  assign image = s.image
+  assign sticker_id = 'EosOrbit-' | append: section.id
+-%}
+
+<div class="eos">
+  <div class="eos-main">
+    <div class="eos-content">
+      {%- if s.eyebrow != blank -%}
+        <span class="eos-eyebrow reveal-js reveal--static-js">{{ s.eyebrow | escape }}</span>
+      {%- endif -%}
+
+      {%- if s.title_line_1 != blank or s.title_line_2 != blank -%}
+        <h2 class="eos-title reveal-js reveal--static-js">
+          {%- if s.title_line_1 != blank -%}
+            <span class="eos-line">{{ s.title_line_1 | escape }}</span>
+          {%- endif -%}
+          {%- if s.title_line_2 != blank -%}
+            <span class="eos-line eos-line--alt">{{ s.title_line_2 | escape }}</span>
+          {%- endif -%}
+        </h2>
+      {%- endif -%}
+
+      {%- capture tiers -%}
+        {%- if s.tier_1_value != blank or s.tier_1_text != blank -%}
+          <div class="eos-tier eos-tier--1" role="listitem">
+            <span class="eos-tier-pct">{{ s.tier_1_value | escape }}</span>
+            <span class="eos-tier-items">{{ s.tier_1_text | escape }}</span>
+          </div>
+        {%- endif -%}
+        {%- if s.tier_2_value != blank or s.tier_2_text != blank -%}
+          <div class="eos-tier eos-tier--2" role="listitem">
+            <span class="eos-tier-pct">{{ s.tier_2_value | escape }}</span>
+            <span class="eos-tier-items">{{ s.tier_2_text | escape }}</span>
+          </div>
+        {%- endif -%}
+        {%- if s.tier_3_value != blank or s.tier_3_text != blank -%}
+          <div class="eos-tier eos-tier--3" role="listitem">
+            {%- if s.tier_3_tag != blank -%}
+              <span class="eos-tier-tag">{{ s.tier_3_tag | escape }}</span>
+            {%- endif -%}
+            <span class="eos-tier-pct">{{ s.tier_3_value | escape }}</span>
+            <span class="eos-tier-items">{{ s.tier_3_text | escape }}</span>
+          </div>
+        {%- endif -%}
+      {%- endcapture -%}
+      {%- if tiers != blank -%}
+        <div class="eos-tiers reveal-js reveal--static-js" role="list" aria-label="{{ 'sections.eos.offers' | t }}">{{ tiers }}</div>
+      {%- endif -%}
+
+      {%- if s.button_label != blank or s.note != blank -%}
+        <div class="eos-actions reveal-js reveal--static-js">
+          {%- if s.button_label != blank -%}
+            <a class="btn btn-outline" href="{{ s.button_link | default: routes.all_products_collection_url }}">{{ s.button_label | escape }}</a>
+          {%- endif -%}
+          {%- if s.note != blank -%}
+            <span class="eos-note">{{ s.note | escape }}</span>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div class="eos-media reveal-js reveal--static-js">
+      {%- if video != blank -%}
+        {%- if image != blank -%}
+          {%- assign poster = image | image_url: width: 1600 -%}
+          {{ video | video_tag: class: 'eos-video', autoplay: true, muted: true, loop: true, playsinline: true, preload: 'none', poster: poster }}
+        {%- else -%}
+          {{ video | video_tag: class: 'eos-video', autoplay: true, muted: true, loop: true, playsinline: true, preload: 'none', image_size: '1600x' }}
+        {%- endif -%}
+      {%- elsif image != blank -%}
+        {{
+          image
+          | image_url: width: 1600
+          | image_tag:
+            widths: '600, 900, 1200, 1600',
+            sizes: '(max-width: 991.98px) 100vw, 50vw',
+            alt: '',
+            loading: 'lazy',
+            class: 'eos-video'
+        }}
+      {%- else -%}
+        {{ 'lifestyle-2' | placeholder_svg_tag: 'eos-video eos-placeholder' }}
+      {%- endif -%}
+
+      <div class="eos-veil" aria-hidden="true"></div>
+
+      {%- if s.sticker_text != blank or s.sticker_core != blank -%}
+        <div class="eos-sticker" aria-hidden="true">
+          {%- if s.sticker_text != blank -%}
+            <svg viewBox="0 0 120 120" focusable="false">
+              <defs>
+                <path id="{{ sticker_id }}" d="M60 60 m -44 0 a 44 44 0 1 1 88 0 a 44 44 0 1 1 -88 0" />
+              </defs>
+              <text><textPath href="#{{ sticker_id }}">{{ s.sticker_text | escape }} {{ s.sticker_text | escape }} </textPath></text>
+            </svg>
+          {%- endif -%}
+          {%- if s.sticker_core != blank -%}
+            <span class="eos-sticker-core">{{ s.sticker_core | escape }}</span>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+
+  {%- if s.show_ticker -%}
+    {%- render 'sale-ticker', collection: s.ticker_collection -%}
+  {%- endif -%}
+</div>
+
+{% stylesheet %}
+  .eos {
+    --eos-ink-rgb: var(--ink-rgb);
+    --eos-cream-rgb: var(--cream-rgb);
+    --eos-ink: var(--text);
+    --eos-cream: var(--bg);
+    --eos-gold: var(--accent);
+    --eos-muted: rgba(var(--eos-cream-rgb), 0.55);
+    --eos-edge: rgba(var(--eos-cream-rgb), 0.32);
+    background: var(--eos-ink);
+    color: var(--eos-cream);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 90vh;
+  }
+
+  @supports (height: 90svh) {
+    .eos {
+      height: 90svh;
+    }
+  }
+
+  .eos .sale-ticker {
+    flex: 0 0 auto;
+    border-bottom: 0;
+    border-top: 0.0625rem solid rgba(var(--cream-rgb), 0.12);
+  }
+
+  .eos-main {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+  }
+
+  .eos-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 3.5rem clamp(1.5rem, 5vw, 5rem);
+    min-width: 0;
+  }
+
+  .eos-eyebrow {
+    display: block;
+    margin-bottom: var(--space-24);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(var(--eos-cream-rgb), 0.5);
+  }
+
+  .eos-title {
+    margin: 0 0 var(--space-24);
+    font-weight: var(--weight-light);
+  }
+
+  .eos-line {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: var(--display-64);
+    line-height: 0.92;
+    letter-spacing: -0.055em;
+    color: var(--eos-cream);
+  }
+
+  .eos-line--alt {
+    margin-top: var(--space-8);
+    padding-left: clamp(1.75rem, 3vw, 3.25rem);
+    font-family: var(--font-body);
+    font-size: var(--display-32);
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+    color: var(--eos-gold);
+  }
+
+  @media (max-width: 959.98px) {
+    .eos-line--alt {
+      color: color-mix(in srgb, var(--eos-gold) 85%, var(--eos-cream));
+    }
+  }
+
+  .eos-tiers {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-8);
+    width: 100%;
+    max-width: 28rem;
+    margin: var(--space-8) 0 var(--space-40);
+  }
+
+  .eos-tier {
+    position: relative;
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: var(--space-4);
+    padding: var(--space-16) var(--space-20) var(--space-16);
+    border: 0.0625rem solid var(--eos-edge);
+    border-radius: var(--radius);
+    background: rgba(var(--eos-cream-rgb), 0.05);
+  }
+
+  .eos-tier--1 {
+    height: 6rem;
+  }
+
+  .eos-tier--2 {
+    height: 7.25rem;
+    border-color: rgba(var(--eos-cream-rgb), 0.16);
+    background: rgba(var(--eos-cream-rgb), 0.09);
+  }
+
+  .eos-tier--3 {
+    height: 8.5rem;
+    background: var(--eos-gold);
+    border-color: var(--eos-gold);
+    box-shadow: 0 0.75rem 1.75rem rgba(var(--black-rgb), 0.26);
+  }
+
+  .eos-tier-pct {
+    font-family: var(--font-heading);
+    font-size: var(--display-32);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--eos-cream);
+  }
+
+  .eos-tier-items {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(var(--eos-cream-rgb), 0.5);
+  }
+
+  .eos-tier--3 .eos-tier-items {
+    color: var(--eos-cream);
+  }
+
+  .eos-tier-tag {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    padding: var(--space-4) var(--space-12);
+    border-radius: var(--radius-sm);
+    background: var(--eos-cream);
+    color: var(--eos-ink);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .eos-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-24);
+  }
+
+  .eos-note {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--eos-muted);
+  }
+
+  .eos-media {
+    position: relative;
+    min-height: 0;
+    min-width: 0;
+    margin-left: clamp(-6rem, -4.5vw, -2.5rem);
+    background: var(--eos-ink);
+  }
+
+  .eos-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transform: translateZ(0);
+  }
+
+  .eos-placeholder {
+    background:
+      linear-gradient(135deg, rgba(var(--white-rgb), 0.62) 0%, rgba(var(--white-rgb), 0) 48%),
+      linear-gradient(315deg, rgba(207, 195, 178, 0.26) 0%, rgba(207, 195, 178, 0) 46%),
+      #f6e9e6;
+    fill: rgba(118, 103, 83, 0.24);
+  }
+
+  .eos-veil {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        90deg,
+        var(--eos-ink) 0%,
+        rgba(var(--eos-ink-rgb), 0.94) 9%,
+        rgba(var(--eos-ink-rgb), 0.78) 18%,
+        rgba(var(--eos-ink-rgb), 0.52) 29%,
+        rgba(var(--eos-ink-rgb), 0.28) 41%,
+        rgba(var(--eos-ink-rgb), 0.1) 53%,
+        rgba(var(--eos-ink-rgb), 0) 66%
+      ),
+      linear-gradient(0deg, rgba(var(--eos-ink-rgb), 0.45) 0%, rgba(var(--eos-ink-rgb), 0) 42%);
+    pointer-events: none;
+  }
+
+  .eos-sticker {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    z-index: 5;
+    width: 9.5rem;
+    height: 9.5rem;
+    transform: translate(-50%, -50%);
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+
+  .eos-sticker::before {
+    content: "";
+    position: absolute;
+    inset: 1.5rem;
+    border-radius: 50%;
+    background: rgba(var(--eos-ink-rgb), 0.8);
+    border: 0.0625rem solid rgba(var(--eos-cream-rgb), 0.25);
+  }
+
+  .eos-sticker svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    animation: eos-spin 22s linear infinite;
+    will-change: transform;
+  }
+
+  .eos-sticker svg text {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    fill: var(--eos-cream);
+  }
+
+  .eos-sticker-core {
+    position: relative;
+    font-family: var(--font-heading);
+    font-size: var(--display-32);
+    letter-spacing: -0.02em;
+    color: var(--eos-gold);
+  }
+
+  @keyframes eos-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .eos-sticker svg {
+      animation: none;
+    }
+  }
+
+  @media (max-width: 991.98px) {
+    .eos-main {
+      grid-template-columns: 1fr;
+      grid-template-rows: minmax(9rem, 1fr) auto;
+    }
+
+    .eos-media {
+      order: -1;
+      min-height: 0;
+      margin-left: 0;
+    }
+
+    .eos-veil {
+      background: linear-gradient(
+        180deg,
+        rgba(var(--eos-ink-rgb), 0) 38%,
+        rgba(var(--eos-ink-rgb), 0.35) 62%,
+        rgba(var(--eos-ink-rgb), 0.8) 84%,
+        var(--eos-ink) 100%
+      );
+    }
+
+    .eos-content {
+      padding: var(--space-32) var(--space-24);
+      align-items: center;
+      text-align: center;
+    }
+
+    .eos-title {
+      margin-bottom: var(--space-16);
+    }
+
+    .eos-tiers {
+      max-width: 26rem;
+      margin: 0 auto var(--space-24);
+    }
+
+    .eos-actions {
+      gap: var(--space-12);
+    }
+
+    .eos-tier {
+      text-align: left;
+    }
+
+    .eos-eyebrow {
+      display: none;
+    }
+
+    .eos-sticker {
+      left: auto;
+      right: var(--space-24);
+      top: auto;
+      bottom: var(--space-24);
+      transform: none;
+      width: 5.5rem;
+      height: 5.5rem;
+    }
+
+    .eos-sticker-core {
+      font-size: var(--text-24);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .eos-tier {
+      padding: var(--space-12);
+    }
+
+    .eos-tier--1 {
+      height: 5.25rem;
+    }
+
+    .eos-tier--2 {
+      height: 6.25rem;
+    }
+
+    .eos-tier--3 {
+      height: 7.25rem;
+    }
+
+    .eos-actions {
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-16);
+    }
+
+    .eos-actions .btn {
+      width: auto;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.eos.name",
+  "tag": "section",
+  "class": "eos-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.eos.settings.eyebrow",
+      "default": "Limited Time — End of Season Sale"
+    },
+    {
+      "type": "text",
+      "id": "title_line_1",
+      "label": "t:sections.eos.settings.title_line_1",
+      "default": "End of the"
+    },
+    {
+      "type": "text",
+      "id": "title_line_2",
+      "label": "t:sections.eos.settings.title_line_2",
+      "default": "Season Sale!"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.eos.headers.tiers"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:sections.eos.settings.tiers_info"
+    },
+    {
+      "type": "text",
+      "id": "tier_1_value",
+      "label": "t:sections.eos.settings.tier_1_value",
+      "default": "20%"
+    },
+    {
+      "type": "text",
+      "id": "tier_1_text",
+      "label": "t:sections.eos.settings.tier_1_text",
+      "default": "1–2 items"
+    },
+    {
+      "type": "text",
+      "id": "tier_2_value",
+      "label": "t:sections.eos.settings.tier_2_value",
+      "default": "30%"
+    },
+    {
+      "type": "text",
+      "id": "tier_2_text",
+      "label": "t:sections.eos.settings.tier_2_text",
+      "default": "3 items"
+    },
+    {
+      "type": "text",
+      "id": "tier_3_value",
+      "label": "t:sections.eos.settings.tier_3_value",
+      "default": "40%"
+    },
+    {
+      "type": "text",
+      "id": "tier_3_text",
+      "label": "t:sections.eos.settings.tier_3_text",
+      "default": "4+ items"
+    },
+    {
+      "type": "text",
+      "id": "tier_3_tag",
+      "label": "t:sections.eos.settings.tier_3_tag",
+      "default": "Best value"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.eos.headers.button"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:sections.eos.settings.button_label",
+      "default": "Shop the Sale"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "t:sections.eos.settings.button_link"
+    },
+    {
+      "type": "text",
+      "id": "note",
+      "label": "t:sections.eos.settings.note",
+      "default": "On sale items · while stocks last"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.eos.headers.media"
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "t:sections.eos.settings.video"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:sections.eos.settings.image",
+      "info": "t:sections.eos.settings.image_info"
+    },
+    {
+      "type": "text",
+      "id": "sticker_text",
+      "label": "t:sections.eos.settings.sticker_text",
+      "default": "More Items · More Savings · Up to 40% Off ·"
+    },
+    {
+      "type": "text",
+      "id": "sticker_core",
+      "label": "t:sections.eos.settings.sticker_core",
+      "default": "−40%"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.eos.headers.ticker"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_ticker",
+      "label": "t:sections.eos.settings.show_ticker",
+      "default": true
+    },
+    {
+      "type": "collection",
+      "id": "ticker_collection",
+      "label": "t:sections.eos.settings.ticker_collection",
+      "info": "t:sections.eos.settings.ticker_collection_info"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.eos.presets.name"
+    }
+  ]
+}
+{% endschema %}

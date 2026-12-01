@@ -1,0 +1,268 @@
+{%- doc -%}
+  Renders a product card's price with compare-at and unit price, beside the quick-add control.
+
+  @param {product} product - The product.
+{%- enddoc -%}
+
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+  assign on_sale = false
+  if product.compare_at_price > product.price
+    assign on_sale = true
+  endif
+-%}
+
+<div class="lp-buyrow">
+  <div class="lp-pricing">
+    {%- if on_sale -%}
+      <s class="lp-old"><span class="visually-hidden">{{ 'products.regular_price' | t }}</span>{{ product.compare_at_price | money }}</s>
+    {%- endif -%}
+    <span class="lp-price{% if on_sale %} lp-price--sale{% endif %}">
+      {%- if on_sale -%}
+        <span class="visually-hidden">{{ 'products.sale_price' | t }}</span>
+      {%- endif -%}
+      {%- if product.price_varies -%}
+        {%- assign price_min = product.price_min | money -%}
+        {%- assign price_max = product.price_max | money -%}
+        {{- 'products.price_range_html' | t: min: price_min, max: price_max -}}
+      {%- else -%}
+        {{- product.price | money -}}
+      {%- endif -%}
+    </span>
+    {%- if variant.unit_price_measurement -%}
+      <span class="lp-unit">{{ variant.unit_price | unit_price_with_measurement: variant.unit_price_measurement }}</span>
+    {%- endif -%}
+  </div>
+
+  {%- render 'card-actions', product: product -%}
+</div>
+
+{% stylesheet %}
+  .lp-buyrow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-8) var(--space-12);
+    margin-top: auto;
+    padding-top: var(--space-4);
+  }
+
+  .lp-pricing {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-8);
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-bottom: 0;
+  }
+
+  .lp-pricing:has(.lp-old) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    max-width: calc(100% - 7.75rem);
+  }
+
+  .lp-pricing:has(.lp-old) .lp-old {
+    font-size: var(--text-10);
+    line-height: 1.4;
+  }
+
+  .lp-pricing:has(.lp-old) .lp-price {
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+
+  .lp-old {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+
+  .lp-price {
+    font-family: var(--font-body);
+    font-size: var(--text-16);
+    font-weight: var(--weight-bold);
+    color: var(--text);
+  }
+
+  .lp-price--sale {
+    color: var(--accent);
+  }
+
+  .lp-unit {
+    flex-basis: 100%;
+    font-size: var(--text-12);
+    color: var(--muted);
+  }
+
+  .lp-buyrow .card-actions {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    gap: var(--space-8);
+    flex: 1 1 auto;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    width: auto;
+    margin-top: 0;
+  }
+
+  .lp-buyrow .card-shop-btn {
+    flex: 0 0 auto;
+    width: auto;
+    height: 2.75rem;
+    margin-left: auto;
+    padding: 0 var(--space-16);
+  }
+
+  .lp-buyrow .card-atc-wrap {
+    position: absolute;
+    top: 0;
+    right: 0;
+    flex: 0 0 auto;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: inset 0 0 0 0.0625rem rgba(var(--ink-rgb), 0.18);
+    overflow: hidden;
+    transform-origin: right center;
+    transition:
+      width 0.52s cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 0.28s ease,
+      box-shadow 0.28s ease,
+      color 0.28s ease;
+  }
+
+  .lp-buyrow .card-atc-wrap.is-added {
+    width: min(7rem, 100%);
+    box-shadow: inset 0 0 0 0.0625rem rgba(var(--ink-rgb), 0.42);
+    animation: atc-pulse 0.66s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @keyframes atc-pulse {
+    from {
+      box-shadow:
+        inset 0 0 0 0.0625rem rgba(var(--ink-rgb), 0.42),
+        0 0 0 0 rgba(var(--ink-rgb), 0.3);
+    }
+    to {
+      box-shadow:
+        inset 0 0 0 0.0625rem rgba(var(--ink-rgb), 0.42),
+        0 0 0 0.8rem rgba(var(--ink-rgb), 0);
+    }
+  }
+
+  .lp-buyrow .card-atc-wrap:hover:not(.is-added) {
+    background: var(--text);
+    box-shadow: inset 0 0 0 0.0625rem var(--text);
+    color: var(--on-dark-strong);
+  }
+
+  .lp-buyrow .card-atc-wrap .card-atc-btn {
+    position: absolute;
+    top: 0;
+    left: auto;
+    right: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    min-width: 0;
+    border: 0;
+    border-radius: var(--radius);
+    background: transparent;
+    color: inherit;
+    opacity: 1;
+    transition:
+      opacity 0.14s ease,
+      transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .lp-buyrow .card-atc-wrap .card-atc-btn::before {
+    display: none;
+  }
+
+  .lp-buyrow .card-atc-wrap .card-atc-btn:hover {
+    background: transparent;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .lp-buyrow .card-atc-wrap.is-added .card-atc-btn {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+
+  .lp-buyrow .card-atc-wrap .qty-stepper {
+    --stepper-border: transparent;
+    width: auto;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: none;
+    transition: none;
+  }
+
+  .lp-buyrow .card-atc-wrap:not(.is-added) .qty-stepper {
+    visibility: hidden;
+  }
+
+  .lp-buyrow .card-atc-wrap.is-added .qty-stepper {
+    pointer-events: auto;
+  }
+
+  .lp-buyrow .card-atc-wrap .qty-btn,
+  .lp-buyrow .card-atc-wrap .qty-num {
+    opacity: 0;
+    transform: translateX(0.625rem);
+    transition:
+      opacity 0.2s ease,
+      transform 0.44s cubic-bezier(0.16, 1, 0.3, 1),
+      background 0.2s ease;
+  }
+
+  .lp-buyrow .card-atc-wrap.is-added .qty-btn,
+  .lp-buyrow .card-atc-wrap.is-added .qty-num {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .lp-buyrow .card-atc-wrap.is-added .qty-plus {
+    transition-delay: 0.2s;
+  }
+
+  .lp-buyrow .card-atc-wrap.is-added .qty-num {
+    transition-delay: 0.26s;
+  }
+
+  .lp-buyrow .card-atc-wrap.is-added .qty-minus {
+    transition-delay: 0.32s;
+  }
+
+  .lp-buyrow .card-atc-wrap .qty-num {
+    will-change: transform, opacity;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lp-buyrow .card-atc-wrap,
+    .lp-buyrow .card-atc-btn,
+    .lp-buyrow .card-atc-wrap .qty-btn,
+    .lp-buyrow .card-atc-wrap .qty-num {
+      transition-duration: 0.01s;
+      transition-delay: 0s;
+    }
+
+    .lp-buyrow .card-atc-wrap.is-added {
+      animation: none;
+    }
+  }
+
+  .lp-buyrow .view-cart-btn {
+    display: none;
+  }
+
+{% endstylesheet %}

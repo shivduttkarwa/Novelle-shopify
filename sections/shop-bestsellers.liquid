@@ -1,0 +1,193 @@
+{%- liquid
+  assign source = section.settings.collection
+  if source == blank
+    assign source = settings.badge_bestseller_collection
+  endif
+  if source == blank
+    assign source = collections.all
+  endif
+  assign limit = section.settings.products_to_show
+  assign sizes = '(min-width: 1280px) 19vw, (min-width: 1024px) 23vw, (min-width: 600px) 43vw, 75vw'
+-%}
+
+{{ 'swiper-bundle.min.css' | asset_url | stylesheet_tag }}
+
+{%- render 'section-intro',
+  eyebrow: section.settings.eyebrow,
+  title: section.settings.title,
+  desc: section.settings.description
+-%}
+
+<div class="best-section">
+  <div class="best-inner">
+    <theme-slider
+      class="best-slider-area"
+      data-options='{"slidesPerView":1.3,"spaceBetween":16,"speed":680,"grabCursor":true,"watchOverflow":true,"breakpoints":{"600":{"slidesPerView":2.2,"spaceBetween":16},"1024":{"slidesPerView":4,"spaceBetween":20},"1280":{"slidesPerView":5,"spaceBetween":20}}}'
+    >
+      {%- liquid
+        assign prev_label = 'sections.bestsellers.previous' | t
+        assign next_label = 'sections.bestsellers.next' | t
+        render 'slider-nav', base: 'best', prev_label: prev_label, next_label: next_label
+      -%}
+
+      <div class="swiper best-swiper">
+        <div class="swiper-wrapper">
+          {%- for product in source.products limit: limit -%}
+            {%- render 'best-card', product: product, sizes: sizes -%}
+          {%- else -%}
+            {%- for i in (1..5) -%}
+              {%- render 'best-card', placeholder: i, sizes: sizes -%}
+            {%- endfor -%}
+          {%- endfor -%}
+        </div>
+      </div>
+    </theme-slider>
+  </div>
+</div>
+
+<script src="{{ 'theme-slider.js' | asset_url }}" type="module"></script>
+
+{% stylesheet %}
+  .best-section {
+    background: var(--surface);
+    padding: 0 0 var(--space-96);
+  }
+
+  .best-inner {
+    width: 100%;
+    max-width: 120rem;
+    margin: 0 auto;
+    padding: 0 var(--space-80);
+  }
+
+  .best-slider-area {
+    position: relative;
+    display: block;
+  }
+
+  .swiper.best-swiper {
+    padding-bottom: var(--space-20);
+    overflow: visible;
+    overflow-x: clip;
+  }
+
+  .best-swiper .swiper-wrapper {
+    align-items: stretch;
+  }
+
+  .best-swiper .swiper-slide {
+    height: auto;
+  }
+
+  .best-swiper:not(.swiper-initialized) .swiper-wrapper {
+    gap: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .best-swiper:not(.swiper-initialized) .swiper-slide {
+    width: calc((100% - 16px * 0.3) / 1.3);
+  }
+
+  @media (min-width: 600px) {
+    .best-swiper:not(.swiper-initialized) .swiper-slide {
+      width: calc((100% - 16px * 1.2) / 2.2);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .best-swiper:not(.swiper-initialized) .swiper-wrapper {
+      gap: 20px;
+    }
+
+    .best-swiper:not(.swiper-initialized) .swiper-slide {
+      width: calc((100% - 20px * 3) / 4);
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .best-swiper:not(.swiper-initialized) .swiper-slide {
+      width: calc((100% - 20px * 4) / 5);
+    }
+  }
+
+  .best-nav {
+    position: absolute;
+    top: -5.25rem;
+    right: 0;
+    z-index: 10;
+  }
+
+  @media (max-width: 1199px) {
+    .best-inner {
+      padding: 0 var(--space-24);
+    }
+  }
+
+  @media (max-width: 767.98px) {
+    .best-nav {
+      position: static;
+      justify-content: space-between;
+      padding-top: var(--space-24);
+      padding-bottom: var(--space-20);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .best-section {
+      padding-bottom: var(--space-64);
+    }
+
+    .best-inner {
+      padding: 0 var(--space-20);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.bestsellers.name",
+  "tag": "section",
+  "class": "best-section-wrap",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.bestsellers.settings.eyebrow",
+      "default": "Customer Favourites"
+    },
+    {
+      "type": "textarea",
+      "id": "title",
+      "label": "t:sections.bestsellers.settings.title",
+      "default": "Shop Bestsellers"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "t:sections.bestsellers.settings.description",
+      "default": "Our most-loved formulas, trusted by thousands worldwide."
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "t:sections.bestsellers.settings.collection",
+      "info": "t:sections.bestsellers.settings.collection_info"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "label": "t:sections.bestsellers.settings.products_to_show",
+      "min": 4,
+      "max": 20,
+      "step": 1,
+      "default": 10
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.bestsellers.presets.name"
+    }
+  ]
+}
+{% endschema %}
