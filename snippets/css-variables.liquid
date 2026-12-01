@@ -1,18 +1,45 @@
+{%- liquid
+  assign heading_font = settings.type_heading_font
+  assign body_font = settings.type_body_font
+  assign heading_weights = '200,300,500,600,700' | split: ','
+  assign body_weights = '300,500,600,700' | split: ','
+  assign body_italic = body_font | font_modify: 'style', 'italic'
+  assign body_bold = body_font | font_modify: 'weight', 'bold'
+  assign body_bold_italic = body_bold | font_modify: 'style', 'italic'
+-%}
+
 {% style %}
-  {% # Loads all font variantions with display: swap %}
-  {{ settings.type_primary_font | font_face: font_display: 'swap' }}
-  {{ settings.type_primary_font | font_modify: 'weight', 'bold' | font_face: font_display: 'swap' }}
-  {{ settings.type_primary_font | font_modify: 'weight', 'bold' | font_modify: 'style', 'italic' | font_face: font_display: 'swap' }}
-  {{ settings.type_primary_font | font_modify: 'style', 'italic' | font_face: font_display: 'swap' }}
+  {{ heading_font | font_face: font_display: 'swap' }}
+  {%- for weight in heading_weights -%}
+    {%- assign variant = heading_font | font_modify: 'weight', weight -%}
+    {%- if variant -%}{{ variant | font_face: font_display: 'swap' }}{%- endif -%}
+  {%- endfor -%}
+
+  {{ body_font | font_face: font_display: 'swap' }}
+  {%- for weight in body_weights -%}
+    {%- assign variant = body_font | font_modify: 'weight', weight -%}
+    {%- if variant -%}{{ variant | font_face: font_display: 'swap' }}{%- endif -%}
+  {%- endfor -%}
+  {%- if body_italic -%}{{ body_italic | font_face: font_display: 'swap' }}{%- endif -%}
+  {%- if body_bold_italic -%}{{ body_bold_italic | font_face: font_display: 'swap' }}{%- endif -%}
 
   :root {
-    --font-primary--family: {{ settings.type_primary_font.family }}, {{ settings.type_primary_font.fallback_families }};
-    --font-primary--style: {{ settings.type_primary_font.style }};
-    --font-primary--weight: {{ settings.type_primary_font.weight }};
-    --page-width: {{ settings.max_page_width }};
-    --page-margin: {{ settings.min_page_margin }}px;
-    --color-background: {{ settings.background_color }};
-    --color-foreground: {{ settings.foreground_color }};
-    --style-border-radius-inputs: {{ settings.input_corner_radius }}px;
+    --font-heading: {{ heading_font.family }}, {{ heading_font.fallback_families }};
+    --font-body: {{ body_font.family }}, {{ body_font.fallback_families }};
+
+    --ink-rgb: {{ settings.color_text.red }}, {{ settings.color_text.green }}, {{ settings.color_text.blue }};
+    --cream-rgb: {{ settings.color_background.red }}, {{ settings.color_background.green }}, {{ settings.color_background.blue }};
+    --white-rgb: {{ settings.color_dark_text.red }}, {{ settings.color_dark_text.green }}, {{ settings.color_dark_text.blue }};
+    --muted-rgb: {{ settings.color_muted.red }}, {{ settings.color_muted.green }}, {{ settings.color_muted.blue }};
+    --accent-rgb: {{ settings.color_accent.red }}, {{ settings.color_accent.green }}, {{ settings.color_accent.blue }};
+    --accent-soft-rgb: {{ settings.color_accent_soft.red }}, {{ settings.color_accent_soft.green }}, {{ settings.color_accent_soft.blue }};
+    --accent-dark-rgb: {{ settings.color_accent_dark.red }}, {{ settings.color_accent_dark.green }}, {{ settings.color_accent_dark.blue }};
+    --accent-hover-rgb: {{ settings.color_accent_hover.red }}, {{ settings.color_accent_hover.green }}, {{ settings.color_accent_hover.blue }};
+
+    --surface: {{ settings.color_surface }};
+    --surface-dark: {{ settings.color_dark_background }};
+    --on-accent: {{ settings.color_on_accent }};
+    --badge-sale-bg: {{ settings.color_sale_badge_background }};
+    --badge-sale-color: {{ settings.color_sale_badge_text }};
   }
 {% endstyle %}

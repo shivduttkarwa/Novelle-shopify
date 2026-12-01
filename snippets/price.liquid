@@ -1,0 +1,30 @@
+{%- doc -%}
+  Renders a product's price for cards: sale and regular prices, a range when variant prices differ, and the unit price.
+
+  @param {product} product - The product to price.
+{%- enddoc -%}
+
+{%- assign price_variant = product.selected_or_first_available_variant -%}
+<span class="price">
+  {%- if product.compare_at_price > product.price -%}
+    <del>
+      <span class="visually-hidden">{{ 'products.regular_price' | t }}</span>
+      {{- product.compare_at_price | money -}}
+    </del>
+    <ins>
+      <span class="visually-hidden">{{ 'products.sale_price' | t }}</span>
+      {{- product.price | money -}}
+    </ins>
+  {%- elsif product.price_varies -%}
+    {%- assign price_min = product.price_min | money -%}
+    {%- assign price_max = product.price_max | money -%}
+    {{ 'products.price_range_html' | t: min: price_min, max: price_max }}
+  {%- else -%}
+    {{ product.price | money }}
+  {%- endif -%}
+</span>
+{%- if price_variant.unit_price_measurement -%}
+  <span class="unit-price">
+    {{- price_variant.unit_price | unit_price_with_measurement: price_variant.unit_price_measurement -}}
+  </span>
+{%- endif -%}

@@ -1,4 +1,48 @@
 {
+  "accessibility": {
+    "skip_to_content": "Skip to content",
+    "loading": "Loading"
+  },
+  "header": {
+    "home_link": "{{ shop }} — Home",
+    "primary_navigation": "Primary navigation",
+    "mobile_navigation": "Mobile navigation",
+    "search": "Search",
+    "close_search": "Close search",
+    "open_cart": "Open cart",
+    "open_menu": "Open menu",
+    "close_menu": "Close menu",
+    "back": "Back",
+    "view_all": "View all {{ title }}",
+    "open_submenu": "Open {{ title }} menu",
+    "mega_featured": "Featured",
+    "bag": "Bag",
+    "account": "Account",
+    "contact": "Contact"
+  },
+  "footer": {
+    "newsletter_label": "Email address",
+    "newsletter_placeholder": "Your email address",
+    "newsletter_submit": "Subscribe",
+    "newsletter_success": "Welcome to the ritual — see you in your inbox.",
+    "navigation_label": "Footer navigation",
+    "collections_label": "Shop collections",
+    "local_time": "Local time",
+    "payment_methods": "Accepted payment methods",
+    "legal_label": "Legal",
+    "privacy_policy": "Privacy Policy",
+    "refund_policy": "Refund Policy",
+    "terms": "Terms & Conditions",
+    "back_to_top": "Back to top"
+  },
+  "social": {
+    "link": "{{ network }} (opens in a new window)"
+  },
+  "localization": {
+    "country_label": "Country/region",
+    "language_label": "Language",
+    "update": "Update"
+  },
   "404": {
     "title": "404",
     "not_found": "Page not found.",
@@ -23,7 +67,10 @@
   "products": {
     "variant": "Variant",
     "quantity": "Quantity",
-    "add_to_cart": "Add to cart"
+    "add_to_cart": "Add to cart",
+    "regular_price": "Regular price",
+    "sale_price": "Sale price",
+    "price_range_html": "{{ min }} – {{ max }}"
   },
   "customers": {
     "login": {
@@ -54,6 +101,20 @@
     "placeholder": "Search articles, pages, or products",
     "submit": "Search",
     "no_results_html": "No results found for {{ terms }}",
-    "results_for_html": "{{ count }} results found for {{ terms }}"
+    "results_for_html": "{{ count }} results found for {{ terms }}",
+    "overlay_label": "What are you looking for?",
+    "input_label": "Search for:",
+    "overlay_placeholder": "Search products, articles...",
+    "clear": "Clear search",
+    "hint": "Start typing to see instant results.",
+    "searching": "Searching…",
+    "no_matches": "No matches for “{{ terms }}”.",
+    "error": "Search is unavailable right now.",
+    "view_all": "View all results",
+    "results_label": "Search suggestions",
+    "popular": "Popular",
+    "popular_pages": "Popular pages",
+    "type_page": "Page",
+    "type_article": "Article"
   }
 }

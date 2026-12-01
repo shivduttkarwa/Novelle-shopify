@@ -1,4 +1,145 @@
 {
+  "settings_schema": {
+    "colors": {
+      "name": "Colors",
+      "headers": {
+        "base": "Base",
+        "accent": "Accent",
+        "dark": "Dark sections",
+        "badges": "Badges"
+      },
+      "settings": {
+        "background": "Background",
+        "surface": "Card background",
+        "text": "Text",
+        "muted": "Secondary text",
+        "accent": "Accent",
+        "on_accent": "Text on accent",
+        "accent_soft": "Soft accent",
+        "accent_soft_info": "Used for highlights on dark sections",
+        "accent_dark": "Deep accent",
+        "accent_hover": "Accent hover",
+        "dark_background": "Background",
+        "dark_text": "Text",
+        "sale_badge_background": "Sale badge background",
+        "sale_badge_text": "Sale badge text"
+      }
+    },
+    "typography": {
+      "name": "Typography",
+      "settings": {
+        "heading_font": "Headings",
+        "body_font": "Body"
+      }
+    },
+    "favicon": {
+      "name": "Favicon",
+      "settings": {
+        "favicon": "Favicon image",
+        "favicon_info": "32 x 32px .png recommended"
+      }
+    },
+    "preloader": {
+      "name": "Preloader",
+      "settings": {
+        "enable": "Show preloader on the home page",
+        "title": "Heading",
+        "title_info": "Leave blank to use the store name",
+        "caption": "Caption",
+        "minimum": "Minimum display time"
+      }
+    },
+    "social_media": {
+      "name": "Social media",
+      "settings": {
+        "info": "Social media icons show in the footer when a link is added",
+        "instagram": "Instagram",
+        "tiktok": "TikTok",
+        "pinterest": "Pinterest",
+        "facebook": "Facebook",
+        "x": "X",
+        "youtube": "YouTube"
+      }
+    }
+  },
+  "sections": {
+    "header": {
+      "name": "Header",
+      "headers": {
+        "logo": "Logo",
+        "navigation": "Navigation",
+        "mega_menu": "Mega menu",
+        "search": "Search",
+        "mobile": "Mobile navigation"
+      },
+      "settings": {
+        "logo": "Logo",
+        "logo_transparent": "Logo over images",
+        "logo_transparent_info": "Shown where the header sits over a full-width image. Use a light version of the logo.",
+        "logo_height": "Logo height",
+        "menu": "Main menu",
+        "customer_account_menu": "Customer account menu",
+        "mega_info": "Main menu items with nested links open a full panel. Second-level links become column headings, third-level links sit under them.",
+        "mega_width": "Panel width",
+        "mega_collection": "Featured collection",
+        "mega_collection_info": "The first three products show beside the columns",
+        "mega_promo_image": "Promo image",
+        "mega_promo_label": "Promo label",
+        "mega_promo_link": "Promo link",
+        "mega_note": "Panel footer text",
+        "mega_note_info": "One line per item",
+        "search_collections": "Popular collections",
+        "mobile_note": "Footer text"
+      },
+      "options": {
+        "floating": "Floating",
+        "full_width": "Full width"
+      }
+    },
+    "predictive_search": {
+      "name": "Predictive search"
+    },
+    "footer": {
+      "name": "Footer",
+      "headers": {
+        "newsletter": "Newsletter",
+        "columns": "Columns",
+        "brand": "Brand mark",
+        "bottom_bar": "Bottom bar",
+        "colors": "Colors"
+      },
+      "settings": {
+        "show_newsletter": "Show newsletter signup",
+        "newsletter_heading": "Heading",
+        "newsletter_text": "Text",
+        "menu_heading": "Menu heading",
+        "menu": "Menu",
+        "collections_heading": "Collections heading",
+        "collections": "Collections",
+        "collections_info": "Leave empty to show your five largest collections",
+        "connect_heading": "Connect heading",
+        "email": "Email address",
+        "social_info": "Add social media links in theme settings, under Social media",
+        "show_follow_on_shop": "Show Follow on Shop",
+        "show_follow_on_shop_info": "Lets customers follow the store in the Shop app. Shows only when the store uses the Shop channel and Shopify Payments.",
+        "visit_heading": "Visit heading",
+        "address": "Address",
+        "brand_text": "Brand text",
+        "brand_text_info": "Large wordmark the video or image shows through. Leave empty to use the store name.",
+        "brand_video": "Video",
+        "brand_video_info": "Plays muted on a loop inside the letters",
+        "brand_image": "Image",
+        "brand_image_info": "Shows inside the letters when no video is selected, and while the video loads",
+        "brand_liquid": "Show liquid effect",
+        "brand_liquid_info": "A flowing ripple inside the letters that follows the pointer. Turns off for visitors who reduce motion.",
+        "copyright": "Copyright text",
+        "copyright_info": "Shown after the year. Leave empty to use the store name.",
+        "show_payment_icons": "Show payment icons",
+        "color_background": "Background",
+        "color_text": "Text"
+      }
+    }
+  },
   "general": {
     "404": "Not found",
     "article": "Article",
@@ -72,6 +213,6 @@
       "title": "Title",
       "subtitle": "Subtitle",
       "normal": "Normal text"
-    },
+    }
   }
 }

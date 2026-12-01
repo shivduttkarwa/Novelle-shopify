@@ -79,6 +79,7 @@ Up to five. Each needs its own demo store and listing. One preset carries the th
 | JavaScript approach | ES modules and custom elements; GSAP, ScrollTrigger, SplitText, and Swiper as unmodified vendor files in `assets/` (proposed) | Custom elements re-initialize in the theme editor (R14.11) |
 | Build step | None (proposed) | No minified theme code to ship (R10.2) |
 | Removed by Shopify's rules | Wishlist (R8.8), discount code field in the cart (R8.8) | App-like features. Checkout and customer account pages are hosted by Shopify and are not part of a theme |
+| Added by Shopify's rules (owner approved 2026-12-01) | Country and language selectors in the footer's bottom bar (R4.8, R4.9); Follow on Shop in the footer's Connect column (R4.21); Facebook, X, and YouTube beside the source's three social media networks (R13.1); footer text contrast raised to 4.5:1 and the email underline to 3:1 (R12.6) | Required features and contrast. None shows on a single-market store without the Shop channel, except the slightly brighter footer text |
 
 ## 8. Section inventory
 
@@ -118,6 +119,7 @@ Owner's directive, 2026-11-30: the theme is a faithful copy of the source design
 | GSAP 3.15.0 (core, ScrollTrigger, SplitText) | Reveals, split text, scroll motion | GSAP Standard License | Re-read the license terms for Theme Store distribution before submission |
 | Swiper 12.2.0 | Carousels | MIT | License file shipped beside the vendor file |
 | Lucide icons | Inline SVG icons | ISC | License text to keep with the icon snippet |
+| Simple Icons (Facebook, X, YouTube glyphs; the source's TikTok and Pinterest glyphs match its older paths) | `snippets/social-icons.liquid` | CC0 1.0 | Public domain dedication; brand marks remain their owners' trademarks and are used only to link to the merchant's profiles |
 | Bootstrap 5.3.8 (stylesheet only) | Pending the CSS decision | MIT | |
 
 Fonts are not bundled: Bricolage Grotesque and Inter come from Shopify's font library.
@@ -147,6 +149,8 @@ Record every gate run. A claim without an entry here is not verified.
 | 2026-11-30 | `check-drift.mjs` | No drift after the skill was updated for Shopify's November changes |
 | 2026-11-30 | `audit.mjs` (baseline after setup and the six Skeleton fixes) | FAIL 0, MISSING 57, WARN 2, NOTE 1 |
 | 2026-11-30 | `shopify theme check --fail-level info` | 38 files, no offenses |
+| 2026-12-01 | `audit.mjs` after the header and footer groups, selectors, and Follow on Shop | FAIL 0, MISSING 46, WARN 5 (three GSAP vendor files under R10.2, two in Skeleton's `blocks/text.liquid`) |
+| 2026-12-01 | `shopify theme check --fail-level info` | 42 files, no offenses |
 | | `audit.mjs --strict` | |
 | | Lighthouse mobile: home / product / collection (performance, accessibility) | |
 | | Lighthouse desktop: home / product / collection (performance, accessibility) | |

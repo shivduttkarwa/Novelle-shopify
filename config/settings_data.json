@@ -8,5 +8,27 @@
  * ------------------------------------------------------------
  */
 {
-  "current": {}
+  "current": "Novelle",
+  "presets": {
+    "Novelle": {
+      "color_background": "#FFFAF7",
+      "color_surface": "#FFFFFF",
+      "color_text": "#241816",
+      "color_muted": "#7D6B66",
+      "color_accent": "#A65E55",
+      "color_on_accent": "#FFFFFF",
+      "color_accent_soft": "#C98578",
+      "color_accent_dark": "#743D35",
+      "color_accent_hover": "#8F4D43",
+      "color_dark_background": "#241816",
+      "color_dark_text": "#FFFFFF",
+      "color_sale_badge_background": "#8F4D43",
+      "color_sale_badge_text": "#FFFFFF",
+      "type_heading_font": "bricolage_grotesque_n4",
+      "type_body_font": "inter_n4",
+      "preloader_enable": false,
+      "preloader_caption": "Botanical skincare",
+      "preloader_minimum": 1.5
+    }
+  }
 }

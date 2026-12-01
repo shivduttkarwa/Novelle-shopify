@@ -1,0 +1,62 @@
+{%- if predictive_search.performed -%}
+  {%- liquid
+    assign resources = predictive_search.resources
+    assign result_count = resources.products.size | plus: resources.pages.size | plus: resources.articles.size
+  -%}
+  <div data-predictive-results data-count="{{ result_count }}">
+    {%- for product in resources.products -%}
+      <a class="search-result" href="{{ product.url }}" id="PredictiveResult-product-{{ forloop.index }}" role="option" aria-selected="false">
+        <span class="search-result-media">
+          {%- if product.featured_media -%}
+            {{
+              product.featured_media
+              | image_url: width: 150
+              | image_tag: widths: '75, 150', sizes: '75px', alt: '', loading: 'lazy'
+            }}
+          {%- endif -%}
+        </span>
+        <span class="search-result-body">
+          <span class="search-result-title">{{ product.title | escape }}</span>
+          {%- if product.type != blank -%}
+            <span class="search-result-meta">{{ product.type | escape }}</span>
+          {%- endif -%}
+        </span>
+        <span class="search-result-price">{% render 'price', product: product %}</span>
+      </a>
+    {%- endfor -%}
+
+    {%- for page in resources.pages -%}
+      <a class="search-result" href="{{ page.url }}" id="PredictiveResult-page-{{ forloop.index }}" role="option" aria-selected="false">
+        <span class="search-result-media"></span>
+        <span class="search-result-body">
+          <span class="search-result-title">{{ page.title | escape }}</span>
+          <span class="search-result-meta">{{ 'search.type_page' | t }}</span>
+        </span>
+      </a>
+    {%- endfor -%}
+
+    {%- for article in resources.articles -%}
+      <a class="search-result" href="{{ article.url }}" id="PredictiveResult-article-{{ forloop.index }}" role="option" aria-selected="false">
+        <span class="search-result-media">
+          {%- if article.image -%}
+            {{
+              article.image
+              | image_url: width: 150
+              | image_tag: widths: '75, 150', sizes: '75px', alt: '', loading: 'lazy'
+            }}
+          {%- endif -%}
+        </span>
+        <span class="search-result-body">
+          <span class="search-result-title">{{ article.title | escape }}</span>
+          <span class="search-result-meta">{{ 'search.type_article' | t }}</span>
+        </span>
+      </a>
+    {%- endfor -%}
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.predictive_search.name"
+}
+{% endschema %}

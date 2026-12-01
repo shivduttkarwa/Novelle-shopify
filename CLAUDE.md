@@ -5,6 +5,8 @@ This theme is being built for the Shopify Theme Store. Every change must keep it
 **Before any work in this folder, load the `shopify-theme-store` skill and follow its gates.** That covers planning, writing or editing Liquid, schema, locales, CSS, JavaScript, and JSON templates, and reviewing or packaging.
 
 - Read `THEME-BRIEF.md` first. It holds the theme's identity, target merchant, name checks, presets, and decisions.
+- Then read `CONVERSION.md`: the owner's exact-copy rule, the technical decisions, the build order, and where the work stopped. Read `SOURCE.local.md` too when it exists; it locates the source design. Update the progress section of `CONVERSION.md` before ending a session.
+- Never mention the earlier platform of the source design anywhere in the theme, the repository, commits, or docs.
 - Before implementing a Shopify feature, fetch its doc and read it (add `.md` to the shopify.dev URL). Never code a feature from memory.
 - After every change, run both and fix every FAIL before moving on:
   - `node "C:/Users/shivd/.claude/skills/shopify-theme-store/scripts/audit.mjs" .`

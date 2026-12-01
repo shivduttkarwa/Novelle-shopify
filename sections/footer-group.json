@@ -14,8 +14,18 @@
     "footer": {
       "type": "footer",
       "settings": {
-        "menu": "",
-        "show_payment_icons": true
+        "show_newsletter": true,
+        "newsletter_heading": "Join the ritual",
+        "newsletter_text": "Skin wisdom, early access and member-only offers. Once a month, no noise.",
+        "menu_heading": "Explore",
+        "menu": "footer",
+        "collections_heading": "Collections",
+        "connect_heading": "Connect",
+        "visit_heading": "Visit",
+        "brand_liquid": true,
+        "show_payment_icons": true,
+        "color_background": "#111111",
+        "color_text": "#FFFAF7"
       }
     }
   },
