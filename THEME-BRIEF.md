@@ -187,9 +187,11 @@ Record every gate run. A claim without an entry here is not verified.
 | 2026-12-02 | Code similarity against Dawn, Horizon, and Skeleton `a4f32d3` (normalized lines, runs of 4+) | Dawn 3 runs, Horizon 21 runs, all Skeleton code, Shopify-documented interfaces, or the auto-generated JSON header; no copied JavaScript or CSS |
 | 2026-12-02 | Vendor files against official npm builds | All five identical apart from line endings and the removed Swiper source map comment |
 | 2026-12-02 | Uniqueness, home pages of the five closest themes' demo stores | Distinct systems confirmed (table in section 3); shared ideas listed; product and collection pages not compared |
+| 2026-12-02 | Lighthouse mobile: home / product / collection, demo store content, local proxy (not the benchmark catalog) | Performance 47 / 53 / 43, average 47.7, fails 60. Accessibility 97 / 97 / 99, average 97.7. Details in `CONVERSION.md` progress item 13 |
+| 2026-12-02 | Lighthouse desktop: home / product / collection, same setup | Performance 82 / 82 / 91, average 85. Accessibility 97 / 97 / 100, average 98 |
 | | `audit.mjs --strict` | |
-| | Lighthouse mobile: home / product / collection (performance, accessibility) | |
-| | Lighthouse desktop: home / product / collection (performance, accessibility) | |
+| | Lighthouse mobile: home / product / collection (performance, accessibility), benchmark catalog | |
+| | Lighthouse desktop: home / product / collection (performance, accessibility), benchmark catalog | |
 | | Shopify review test checklist, theme editor | |
 | | Shopify review test checklist, storefront | |
 | | Browser and webview pass (R9) | |

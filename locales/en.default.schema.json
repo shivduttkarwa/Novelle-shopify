@@ -170,7 +170,9 @@
             "product": "Product",
             "product_info": "Fills the heading, text, and button link when they are left empty",
             "heading": "Heading",
+            "heading_info": "Leave empty to use the product name",
             "text": "Text",
+            "text_info": "Leave empty to use the product description",
             "button_label": "Button label",
             "button_link": "Button link",
             "button_link_info": "Leave empty to link to the product, or to all products",
@@ -217,6 +219,7 @@
             "product": "Product",
             "product_info": "Shows the product name and price on the card, and fills the text, image, and link when they are empty",
             "text": "Text",
+            "text_info": "Leave empty to use the product description",
             "link": "Link",
             "link_info": "Leave empty to link to the product, or to all products"
           }
