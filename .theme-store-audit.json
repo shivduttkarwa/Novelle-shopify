@@ -1,0 +1,34 @@
+{
+  "acknowledged": [
+    {
+      "id": "R8.9",
+      "file": "sections/product.liquid",
+      "reason": "The low stock line prints variant.inventory_quantity only when inventory is tracked by Shopify, the policy denies overselling, and the real quantity is above zero and at or under the merchant's threshold"
+    },
+    {
+      "id": "R10.2",
+      "file": "assets/gsap.min.js",
+      "reason": "Unmodified GSAP 3.15.0 core, a third-party library shipped as its official minified build with its license header"
+    },
+    {
+      "id": "R10.2",
+      "file": "assets/gsap-scrolltrigger.min.js",
+      "reason": "Unmodified GSAP 3.15.0 ScrollTrigger plugin, a third-party library shipped as its official minified build with its license header"
+    },
+    {
+      "id": "R10.2",
+      "file": "assets/gsap-splittext.min.js",
+      "reason": "Unmodified GSAP 3.15.0 SplitText plugin, a third-party library shipped as its official minified build with its license header"
+    },
+    {
+      "id": "R10.2",
+      "file": "assets/swiper-bundle.min.js",
+      "reason": "Unmodified Swiper 12.2.0 bundle, an MIT-licensed third-party library shipped as its official minified build with its license header"
+    },
+    {
+      "id": "R10.2",
+      "file": "assets/swiper-bundle.min.css",
+      "reason": "Unmodified Swiper 12.2.0 stylesheet, an MIT-licensed third-party library shipped as its official minified build with its license header"
+    }
+  ]
+}

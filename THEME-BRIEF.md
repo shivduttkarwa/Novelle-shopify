@@ -175,4 +175,9 @@ Every entry in `.theme-store-audit.json` must be listed here with the owner's ap
 
 | Rule | File | Reason | Approved by, date |
 | - | - | - | - |
-| | | | |
+| R8.9 | `sections/product.liquid` (4 lines) | Low stock line prints `variant.inventory_quantity` only when tracked by Shopify, overselling is denied, and the real quantity is above zero and at or under the threshold | Owner, 2026-12-02 |
+| R10.2 | `assets/gsap.min.js` | Unmodified GSAP 3.15.0 core, official minified build with license header | Owner, 2026-12-02 |
+| R10.2 | `assets/gsap-scrolltrigger.min.js` | Unmodified GSAP 3.15.0 ScrollTrigger, official minified build with license header | Owner, 2026-12-02 |
+| R10.2 | `assets/gsap-splittext.min.js` | Unmodified GSAP 3.15.0 SplitText, official minified build with license header | Owner, 2026-12-02 |
+| R10.2 | `assets/swiper-bundle.min.js` | Unmodified Swiper 12.2.0 (MIT), official minified build with license header | Owner, 2026-12-02 |
+| R10.2 | `assets/swiper-bundle.min.css` | Unmodified Swiper 12.2.0 (MIT) stylesheet, official minified build with license header | Owner, 2026-12-02 |
