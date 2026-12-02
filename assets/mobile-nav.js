@@ -1,4 +1,4 @@
-import { announcePanel, lockBodyScroll, onOtherPanelOpen, unlockBodyScrollAfter } from 'global';
+import { announcePanel, isolate, lockBodyScroll, onOtherPanelOpen, release, unlockBodyScrollAfter } from 'global';
 
 const CLOSE_MS = 720;
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -76,6 +76,7 @@ class MobileNav extends HTMLElement {
     this.controller?.abort();
     window.clearTimeout(this.closingTimer);
     document.body.classList.remove('nav-open', 'nav-closing');
+    release(this);
   }
 
   label(name, title) {
@@ -102,6 +103,8 @@ class MobileNav extends HTMLElement {
     this.toggle.setAttribute('aria-label', isOpen ? this.label('labelClose') : this.label('labelOpen'));
     this.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
     this.toggleAttribute('inert', !isOpen);
+    if (isOpen) isolate(this, [this.toggle]);
+    else release(this);
     document.body.classList.toggle('nav-open', isOpen);
     if (isOpen) lockBodyScroll();
     else unlockBodyScrollAfter(this, 800);

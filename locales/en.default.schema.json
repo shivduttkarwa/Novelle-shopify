@@ -858,9 +858,9 @@
             "time": {
               "label": "Delivery time"
             },
-            "price": {
-              "label": "Rate",
-              "info": "Typed text, for example Free or From $19.95"
+            "note": {
+              "label": "Note",
+              "info": "Short text, for example Free or Calculated at checkout"
             }
           }
         }
@@ -1557,7 +1557,7 @@
           }
         },
         "title": {
-          "name": "Title"
+          "name": "Product title"
         },
         "rating": {
           "name": "Rating",
@@ -1692,8 +1692,8 @@
           "name": "Payment methods",
           "settings": {
             "label": "Label",
-            "methods": "Payment methods",
-            "methods_info": "Separate methods with commas."
+            "show_icons": "Show payment icons",
+            "show_icons_info": "Icons come from the payment methods active in your store."
           }
         }
       }
@@ -1758,6 +1758,58 @@
     },
     "product_pickup": {
       "name": "Pickup availability"
+    },
+    "custom_liquid": {
+      "name": "Custom Liquid",
+      "settings": {
+        "custom_liquid": {
+          "label": "Custom Liquid",
+          "info": "Add app snippets or other Liquid code to create advanced customizations."
+        },
+        "full_width": "Full page width",
+        "padding": "Section padding",
+        "padding_top": "Top padding",
+        "padding_bottom": "Bottom padding"
+      },
+      "presets": {
+        "name": "Custom Liquid"
+      }
+    },
+    "featured_product": {
+      "name": "Featured product",
+      "settings": {
+        "product": "Product",
+        "show_vendor": "Show vendor",
+        "picker_style": {
+          "label": "Variant picker style",
+          "options": {
+            "buttons": "Buttons",
+            "dropdown": "Dropdown"
+          }
+        },
+        "show_swatches": "Show swatches",
+        "show_quantity": "Show quantity selector",
+        "show_dynamic_checkout": "Show dynamic checkout button",
+        "show_dynamic_checkout_info": "Customers can pay with a familiar payment method for a faster checkout.",
+        "show_details_link": "Show link to product page",
+        "padding": "Section padding",
+        "padding_top": "Top padding",
+        "padding_bottom": "Bottom padding"
+      },
+      "blocks": {
+        "custom_liquid": {
+          "name": "Custom Liquid",
+          "settings": {
+            "custom_liquid": {
+              "label": "Custom Liquid",
+              "info": "Add app snippets or other Liquid code to create advanced customizations."
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Featured product"
+      }
     }
   },
   "general": {
@@ -1826,7 +1878,7 @@
     "page_margin": "Page margin",
     "page_width": "Page width",
     "show_payment_icons": "Show payment icons",
-    "text_style": "Text style",
+    "text_style": "Style",
     "text": "Text"
   },
   "options": {
@@ -1848,8 +1900,8 @@
       "small": "Small"
     },
     "text_style": {
-      "title": "Title",
-      "subtitle": "Subtitle",
+      "title": "Heading",
+      "subtitle": "Subheading",
       "normal": "Normal text"
     }
   }

@@ -148,7 +148,7 @@
     "shop_bestsellers": {
       "type": "shop-bestsellers",
       "settings": {
-        "eyebrow": "Customer Favourites",
+        "eyebrow": "Customer Favorites",
         "title": "Shop Bestsellers",
         "description": "Our most-loved formulas, trusted by thousands worldwide.",
         "products_to_show": 10

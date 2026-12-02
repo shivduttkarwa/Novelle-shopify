@@ -30,8 +30,8 @@
       endif
     endif
   endfor
-  assign from_label = from_s | date: '%a, %-d %b'
-  assign to_label = to_s | date: '%a, %-d %b'
+  assign from_label = from_s | date: format: 'weekday_day_month'
+  assign to_label = to_s | date: format: 'weekday_day_month'
   assign from_day = from_s | date: '%Y-%m-%d'
   assign to_day = to_s | date: '%Y-%m-%d'
 -%}

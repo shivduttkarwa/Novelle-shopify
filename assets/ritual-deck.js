@@ -247,6 +247,17 @@ class RitualDeck extends HTMLElement {
       };
       window.addEventListener('scroll', onScroll, { passive: true, signal });
       window.addEventListener('resize', onScroll, { signal });
+      document.addEventListener(
+        'shopify:block:select',
+        (event) => {
+          const index = cards.findIndex((card) => card.contains(event.target));
+          if (index < 0) return;
+          const top = this.getBoundingClientRect().top + window.scrollY;
+          const target = top + (index / Math.max(1, cards.length - 1)) * Math.max(1, span() - tail());
+          window.setTimeout(() => window.scrollTo({ top: target, behavior: 'instant' }), 0);
+        },
+        { signal }
+      );
       onScroll();
     }
     render();

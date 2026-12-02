@@ -520,26 +520,37 @@
     z-index: 1;
     display: flex;
     justify-content: center;
-    gap: var(--space-12);
-    margin-top: var(--space-32);
+    gap: 0;
+    margin-top: calc(var(--space-32) - 0.53125rem);
+    margin-bottom: -0.53125rem;
   }
 
   .testi-dot {
-    width: 0.4375rem;
-    height: 0.4375rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
     padding: 0;
     border: none;
+    background: none;
+    cursor: pointer;
+  }
+
+  .testi-dot::before {
+    content: '';
+    width: 0.4375rem;
+    height: 0.4375rem;
     border-radius: 50%;
     background: rgba(var(--ink-rgb), 0.5);
-    cursor: pointer;
     transition: background 0.25s ease, transform 0.25s ease;
   }
 
-  .testi-dot:hover {
+  .testi-dot:hover::before {
     background: var(--muted);
   }
 
-  .testi-dot.is-active {
+  .testi-dot.is-active::before {
     background: var(--accent);
     transform: scale(1.35);
   }

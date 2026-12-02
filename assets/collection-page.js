@@ -1,5 +1,6 @@
 import { initLoadMore, queueAutoLoad, loadMore } from 'collection-loadmore';
 import { collectionUpdate } from 'storefront-events';
+import { isolate, release } from 'global';
 
 const COLS = ['2', '3', '4', '5', 'list'];
 const COLS_KEY = 'theme-shop-cols';
@@ -57,6 +58,7 @@ class CollectionPage extends HTMLElement {
     this.controller?.abort();
     this.fetchController?.abort();
     this.observer?.disconnect();
+    this.lock();
     document.body.classList.remove('shop-filters-lock');
   }
 
@@ -143,10 +145,18 @@ class CollectionPage extends HTMLElement {
     this.syncDrawer();
     if (open) {
       this.lastTrigger = document.activeElement;
+      this.lock(true);
       this.side?.querySelector('[data-filters-close]')?.focus();
     } else {
+      this.lock();
       this.lastTrigger?.focus?.();
     }
+  }
+
+  lock(on) {
+    if (this.locked) release(this.locked);
+    this.locked = on && this.side;
+    if (this.locked) isolate(this.locked, [this.querySelector('.shop-side-backdrop')]);
   }
 
   syncDrawer() {
@@ -156,6 +166,7 @@ class CollectionPage extends HTMLElement {
     if (!mobile.matches && this.classList.contains('is-filters-open')) {
       this.classList.remove('is-filters-open');
       document.body.classList.remove('shop-filters-lock');
+      this.lock();
     }
   }
 

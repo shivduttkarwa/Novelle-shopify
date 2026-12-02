@@ -22,7 +22,7 @@
         "bundle_2": {
           "type": "bundle",
           "settings": {
-            "eyebrow": "Fan Favourite",
+            "eyebrow": "Fan Favorite",
             "name": "The Night Repair",
             "description": "Let your skin recover overnight. Bakuchiol serum, barrier repair oil and a deeply hydrating sleep mask — wake up to visibly plumper skin."
           }
@@ -56,7 +56,7 @@
           "settings": {
             "icon": "gift",
             "title": "Complimentary Gift Wrapping",
-            "text": "Every bundle ships in our signature kraft-and-ribbon gift box with tissue paper and a personalised message card — at no extra cost. Add your message at checkout.",
+            "text": "Every bundle ships in our signature kraft-and-ribbon gift box with tissue paper and a personalized message card — at no extra cost. Add your message at checkout.",
             "list": "Recycled kraft gift box\nTissue paper & ribbon\nHandwritten message card\nAlways free on bundles"
           }
         },
@@ -65,7 +65,7 @@
           "settings": {
             "icon": "card",
             "title": "E-Gift Cards",
-            "text": "Not sure which set to choose? Give the gift of choice with a Luméa e-gift card — delivered instantly to their inbox in our signature design.",
+            "text": "Not sure which set to choose? Give the gift of choice with an e-gift card — delivered instantly to their inbox in our signature design.",
             "list": "Available in any amount\nSent instantly by email\nNever expires\nRedeemable on anything",
             "button_label": "Buy a Gift Card"
           }
@@ -86,7 +86,7 @@
         "label": "Need help choosing?",
         "heading_start": "The perfect set,\nfor anyone.",
         "heading_end": "",
-        "button_label": "Get Personalised Advice",
+        "button_label": "Get Personalized Advice",
         "heading_emphasis": "",
         "button_fallback": "contact"
       }

@@ -16,9 +16,9 @@
           "settings": {
             "icon": "gift",
             "title": "Free Standard",
-            "text": "On all orders over $75, Australia wide.",
+            "text": "On all qualifying orders.",
             "time": "3–5 business days",
-            "price": "Free"
+            "note": "Free"
           }
         },
         "method_2": {
@@ -26,9 +26,9 @@
           "settings": {
             "icon": "truck",
             "title": "Standard",
-            "text": "Australia wide, fully tracked to your door.",
+            "text": "Fully tracked to your door.",
             "time": "3–5 business days",
-            "price": "$8.95"
+            "note": "Calculated at checkout"
           }
         },
         "method_3": {
@@ -38,7 +38,7 @@
             "title": "Express",
             "text": "Priority overnight delivery for last-minute rituals.",
             "time": "1–2 business days",
-            "price": "$14.95"
+            "note": "Calculated at checkout"
           }
         },
         "method_4": {
@@ -48,7 +48,7 @@
             "title": "International",
             "text": "Worldwide tracked delivery to over 40 countries.",
             "time": "7–14 business days",
-            "price": "From $19.95"
+            "note": "Calculated at checkout"
           }
         }
       },
@@ -80,14 +80,14 @@
           "type": "step",
           "settings": {
             "title": "Receive your label",
-            "text": "We respond within 24 hours with a prepaid return label (Australia only) and packing instructions."
+            "text": "We respond within 24 hours with a prepaid return label and packing instructions."
           }
         },
         "step_3": {
           "type": "step",
           "settings": {
             "title": "Ship your item",
-            "text": "Pack securely in the original box if possible and drop off at any Australia Post location."
+            "text": "Pack securely in the original box if possible and drop it off with your local carrier."
           }
         },
         "step_4": {
@@ -108,7 +108,7 @@
         "eyebrow": "Returns & Exchanges",
         "title": "30 days, hassle-free",
         "text_1": "If you are not completely satisfied, return your purchase within 30 days for a full refund or exchange. Items must be unused, in their original packaging, and in re-saleable condition.",
-        "text_2": "Free return shipping within Australia. International customers are responsible for return shipping costs."
+        "text_2": "Free return shipping on eligible orders. International customers are responsible for return shipping costs."
       }
     },
     "faq": {
@@ -118,7 +118,7 @@
           "type": "question",
           "settings": {
             "question": "Can I change or cancel my order?",
-            "answer": "Orders can be modified or cancelled within 1 hour of placement. After that our warehouse begins processing and changes may not be possible. Please contact us immediately if you need to make a change."
+            "answer": "Orders can be modified or canceled within 1 hour of placement. After that our warehouse begins processing and changes may not be possible. Please contact us immediately if you need to make a change."
           }
         },
         "question_2": {

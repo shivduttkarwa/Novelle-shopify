@@ -1,0 +1,815 @@
+{%- liquid
+  assign s = section.settings
+  assign fp = s.product
+  if fp != blank and request.page_type == 'product' and product.id == fp.id
+    assign fp = product
+  endif
+
+  assign form_id = 'FeaturedProductForm-' | append: section.id
+  assign media_id = 'FeaturedMedia-' | append: section.id
+  assign price_id = 'FeaturedPrice-' | append: section.id
+  assign picker_id = 'FeaturedPicker-' | append: section.id
+  assign buy_id = 'FeaturedBuy-' | append: section.id
+  assign media_sizes = '(min-width: 990px) 46vw, 100vw'
+-%}
+
+<div class="fp" style="--fp-pt: {{ s.padding_top }}px; --fp-pb: {{ s.padding_bottom }}px;">
+  <div class="fp-inner container">
+    {%- if fp != blank -%}
+      {%- liquid
+        assign current_variant = fp.selected_or_first_available_variant
+        assign lead_media_id = current_variant.featured_media.id | default: fp.featured_media.id
+      -%}
+      <product-page
+        class="fp-grid"
+        id="FeaturedProduct-{{ section.id }}"
+        data-section-id="{{ section.id }}"
+        data-product-url="{{ fp.url }}"
+        data-variant-id="{{ current_variant.id }}"
+        data-media-id="{{ lead_media_id }}"
+        data-form-id="{{ form_id }}"
+        data-update-url="false"
+      >
+        <featured-product-media class="fp-media" id="{{ media_id }}" data-pdp-swap>
+          {%- if fp.media.size > 0 -%}
+            <div class="fp-track" data-fp-track tabindex="0" role="region" aria-label="{{ 'products.product.media_label' | t: title: fp.title | escape }}">
+              {%- for media in fp.media -%}
+                {%- if media.id == lead_media_id -%}
+                  <div class="fp-item" data-fp-item>
+                    {%- render 'product-media', media: media, alt: fp.title, sizes: media_sizes, eager: false -%}
+                  </div>
+                {%- endif -%}
+              {%- endfor -%}
+              {%- for media in fp.media -%}
+                {%- unless media.id == lead_media_id -%}
+                  <div class="fp-item" data-fp-item>
+                    {%- render 'product-media', media: media, alt: fp.title, sizes: media_sizes, eager: false -%}
+                  </div>
+                {%- endunless -%}
+              {%- endfor -%}
+            </div>
+            {%- if fp.media.size > 1 -%}
+              <div class="fp-arrows">
+                <button type="button" class="fp-arrow" data-fp-step="-1" aria-label="{{ 'products.product.previous_image' | t }}">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="15 18 9 12 15 6"/></svg>
+                </button>
+                <button type="button" class="fp-arrow" data-fp-step="1" aria-label="{{ 'products.product.next_image' | t }}">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+              </div>
+            {%- endif -%}
+          {%- else -%}
+            <div class="fp-item fp-item--placeholder">
+              {{ 'product-1' | placeholder_svg_tag: 'fp-placeholder' }}
+            </div>
+          {%- endif -%}
+        </featured-product-media>
+
+        <div class="fp-info">
+          {%- if s.show_vendor and fp.vendor != blank -%}
+            <p class="fp-eyebrow">{{ fp.vendor | escape }}</p>
+          {%- endif -%}
+          <h2 class="fp-title">
+            <a href="{{ fp.url }}">{{ fp.title | escape }}</a>
+          </h2>
+
+          {%- render 'pdp-price', product: fp, variant: current_variant, context: 'info', id: price_id -%}
+
+          {%- if fp.requires_selling_plan -%}
+            <a href="{{ fp.url }}" class="btn btn-black fp-details-btn">{{ 'products.product.choose_options' | t }}</a>
+          {%- else -%}
+            {%- render 'pdp-variant-picker', product: fp, id: picker_id, style: s.picker_style, show_swatches: s.show_swatches -%}
+            {%- render 'pdp-buy-buttons',
+              product: fp,
+              variant: current_variant,
+              form_id: form_id,
+              id: buy_id,
+              show_quantity: s.show_quantity,
+              show_dynamic_checkout: s.show_dynamic_checkout,
+              show_recipient: false
+            -%}
+          {%- endif -%}
+
+          {%- for block in section.blocks -%}
+            {%- case block.type -%}
+              {%- when '@app' -%}
+                {% render block %}
+              {%- when 'custom_liquid' -%}
+                <div class="fp-block" {{ block.shopify_attributes }}>{{ block.settings.custom_liquid }}</div>
+            {%- endcase -%}
+          {%- endfor -%}
+
+          {%- if s.show_details_link -%}
+            <a href="{{ fp.url }}" class="fp-details">{{ 'products.product.view_details' | t }}</a>
+          {%- endif -%}
+        </div>
+
+        <p class="visually-hidden" aria-live="polite" data-pdp-status></p>
+        <s-view-event
+          hidden
+          view-event-trigger="intersect"
+          view-event-payload="{{ fp | standard_event_data: 'view' | escape }}"
+        ></s-view-event>
+      </product-page>
+
+      <script src="{{ 'product-page.js' | asset_url }}" type="module"></script>
+      <script src="{{ 'product-form.js' | asset_url }}" type="module"></script>
+      <script src="{{ 'featured-product.js' | asset_url }}" type="module"></script>
+    {%- else -%}
+      <div class="fp-grid">
+        <div class="fp-media">
+          <div class="fp-item fp-item--placeholder">
+            {{ 'product-1' | placeholder_svg_tag: 'fp-placeholder' }}
+          </div>
+        </div>
+        <div class="fp-info">
+          <h2 class="fp-title">{{ 'products.product.placeholder_title' | t }}</h2>
+          <div class="pdp-price-wrap">{{ 1999 | money }}</div>
+          <button type="button" class="btn btn-black" disabled>{{ 'products.product.unavailable_button' | t }}</button>
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .fp {
+    padding-top: var(--fp-pt, 0);
+    padding-bottom: var(--fp-pb, 0);
+  }
+
+  .fp-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-48);
+    align-items: start;
+  }
+
+  .fp-media {
+    position: relative;
+    display: block;
+    min-width: 0;
+  }
+
+  .fp-track {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .fp-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .fp-item {
+    flex: 0 0 100%;
+    aspect-ratio: 1;
+    scroll-snap-align: start;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .fp-item .pdp-img,
+  .fp-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .fp-item .pdp-media,
+  .fp-item .pdp-media video,
+  .fp-item .pdp-media iframe,
+  .fp-item .pdp-media model-viewer {
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .fp-item--placeholder {
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+
+  .fp-placeholder {
+    width: 100%;
+    height: 100%;
+    fill: rgba(var(--ink-rgb), 0.35);
+  }
+
+  .fp-arrows {
+    position: absolute;
+    right: var(--space-12);
+    bottom: var(--space-12);
+    display: flex;
+    gap: var(--space-8);
+  }
+
+  .fp-arrow {
+    width: 2.5rem;
+    height: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0.0625rem solid var(--border);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .fp-arrow:hover {
+    border-color: var(--text);
+  }
+
+  .fp-info {
+    min-width: 0;
+  }
+
+  .fp-eyebrow {
+    margin: 0 0 var(--space-8);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .fp-title {
+    margin: 0 0 var(--space-16);
+    font-family: var(--font-heading);
+    font-size: var(--display-48);
+    font-weight: var(--weight-light);
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+    color: var(--text);
+  }
+
+  .fp-title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .fp-block {
+    margin-bottom: var(--space-16);
+  }
+
+  .fp-details {
+    display: inline-block;
+    margin-top: var(--space-8);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+
+  @media (max-width: 989.98px) {
+    .fp-grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-24);
+    }
+
+    .fp-title {
+      font-size: var(--display-32);
+    }
+  }
+
+  .fp .pdp-atc {
+    display: block;
+    margin-bottom: var(--space-16);
+  }
+
+  .fp .pdp-atc-row {
+    display: block;
+  }
+
+  .fp .pdp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-8);
+    width: 100%;
+  }
+
+  .fp .pdp-atc-wrap {
+    display: contents;
+  }
+
+  .fp .pdp-atc-wrap .pdp-add {
+    position: static;
+    order: 1;
+    flex: 1 0 100%;
+    width: auto;
+    max-width: none;
+    height: 2.875rem;
+    gap: var(--space-8);
+  }
+
+  .fp .pdp-atc-wrap.has-quantity .pdp-add {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .fp .pdp-atc-wrap.is-added .pdp-add {
+    display: none;
+  }
+
+  .fp .pdp-atc-icon {
+    flex-shrink: 0;
+  }
+
+  .fp .pdp-buynow {
+    order: 3;
+    flex: 1 0 100%;
+    width: 100%;
+  }
+
+  .fp .pdp-buynow shopify-accelerated-checkout {
+    --shopify-accelerated-checkout-button-block-size: 46px;
+    --shopify-accelerated-checkout-button-border-radius: var(--radius);
+  }
+
+  .fp .pdp-qty {
+    --stepper-height: 2.875rem;
+    --stepper-cell: 2.25rem;
+    --stepper-value-width: 2.25rem;
+    --stepper-radius: var(--radius);
+    --stepper-bg: var(--surface);
+    --stepper-fg: var(--muted);
+    --stepper-border: var(--border);
+    --stepper-divider: var(--border);
+    --stepper-hover-bg: rgba(var(--ink-rgb), 0.04);
+    --stepper-hover-fg: var(--text);
+    --stepper-glyph: var(--text-16);
+    --stepper-value: var(--text-16);
+    display: none;
+    order: 1;
+    flex: 0 0 auto;
+    align-items: stretch;
+    height: var(--stepper-height);
+    border: 0.0625rem solid var(--stepper-border);
+    border-radius: var(--stepper-radius);
+    background: var(--stepper-bg);
+    color: var(--stepper-fg);
+    overflow: hidden;
+  }
+
+  .fp .pdp-atc-wrap.has-quantity .pdp-qty,
+  .fp .pdp-atc-wrap.is-added .pdp-qty {
+    display: inline-flex;
+  }
+
+  .fp .pdp-qty:has(.pdp-qty-num:focus-visible) {
+    outline: 0.125rem solid var(--accent-dark);
+    outline-offset: 0.1875rem;
+  }
+
+  .fp .pdp-qty-btn {
+    flex: 0 0 var(--stepper-cell);
+    width: auto;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: var(--stepper-glyph);
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    -webkit-tap-highlight-color: transparent;
+    outline: 0.125rem solid transparent;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+  }
+
+  .fp .pdp-qty-btn:hover,
+  .fp .pdp-qty-btn:focus-visible {
+    background: var(--stepper-hover-bg);
+    color: var(--stepper-hover-fg);
+    box-shadow: none;
+  }
+
+  .fp .pdp-qty-btn:active {
+    background: var(--stepper-hover-bg);
+    transition-duration: 0.1s;
+  }
+
+  .fp .pdp-qty-minus {
+    border-right: 0.0625rem solid var(--stepper-divider);
+  }
+
+  .fp .pdp-qty-plus {
+    border-left: 0.0625rem solid var(--stepper-divider);
+  }
+
+  .fp .pdp-qty-num {
+    flex: 0 1 var(--stepper-value-width);
+    min-width: 1.5rem;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--text);
+    text-align: center;
+    font-family: var(--font-body);
+    font-size: var(--stepper-value);
+    font-weight: var(--weight-semibold);
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+    outline: 0.125rem solid transparent;
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+
+  .fp .pdp-qty-num::-webkit-inner-spin-button,
+  .fp .pdp-qty-num::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    appearance: none;
+    margin: 0;
+  }
+
+  .fp .pdp-view-cart {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+    flex-shrink: 0;
+    height: 2.875rem;
+    border-radius: var(--radius);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    overflow: hidden;
+    transition: background 0.2s ease;
+  }
+
+  .fp .pdp-view-cart svg {
+    flex-shrink: 0;
+  }
+
+  .fp .pdp-view-cart.is-active {
+    display: flex;
+    order: 2;
+    flex: 1 1 auto;
+    width: auto;
+    max-width: none;
+    margin-top: 0;
+    padding-inline: var(--space-12);
+    border: 0.0625rem solid var(--border);
+    background: transparent;
+    color: var(--text);
+  }
+
+  .fp .pdp-view-cart.is-active:hover {
+    border-color: var(--text);
+    background: rgba(var(--ink-rgb), 0.04);
+    color: var(--text);
+  }
+
+  .fp .pdp-atc-row > .btn {
+    max-width: 20rem;
+    height: 3.25rem;
+  }
+
+  .fp .pdp-atc-message {
+    margin: var(--space-8) 0 0;
+    font-size: var(--text-12);
+    line-height: 1.4;
+    color: var(--accent-dark);
+  }
+
+  .fp .pdp-atc-message:empty {
+    display: none;
+  }
+
+  .fp .pdp-price-wrap {
+    margin-bottom: var(--space-20);
+    font-family: var(--font-heading);
+    font-size: var(--display-32);
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .fp .pdp-price-wrap ins {
+    text-decoration: none;
+  }
+
+  .fp .pdp-price-wrap del {
+    font-size: var(--text-20);
+    color: var(--muted);
+    font-weight: var(--weight-regular);
+    margin-right: var(--space-8);
+  }
+
+  .fp .pdp-unit-price,
+  .fp .pdp-tax-note {
+    display: block;
+    margin-top: var(--space-4);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-regular);
+    letter-spacing: 0;
+    color: var(--muted);
+  }
+
+  .fp .pdp-installments {
+    margin-top: var(--space-8);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    letter-spacing: 0;
+  }
+
+  .fp .pdp-save {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--space-8);
+    margin-left: var(--space-12);
+    vertical-align: middle;
+  }
+
+  .fp .pdp-save-pct {
+    display: inline-block;
+    padding: var(--space-4) var(--space-8);
+    border-radius: var(--radius-sm);
+    background: var(--accent-dark);
+    color: var(--on-dark-strong);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .fp .pdp-save-amt {
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-medium);
+    letter-spacing: 0;
+    color: var(--accent-dark);
+  }
+
+  .fp .pdp-save-money {
+    font-weight: var(--weight-semibold);
+  }
+
+  .fp .pdp-variant-picker {
+    display: grid;
+    gap: var(--space-16);
+    margin-bottom: var(--space-16);
+  }
+
+  .fp .pdp-option {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .fp .pdp-option-name {
+    display: block;
+    margin-bottom: var(--space-8);
+    padding: 0;
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .fp .pdp-option-selected {
+    color: var(--text);
+  }
+
+  .fp .pdp-option-values {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+  }
+
+  .fp .pdp-option-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .fp .pdp-option-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    min-height: 2.5rem;
+    padding: 0 var(--space-16);
+    border: 0.0625rem solid rgba(var(--ink-rgb), 0.47);
+    border-radius: var(--radius);
+    background: var(--surface);
+    font-family: var(--font-body);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.06em;
+    color: var(--text);
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+  }
+
+  .fp .pdp-option-pill:hover {
+    border-color: var(--text);
+  }
+
+  .fp .pdp-option-pill.is-unavailable {
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+
+  .fp .pdp-option-input:checked + .pdp-option-pill {
+    border-color: var(--text);
+    background: var(--text);
+    color: var(--on-dark-strong);
+  }
+
+  .fp .pdp-option-input:focus-visible + .pdp-option-pill {
+    outline: 0.125rem solid var(--accent-dark);
+    outline-offset: 0.1875rem;
+  }
+
+  .fp .pdp-swatch {
+    flex-shrink: 0;
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 50%;
+    background-position: center;
+    background-size: cover;
+    box-shadow: inset 0 0 0 0.0625rem rgba(var(--ink-rgb), 0.16), 0 0 0 0.0625rem rgba(var(--white-rgb), 0.6);
+  }
+
+  .fp .pdp-select-wrap {
+    position: relative;
+  }
+
+  .fp .pdp-select {
+    width: 100%;
+    height: 2.875rem;
+    padding: 0 2.5rem 0 var(--space-16);
+    border: 0.0625rem solid rgba(var(--ink-rgb), 0.47);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: var(--text-16);
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .fp .pdp-select-icon {
+    position: absolute;
+    top: 50%;
+    right: 1rem;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  @media (max-width: 480px) {
+    .fp .pdp-actions {
+      width: auto;
+      min-width: 0;
+    }
+
+    .fp .pdp-view-cart.is-active {
+      min-width: 3.25rem;
+      padding-inline: 0;
+    }
+
+    .fp .pdp-view-cart span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.featured_product.name",
+  "tag": "section",
+  "class": "featured-product-section",
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "t:sections.featured_product.settings.product"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "t:sections.featured_product.settings.show_vendor",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "picker_style",
+      "label": "t:sections.featured_product.settings.picker_style.label",
+      "options": [
+        { "value": "buttons", "label": "t:sections.featured_product.settings.picker_style.options.buttons" },
+        { "value": "dropdown", "label": "t:sections.featured_product.settings.picker_style.options.dropdown" }
+      ],
+      "default": "buttons"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_swatches",
+      "label": "t:sections.featured_product.settings.show_swatches",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quantity",
+      "label": "t:sections.featured_product.settings.show_quantity",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_dynamic_checkout",
+      "label": "t:sections.featured_product.settings.show_dynamic_checkout",
+      "info": "t:sections.featured_product.settings.show_dynamic_checkout_info",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_details_link",
+      "label": "t:sections.featured_product.settings.show_details_link",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:sections.featured_product.settings.padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "t:sections.featured_product.settings.padding_top",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "t:sections.featured_product.settings.padding_bottom",
+      "min": 0,
+      "max": 160,
+      "step": 8,
+      "unit": "px",
+      "default": 80
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "custom_liquid",
+      "name": "t:sections.featured_product.blocks.custom_liquid.name",
+      "settings": [
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "t:sections.featured_product.blocks.custom_liquid.settings.custom_liquid.label",
+          "info": "t:sections.featured_product.blocks.custom_liquid.settings.custom_liquid.info"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.featured_product.presets.name"
+    }
+  ]
+}
+{% endschema %}

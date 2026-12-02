@@ -44,7 +44,7 @@ class ProductPage extends HTMLElement {
     this.controller?.abort();
     this.request?.abort();
     this.stickyObserver?.disconnect();
-    document.documentElement.classList.remove(STICKY_CLASS);
+    if (this.ownsSticky) document.documentElement.classList.remove(STICKY_CLASS);
   }
 
   selectedValueIds() {
@@ -144,7 +144,7 @@ class ProductPage extends HTMLElement {
     const variantId = next.dataset.variantId;
     this.dataset.variantId = variantId;
     this.dataset.mediaId = next.dataset.mediaId;
-    if (variantId) {
+    if (variantId && this.dataset.updateUrl !== 'false') {
       const url = new URL(this.dataset.productUrl, window.location.origin);
       url.searchParams.set('variant', variantId);
       const plan = this.querySelector('input[name="selling_plan"]:checked')?.value;
@@ -174,10 +174,11 @@ class ProductPage extends HTMLElement {
   setupSticky() {
     this.stickyObserver?.disconnect();
     const bar = this.querySelector('[data-pdp-stickybar]');
-    const form = document.getElementById(this.dataset.formId);
-    const live = Boolean(bar && form && bar.dataset.available === 'true');
-    document.documentElement.classList.toggle(STICKY_CLASS, live);
     if (!bar) return;
+    this.ownsSticky = true;
+    const form = document.getElementById(this.dataset.formId);
+    const live = Boolean(form && bar.dataset.available === 'true');
+    document.documentElement.classList.toggle(STICKY_CLASS, live);
     if (!live) {
       this.showSticky(bar, false);
       return;

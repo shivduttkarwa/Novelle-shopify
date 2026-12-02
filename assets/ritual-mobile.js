@@ -118,8 +118,16 @@ export function initMobile(section) {
     swiper.update();
   })().catch((error) => console.error(error));
 
+  const onBlockSelect = (event) => {
+    const cards = [...section.querySelectorAll('.ritual-card')];
+    const index = cards.findIndex((card) => card.contains(event.target));
+    if (index >= 0) swiper?.slideTo(index);
+  };
+  if (designMode) document.addEventListener('shopify:block:select', onBlockSelect);
+
   return () => {
     stopped = true;
+    document.removeEventListener('shopify:block:select', onBlockSelect);
     stopEntrance?.();
     swiper?.destroy(true, true);
   };

@@ -23,7 +23,8 @@
     "mega_featured": "Featured",
     "bag": "Bag",
     "account": "Account",
-    "contact": "Contact"
+    "contact": "Contact",
+    "menu": "Menu"
   },
   "footer": {
     "newsletter_label": "Email address",
@@ -227,7 +228,11 @@
     "comment_success_moderated": "Your comment was posted and will appear once it has been approved.",
     "comment_notes": "Your email address will not be published.",
     "comment_form_placeholder": "Add a comment…",
-    "comments_closed": "Comments are closed."
+    "comments_closed": "Comments are closed.",
+    "comments_short": {
+      "one": "1 comment",
+      "other": "{{ count }} comments"
+    }
   },
   "cart": {
     "checkout": "Checkout",
@@ -326,7 +331,11 @@
       "out_of_stock_button": "Out of Stock",
       "unavailable_button": "Unavailable",
       "option_unavailable": "Unavailable",
-      "sku": "SKU"
+      "sku": "SKU",
+      "media_label": "{{ title }} media",
+      "choose_options": "Choose options",
+      "view_details": "View full details",
+      "placeholder_title": "Example product title"
     },
     "recipient": {
       "checkbox": "I want to send this as a gift",
@@ -447,5 +456,14 @@
     "published_html": "Published {{ date }}",
     "scroll_down": "Scroll down",
     "ingredients_never_label": "Ingredients never used"
+  },
+  "general": {
+    "meta": {
+      "tagged": "tagged \"{{ tags }}\"",
+      "page": "Page {{ page }}"
+    }
+  },
+  "date_formats": {
+    "weekday_day_month": "%a, %-d %b"
   }
 }

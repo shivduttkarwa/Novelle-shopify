@@ -71,6 +71,32 @@ export function onOtherPanelOpen(name, close, signal) {
   );
 }
 
+const isolated = new Map();
+
+export function isolate(owner, keepers = []) {
+  release(owner);
+  const path = new Set();
+  [owner, ...keepers].filter(Boolean).forEach((node) => {
+    for (let el = node; el && el !== document.body; el = el.parentElement) path.add(el);
+  });
+  const changed = [];
+  path.forEach((el) => {
+    [...(el.parentElement?.children || [])].forEach((sibling) => {
+      if (path.has(sibling) || sibling.inert || /^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(sibling.tagName)) return;
+      sibling.inert = true;
+      changed.push(sibling);
+    });
+  });
+  isolated.set(owner, changed);
+}
+
+export function release(owner) {
+  (isolated.get(owner) || []).forEach((el) => {
+    el.inert = false;
+  });
+  isolated.delete(owner);
+}
+
 export function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
 }

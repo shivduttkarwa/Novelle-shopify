@@ -7,6 +7,16 @@ class ConcernCards extends HTMLElement {
     if (!this.el) return;
     this.query = window.matchMedia('(max-width: 767.98px)');
     this.query.addEventListener('change', () => this.sync(), { signal: this.controller.signal });
+    this.addEventListener(
+      'shopify:block:select',
+      (event) => {
+        const cell = event.target.closest('.svc-cell');
+        if (!cell || !this.swiper) return;
+        const index = this.swiper.slides.indexOf(cell);
+        if (index >= 0) this.swiper.slideTo(index);
+      },
+      { signal: this.controller.signal }
+    );
     this.sync();
   }
 

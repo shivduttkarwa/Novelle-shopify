@@ -43,7 +43,7 @@
           "type": "trust",
           "settings": {
             "item_1_heading": "Free Delivery",
-            "item_1_text": "Orders over $50.00",
+            "item_1_text": "On qualifying orders",
             "item_2_heading": "30-Day Returns",
             "item_2_text": "Hassle-free guarantee",
             "item_3_heading": "Clean Beauty",
@@ -76,7 +76,7 @@
         "delivery": {
           "type": "delivery",
           "settings": {
-            "heading": "FREE delivery over $50.00",
+            "heading": "FREE delivery on qualifying orders",
             "show_arrival": true,
             "min_days": 3,
             "max_days": 5,
@@ -115,7 +115,7 @@
           "type": "payment",
           "settings": {
             "label": "Secure checkout",
-            "methods": "Visa, Mastercard, Amex, PayPal"
+            "show_icons": true
           }
         }
       },
@@ -180,7 +180,7 @@
           "type": "tab",
           "settings": {
             "heading": "Delivery & Returns",
-            "content": "<p>Free delivery on orders over $50.00.</p><p>Standard delivery 3–5 business days. Express shipping available at checkout.</p><p>Returns accepted within 30 days for unused, sealed products. Contact us to begin your return.</p>",
+            "content": "<p>Free delivery on qualifying orders.</p><p>Standard delivery 3–5 business days. Express shipping available at checkout.</p><p>Returns accepted within 30 days for unused, sealed products. Contact us to begin your return.</p>",
             "open": false
           }
         }

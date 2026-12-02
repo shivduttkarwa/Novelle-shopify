@@ -3,7 +3,7 @@
 
   @param {article} article - The article to show.
   @param {string} [heading_tag] - Heading element for the title. Default h2.
-  @param {boolean} [compact] - Leaves out the date and reading time row, as the related articles do.
+  @param {boolean} [compact] - Leaves out the author, date, reading time, and comment count row, as the related articles do.
   @param {string} [reveal] - Reveal class on the card. Default reveal--card-js.
 {%- enddoc -%}
 
@@ -46,9 +46,17 @@
     {%- else -%}
       <div class="blog-card-footer">
         <div class="blog-card-meta">
+          {%- if article.author != blank -%}
+            <span class="blog-card-author">{{ article.author | escape }}</span>
+            <span aria-hidden="true">&middot;</span>
+          {%- endif -%}
           <span class="blog-card-date">{{ article.published_at | time_tag: format: 'abbreviated_date' }}</span>
           <span aria-hidden="true">&middot;</span>
           <span class="blog-card-read">{{ 'blog.read_time' | t: minutes: read_minutes }}</span>
+          {%- if blog.comments_enabled? or article.comments_count > 0 -%}
+            <span aria-hidden="true">&middot;</span>
+            <span class="blog-card-comments">{{ 'blog.comments_short' | t: count: article.comments_count }}</span>
+          {%- endif -%}
         </div>
         <a href="{{ article.url }}" class="blog-card-link">
           {{- 'blog.read' | t -}}
@@ -149,8 +157,10 @@
     flex-wrap: wrap;
   }
 
+  .blog-card-author,
   .blog-card-date,
-  .blog-card-read {
+  .blog-card-read,
+  .blog-card-comments {
     font-family: var(--font-body);
     font-size: var(--text-12);
     color: var(--muted);

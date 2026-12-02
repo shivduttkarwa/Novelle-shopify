@@ -214,11 +214,45 @@
       </div>
     </div>
   </div>
+  {%- if menu.links.size > 0 -%}
+    <noscript>
+      <nav class="nojs-nav" aria-label="{{ 'header.mobile_navigation' | t }}">
+        <details class="nojs-nav-details">
+          <summary class="nojs-nav-summary">{{ 'header.menu' | t }}</summary>
+          <ul class="nojs-nav-list">
+            {%- for link in menu.links -%}
+              <li>
+                <a href="{{ link.url }}"{% if link.current %} aria-current="page"{% endif %}>{{ link.title | escape }}</a>
+                {%- if link.links.size > 0 -%}
+                  <ul>
+                    {%- for child in link.links -%}
+                      <li>
+                        <a href="{{ child.url }}"{% if child.current %} aria-current="page"{% endif %}>{{ child.title | escape }}</a>
+                        {%- if child.links.size > 0 -%}
+                          <ul>
+                            {%- for grandchild in child.links -%}
+                              <li><a href="{{ grandchild.url }}"{% if grandchild.current %} aria-current="page"{% endif %}>{{ grandchild.title | escape }}</a></li>
+                            {%- endfor -%}
+                          </ul>
+                        {%- endif -%}
+                      </li>
+                    {%- endfor -%}
+                  </ul>
+                {%- endif -%}
+              </li>
+            {%- endfor -%}
+          </ul>
+        </details>
+      </nav>
+    </noscript>
+  {%- endif -%}
 </header>
 
 <search-overlay
   class="search-overlay"
   id="SearchOverlay-{{ section.id }}"
+  role="dialog"
+  aria-label="{{ 'header.search' | t | escape }}"
   aria-hidden="true"
   inert
   data-search-overlay
@@ -300,6 +334,8 @@
 <mobile-nav
   class="mobile-nav"
   id="MobileNav-{{ section.id }}"
+  role="dialog"
+  aria-label="{{ 'header.primary_navigation' | t | escape }}"
   aria-hidden="true"
   inert
   data-mobile-nav
@@ -1019,6 +1055,55 @@
 
   .header .cart-trigger:hover .cart-icon {
     transform: scale(1.05);
+  }
+
+  .no-js .nav-toggle {
+    visibility: hidden;
+  }
+
+  .nojs-nav {
+    position: absolute;
+    top: 100%;
+    right: var(--space-16);
+    z-index: 2;
+    max-width: calc(100vw - 2rem);
+    font-family: var(--font-body);
+    font-size: var(--text-16);
+  }
+
+  .nojs-nav-summary {
+    padding: var(--space-8) var(--space-16);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    font-size: var(--text-12);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .nojs-nav-list {
+    max-height: 70vh;
+    margin: var(--space-8) 0 0;
+    padding: var(--space-16) var(--space-24);
+    overflow-y: auto;
+    border-radius: var(--radius);
+    background: var(--surface);
+    list-style: none;
+  }
+
+  .nojs-nav-list ul {
+    margin: 0;
+    padding-left: var(--space-16);
+    list-style: none;
+  }
+
+  .nojs-nav-list a {
+    display: block;
+    padding: var(--space-4) 0;
+    color: var(--text);
+    text-decoration: none;
   }
 
   .nav-toggle {
@@ -2712,7 +2797,7 @@
       "id": "mega_note",
       "label": "t:sections.header.settings.mega_note",
       "info": "t:sections.header.settings.mega_note_info",
-      "default": "Free shipping over $75\nCruelty-free & vegan\n30-day returns"
+      "default": "Free shipping on qualifying orders\nCruelty-free & vegan\n30-day returns"
     },
     {
       "type": "header",

@@ -157,6 +157,10 @@ Record every gate run. A claim without an entry here is not verified.
 | 2026-12-01 | `shopify theme check --fail-level info` after the collection page | 73 files, no offenses |
 | 2026-12-01 | `audit.mjs` after all remaining pages | FAIL 0, MISSING 4, WARN 12 (four R8.9 stock lines in `product.liquid`, five vendor minified files, three settings-copy WARNs) |
 | 2026-12-01 | `shopify theme check --fail-level info` after all remaining pages | 133 files, no offenses |
+| 2026-12-02 | `check-drift.mjs` | No drift |
+| 2026-12-02 | `audit.mjs` before the pre-submission review | FAIL 0, MISSING 4, WARN 12 |
+| 2026-12-02 | `audit.mjs` after the review fixes | FAIL 0, MISSING 1 (R21.1 URLs), WARN 9 (four R8.9 stock lines, five vendor minified files; acknowledgements await the owner) |
+| 2026-12-02 | `shopify theme check --fail-level info` after the review fixes | 152 files, no offenses |
 | | `audit.mjs --strict` | |
 | | Lighthouse mobile: home / product / collection (performance, accessibility) | |
 | | Lighthouse desktop: home / product / collection (performance, accessibility) | |

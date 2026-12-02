@@ -1,4 +1,4 @@
-import { announcePanel, lockBodyScroll, onOtherPanelOpen, restoreFocus, unlockBodyScrollAfter } from 'global';
+import { announcePanel, isolate, lockBodyScroll, onOtherPanelOpen, release, restoreFocus, unlockBodyScrollAfter } from 'global';
 
 class SearchOverlay extends HTMLElement {
   connectedCallback() {
@@ -84,6 +84,7 @@ class SearchOverlay extends HTMLElement {
     this.controller?.abort();
     this.request?.abort();
     window.clearTimeout(this.timer);
+    release(this);
   }
 
   setTriggerState(isOpen) {
@@ -99,6 +100,7 @@ class SearchOverlay extends HTMLElement {
     this.classList.add('is-open');
     this.setAttribute('aria-hidden', 'false');
     this.removeAttribute('inert');
+    isolate(this, this.triggers);
     this.setTriggerState(true);
     lockBodyScroll();
     this.updateClear();
@@ -109,6 +111,7 @@ class SearchOverlay extends HTMLElement {
     this.classList.remove('is-open');
     this.setAttribute('aria-hidden', 'true');
     this.setAttribute('inert', '');
+    release(this);
     this.setTriggerState(false);
     unlockBodyScrollAfter(this, 400);
     if (this.lastTrigger) {

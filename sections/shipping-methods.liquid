@@ -31,10 +31,10 @@
               {%- if block.settings.text != blank -%}
                 <p>{{ block.settings.text | escape }}</p>
               {%- endif -%}
-              {%- if block.settings.time != blank or block.settings.price != blank -%}
+              {%- if block.settings.time != blank or block.settings.note != blank -%}
                 <p class="ship-meta">
                   <span>{{ block.settings.time | escape }}</span>
-                  <span class="ship-meta-price">{{ block.settings.price | escape }}</span>
+                  <span class="ship-meta-price">{{ block.settings.note | escape }}</span>
                 </p>
               {%- endif -%}
             </div>
@@ -304,9 +304,9 @@
         },
         {
           "type": "text",
-          "id": "price",
-          "label": "t:sections.shipping_methods.blocks.method.settings.price.label",
-          "info": "t:sections.shipping_methods.blocks.method.settings.price.info"
+          "id": "note",
+          "label": "t:sections.shipping_methods.blocks.method.settings.note.label",
+          "info": "t:sections.shipping_methods.blocks.method.settings.note.info"
         }
       ]
     }
@@ -320,9 +320,9 @@
           "settings": {
             "icon": "gift",
             "title": "Free Standard",
-            "text": "On all orders over $75, Australia wide.",
+            "text": "On all qualifying orders.",
             "time": "3–5 business days",
-            "price": "Free"
+            "note": "Free"
           }
         },
         {
@@ -330,9 +330,9 @@
           "settings": {
             "icon": "truck",
             "title": "Standard",
-            "text": "Australia wide, fully tracked to your door.",
+            "text": "Fully tracked to your door.",
             "time": "3–5 business days",
-            "price": "$8.95"
+            "note": "Calculated at checkout"
           }
         },
         {
@@ -342,7 +342,7 @@
             "title": "Express",
             "text": "Priority overnight delivery for last-minute rituals.",
             "time": "1–2 business days",
-            "price": "$14.95"
+            "note": "Calculated at checkout"
           }
         },
         {
@@ -352,7 +352,7 @@
             "title": "International",
             "text": "Worldwide tracked delivery to over 40 countries.",
             "time": "7–14 business days",
-            "price": "From $19.95"
+            "note": "Calculated at checkout"
           }
         }
       ]
