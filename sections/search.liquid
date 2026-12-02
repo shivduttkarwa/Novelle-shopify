@@ -133,7 +133,8 @@
                   {%- render 'product-card',
                     product: item,
                     sizes: '(min-width: 1200px) 24vw, (min-width: 992px) 30vw, 50vw',
-                    detail: true
+                    detail: true,
+                    id_prefix: section.id
                   -%}
                 </li>
               {%- else -%}

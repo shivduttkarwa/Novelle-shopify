@@ -6,7 +6,13 @@
     {%- if section.settings.eyebrow != blank -%}
       <p class="not-found-eyebrow">{{ section.settings.eyebrow | escape }}</p>
     {%- endif -%}
-    <h1 class="not-found-title">{{ section.settings.heading | default: 'sections.not_found.fallback_heading' | t | escape }}</h1>
+    <h1 class="not-found-title">
+      {%- if section.settings.heading != blank -%}
+        {{- section.settings.heading | escape -}}
+      {%- else -%}
+        {{- 'sections.not_found.fallback_heading' | t -}}
+      {%- endif -%}
+    </h1>
     {%- if section.settings.text != blank -%}
       <p class="not-found-text">{{ section.settings.text | escape }}</p>
     {%- endif -%}

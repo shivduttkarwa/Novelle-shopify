@@ -46,13 +46,14 @@
             height="{{ s.mobile_image.height }}"
           >
         {%- endif -%}
+        {%- assign image_alt = s.image.alt | default: '' -%}
         {{
           s.image
           | image_url: width: 2560
           | image_tag:
             widths: '750, 1100, 1500, 1920, 2560',
             sizes: '100vw',
-            alt: s.image.alt,
+            alt: image_alt,
             loading: 'lazy',
             class: 'fullcta-bg'
         }}
@@ -115,7 +116,7 @@
                 {%- endif -%}
                 <span class="fullcta-spot-actions">
                   {%- assign view_label = 'sections.fullcta.view_product_short' | t -%}
-                  {%- render 'card-actions', product: product, button_class: 'btn-accent', show_label: true, fallback_label: view_label -%}
+                  {%- render 'card-actions', product: product, button_class: 'btn-accent', show_label: true, fallback_label: view_label, id_prefix: block.id -%}
                 </span>
               </span>
             </div>

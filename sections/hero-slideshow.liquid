@@ -95,13 +95,14 @@
               height="{{ fallback_mobile.height }}"
             >
           {%- endif -%}
+          {%- assign fallback_alt = fallback.alt | default: '' -%}
           {{
             fallback
             | image_url: width: 1920
             | image_tag:
               widths: '750, 1100, 1500, 1920, 2560',
               sizes: '100vw',
-              alt: fallback.alt,
+              alt: fallback_alt,
               loading: fallback_loading,
               fetchpriority: fallback_priority,
               class: 'hero-image'

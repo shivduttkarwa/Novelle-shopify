@@ -16,13 +16,14 @@
 <article class="blog-card reveal-js {{ reveal }}">
   <a href="{{ article.url }}" class="blog-card-img-wrap" tabindex="-1" aria-label="{{ article.title | escape }}">
     {%- if article.image != blank -%}
+      {%- assign image_alt = article.image.alt | default: '' -%}
       {{
         article.image
         | image_url: width: 900
         | image_tag:
           widths: '300, 450, 600, 750, 900',
           sizes: '(min-width: 1025px) 33vw, (min-width: 769px) 50vw, 100vw',
-          alt: article.image.alt,
+          alt: image_alt,
           loading: 'lazy',
           class: 'blog-card-img'
       }}

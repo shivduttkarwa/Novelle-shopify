@@ -24,7 +24,8 @@
     <button type="button" class="btn btn-black pdp-stickybar-btn" data-pdp-sticky-add data-form-id="{{ form_id }}">
       {{- 'products.product.add_to_bag' | t -}}
     </button>
-    {%- if variant.available and show_dynamic_checkout and product.gift_card? == false -%}
+    {%- comment -%}Subscription products skip this second button: Shopify adds consent markup with fixed IDs to each one.{%- endcomment -%}
+    {%- if variant.available and show_dynamic_checkout and product.gift_card? == false and product.selling_plan_groups.size == 0 -%}
       {%- assign sticky_form_id = 'ProductFormSticky-' | append: id -%}
       {%- form 'product', product, id: sticky_form_id, class: 'pdp-stickybar-btn pdp-stickybar-btn--buy' -%}
         <input type="hidden" name="id" value="{{ variant.id }}">

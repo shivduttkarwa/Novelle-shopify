@@ -40,7 +40,15 @@
               }}
             {%- endif -%}
           {%- else -%}
-            <span class="logo-text">{{ shop.name | escape }}</span>
+            {%- liquid
+              assign logo_text_class = ''
+              if shop.name.size > 24
+                assign logo_text_class = ' logo-text--long'
+              elsif shop.name.size > 14
+                assign logo_text_class = ' logo-text--medium'
+              endif
+            -%}
+            <span class="logo-text{{ logo_text_class }}">{{ shop.name | escape }}</span>
           {%- endif -%}
         </a>
       </div>
@@ -932,6 +940,7 @@
   .header-logo {
     display: inline-flex;
     align-items: center;
+    max-width: 100%;
     color: var(--on-dark-strong);
     text-decoration: none;
     transition: color 0.3s ease;
@@ -1248,6 +1257,7 @@
     display: flex;
     align-items: baseline;
     gap: var(--space-16);
+    overflow-wrap: anywhere;
     padding: var(--space-16) 0;
     font-family: var(--font-heading);
     font-size: var(--display-48);
@@ -1353,6 +1363,16 @@
     font-family: var(--font-body);
     text-transform: uppercase;
     color: var(--muted);
+  }
+
+  @media (min-width: 992px) {
+    .header.is-nav-collapsed .header-nav {
+      display: none;
+    }
+
+    .header.is-nav-collapsed .nav-toggle {
+      display: inline-flex;
+    }
   }
 
   @media (max-width: 991.98px) {
@@ -1770,7 +1790,8 @@
     color: var(--text);
     text-decoration: none;
     transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease, transform 0.2s ease;
-    white-space: nowrap;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 
   .search-overlay-chip:hover {
@@ -2016,7 +2037,8 @@
       background: var(--surface);
       font-size: var(--text-12);
       letter-spacing: 0.01em;
-      white-space: nowrap;
+      max-width: 100%;
+      overflow-wrap: anywhere;
     }
 
     .search-overlay-link svg {
@@ -2121,13 +2143,13 @@
   .mega-columns {
     display: flex;
     flex: 1.7 1 30rem;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: clamp(1.5rem, 2.2vw, 2.75rem);
   }
 
   .mega-col {
     display: flex;
-    flex: 1 1 0;
+    flex: 1 1 8rem;
     flex-direction: column;
     min-width: 0;
     opacity: 0;
@@ -2158,6 +2180,7 @@
 
   .mega-colhead {
     display: block;
+    overflow-wrap: anywhere;
     margin-bottom: var(--space-16);
     padding-bottom: var(--space-12);
     border-bottom: 0.0625rem solid rgba(var(--ink-rgb), 0.1);
@@ -2182,6 +2205,7 @@
     font-weight: var(--weight-medium);
     color: var(--muted);
     text-decoration: none;
+    overflow-wrap: anywhere;
     transition: color 0.22s ease;
   }
 
@@ -2259,6 +2283,7 @@
   }
 
   .mega-card-name {
+    overflow-wrap: anywhere;
     font-family: var(--font-body);
     font-size: var(--text-12);
     font-weight: var(--weight-semibold);
@@ -2633,6 +2658,19 @@
     font-weight: var(--weight-bold);
     letter-spacing: -0.04em;
     line-height: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .logo-text--medium {
+    font-size: var(--text-24);
+    line-height: 1.05;
+  }
+
+  .logo-text--long {
+    font-size: var(--text-16);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
   }
 
   .logo-img-dark {
@@ -2784,8 +2822,7 @@
       "type": "textarea",
       "id": "mega_note",
       "label": "t:sections.header.settings.mega_note",
-      "info": "t:sections.header.settings.mega_note_info",
-      "default": "Free shipping on qualifying orders\nCruelty-free & vegan\n30-day returns"
+      "info": "t:sections.header.settings.mega_note_info"
     },
     {
       "type": "header",

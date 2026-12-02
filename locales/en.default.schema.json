@@ -1605,6 +1605,7 @@
             "item_4": "Badge 4"
           },
           "settings": {
+            "info": "A badge shows only when it has text. List only what your store offers.",
             "heading": "Heading",
             "text": "Text"
           }
@@ -1642,9 +1643,11 @@
             "heading": "Free delivery message",
             "heading_info": "Shipping rates are set in Shopify admin. Keep this message in line with them.",
             "show_arrival": "Show estimated arrival",
+            "show_arrival_info": "Counts business days from today. Set the days to match your real delivery times.",
             "min_days": "Fastest delivery in business days",
             "max_days": "Slowest delivery in business days",
             "show_cutoff": "Show time left to order for same-day dispatch",
+            "show_cutoff_info": "Turn this on only if orders placed before the cut-off hour are dispatched the same day.",
             "cutoff_hour": "Order cut-off hour",
             "cutoff_hour_info": "24-hour clock in your store's time zone. Orders placed before this hour are dispatched the same day."
           }

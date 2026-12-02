@@ -161,6 +161,13 @@ Record every gate run. A claim without an entry here is not verified.
 | 2026-12-02 | `audit.mjs` before the pre-submission review | FAIL 0, MISSING 4, WARN 12 |
 | 2026-12-02 | `audit.mjs` after the review fixes | FAIL 0, MISSING 1 (R21.1 URLs), WARN 9 (four R8.9 stock lines, five vendor minified files; acknowledgements await the owner) |
 | 2026-12-02 | `shopify theme check --fail-level info` after the review fixes | 152 files, no offenses |
+| 2026-12-02 | `check-drift.mjs` before the strict review | No drift |
+| 2026-12-02 | `audit.mjs` and `--strict`, strict review | FAIL 0, MISSING 1 (R21.1), ACKNOWLEDGED 9; strict: NOT CLEAN |
+| 2026-12-02 | `shopify theme check --fail-level info`, strict review | 153 files, no offenses |
+| 2026-12-02 | Live storefront pass, desktop only (owner's Chrome) | 6 defects: translation missing on 404 and collections list, long store name and long menu overlap, long titles overflow, images without `alt`, duplicate IDs; misleading defaults. Details in `CONVERSION.md` progress item 8 |
+| 2026-12-02 | `audit.mjs` after the review fixes | FAIL 0, MISSING 1 (R21.1), ACKNOWLEDGED 9 |
+| 2026-12-02 | `shopify theme check --fail-level info` after the review fixes | 153 files, no offenses |
+| 2026-12-02 | Live storefront pass after the fixes, desktop only | All six defects verified fixed on 24 page types; normal header and mega menu unchanged; no console errors |
 | | `audit.mjs --strict` | |
 | | Lighthouse mobile: home / product / collection (performance, accessibility) | |
 | | Lighthouse desktop: home / product / collection (performance, accessibility) | |

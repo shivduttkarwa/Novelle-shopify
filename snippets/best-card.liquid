@@ -4,6 +4,7 @@
   @param {product} [product] - The product. Leave empty for a placeholder card.
   @param {number} [placeholder] - Placeholder number used when there is no product.
   @param {string} [sizes] - The image sizes attribute.
+  @param {string} [id_prefix] - Section ID, so the quick-add form ID stays unique on the page.
 {%- enddoc -%}
 
 <div class="swiper-slide">
@@ -48,7 +49,7 @@
       </div>
       <div class="best-info">
         <h3 class="best-name"><a href="{{ product.url }}">{{ product.title | escape }}</a></h3>
-        {%- render 'card-buyrow', product: product -%}
+        {%- render 'card-buyrow', product: product, id_prefix: id_prefix -%}
       </div>
     {%- else -%}
       {%- assign placeholder_name = 'product-' | append: placeholder -%}

@@ -1,6 +1,7 @@
 import { announcePanel } from 'global';
 
 const HOVER = window.matchMedia('(hover: hover) and (pointer: fine)');
+const WIDE = window.matchMedia('(min-width: 992px)');
 const GRACE = 320;
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])';
 let controller = null;
@@ -13,6 +14,29 @@ function initSticky(header, signal) {
 
   document.addEventListener('shopify:inspector:activate', () => header.style.setProperty('position', 'absolute'), { signal });
   document.addEventListener('shopify:inspector:deactivate', () => header.style.removeProperty('position'), { signal });
+}
+
+function initNavFit(header, signal) {
+  const list = header.querySelector('.nav-list');
+  const column = list?.closest('.col-lg-6');
+  if (!list || !column) return;
+
+  const fit = () => {
+    header.classList.remove('is-nav-collapsed');
+    if (!WIDE.matches) return;
+    if (list.scrollWidth > column.clientWidth) header.classList.add('is-nav-collapsed');
+  };
+
+  fit();
+  const observer = new ResizeObserver(fit);
+  observer.observe(column);
+  document.fonts?.ready.then(() => {
+    if (!signal.aborted) fit();
+  });
+  signal.addEventListener('abort', () => {
+    observer.disconnect();
+    header.classList.remove('is-nav-collapsed');
+  });
 }
 
 function initMega(header, signal) {
@@ -249,6 +273,7 @@ function init() {
   const header = document.querySelector('[data-header]');
   if (!header) return;
   initSticky(header, controller.signal);
+  initNavFit(header, controller.signal);
   initMega(header, controller.signal);
 }
 

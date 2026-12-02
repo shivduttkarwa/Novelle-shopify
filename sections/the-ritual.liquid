@@ -71,13 +71,14 @@
             </div>
             <div class="ritual-card-media">
               {%- if image != blank -%}
+                {%- assign image_alt = title | default: '' -%}
                 {{
                   image
                   | image_url: width: 1400
                   | image_tag:
                     widths: '600, 900, 1200, 1400',
                     sizes: 'min(40rem, 50vw)',
-                    alt: title,
+                    alt: image_alt,
                     loading: 'lazy'
                 }}
               {%- else -%}

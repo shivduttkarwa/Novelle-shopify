@@ -1,6 +1,9 @@
 {%- liquid
   assign s = section.settings
-  assign heading = s.heading | default: 'sections.collections.fallback_heading' | t
+  assign heading = s.heading
+  if heading == blank
+    assign heading = 'sections.collections.fallback_heading' | t
+  endif
 -%}
 
 {%- render 'shop-hero',

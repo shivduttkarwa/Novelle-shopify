@@ -33,7 +33,7 @@
       <div class="swiper best-swiper">
         <div class="swiper-wrapper">
           {%- for product in source.products limit: limit -%}
-            {%- render 'best-card', product: product, sizes: sizes -%}
+            {%- render 'best-card', product: product, sizes: sizes, id_prefix: section.id -%}
           {%- else -%}
             {%- for i in (1..5) -%}
               {%- render 'best-card', placeholder: i, sizes: sizes -%}

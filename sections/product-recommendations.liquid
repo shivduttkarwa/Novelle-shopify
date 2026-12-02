@@ -27,7 +27,7 @@
                 view-event-trigger="intersect"
                 view-event-payload="{{ item | standard_event_data: 'view', context: 'recommendation' | escape }}"
               >
-                {%- render 'product-card', product: item, sizes: card_sizes -%}
+                {%- render 'product-card', product: item, sizes: card_sizes, id_prefix: section.id -%}
               </s-view-event>
             </li>
           {%- endfor -%}

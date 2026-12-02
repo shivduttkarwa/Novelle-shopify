@@ -52,13 +52,14 @@
         >
           <div class="curated-image-wrap">
             {%- if image != blank -%}
+              {%- assign image_alt = name | default: '' -%}
               {{
                 image
                 | image_url: width: 1600
                 | image_tag:
                   widths: '500, 750, 1000, 1300, 1600',
                   sizes: '(max-width: 1024px) 100vw, 50vw',
-                  alt: name,
+                  alt: image_alt,
                   loading: 'lazy',
                   class: 'curated-image'
               }}

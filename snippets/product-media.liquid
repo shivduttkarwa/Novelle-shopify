@@ -8,7 +8,7 @@
 {%- enddoc -%}
 
 {%- liquid
-  assign media_alt = media.alt | default: alt
+  assign media_alt = media.alt | default: alt | default: ''
   assign media_loading = 'lazy'
   assign media_priority = 'auto'
   if eager

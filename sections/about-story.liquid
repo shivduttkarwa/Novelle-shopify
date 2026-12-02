@@ -10,7 +10,7 @@
     assign alt = alt | append: ' — ' | append: s.founder_role
   endif
   assign orbit_id = 'StoryOrbit-' | append: section.id
-  assign img_alt = s.image.alt | default: alt
+  assign img_alt = s.image.alt | default: alt | default: ''
 -%}
 
 {%- if section.blocks.size > 0 or s.image != blank -%}

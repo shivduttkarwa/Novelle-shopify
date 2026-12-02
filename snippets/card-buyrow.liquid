@@ -2,6 +2,7 @@
   Renders a product card's price with compare-at and unit price, beside the quick-add control.
 
   @param {product} product - The product.
+  @param {string} [id_prefix] - Section or block ID passed to the quick-add form ID.
 {%- enddoc -%}
 
 {%- liquid
@@ -34,7 +35,7 @@
     {%- endif -%}
   </div>
 
-  {%- render 'card-actions', product: product -%}
+  {%- render 'card-actions', product: product, id_prefix: id_prefix -%}
 </div>
 
 {% stylesheet %}

@@ -68,7 +68,7 @@
             elsif forloop.index == 2
               assign state = 'is-next'
             endif
-            assign alt = product.title | default: image.alt
+            assign alt = product.title | default: image.alt | default: ''
           -%}
           <div class="editorial-slide {{ state }}" data-index="{{ forloop.index0 }}" {{ block.shopify_attributes }}>
             <div class="editorial-slide-inner">

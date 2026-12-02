@@ -6,6 +6,7 @@
   @param {string} [sizes] - The image sizes attribute.
   @param {string} [exclude_badge] - A badge to leave out with everything weaker: 'best' or 'new'.
   @param {boolean} [detail] - Include a short description, shown only by layouts that ask for it, such as the collection list view.
+  @param {string} [id_prefix] - Section ID, so the quick-add form ID stays unique on the page.
 {%- enddoc -%}
 
 <article class="lp-card reveal-js reveal--card-js">
@@ -76,7 +77,7 @@
           <div class="lp-detail"><p class="lp-excerpt">{{ excerpt }}</p></div>
         {%- endif -%}
       {%- endif -%}
-      {%- render 'card-buyrow', product: product -%}
+      {%- render 'card-buyrow', product: product, id_prefix: id_prefix -%}
     </div>
   {%- else -%}
     {%- assign placeholder_name = 'product-' | append: placeholder -%}

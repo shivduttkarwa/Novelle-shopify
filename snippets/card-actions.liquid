@@ -5,10 +5,12 @@
   @param {string} [button_class] - Button style class. Defaults to 'btn-black'.
   @param {boolean} [show_label] - Show the Add to Cart text beside the bag icon.
   @param {string} [fallback_label] - Label of the link shown when the product cannot be added directly.
+  @param {string} [id_prefix] - Section or block ID, so the form ID stays unique when the product appears more than once on a page.
 {%- enddoc -%}
 
 {%- liquid
   assign variant = product.selected_or_first_available_variant
+  assign form_id = 'CardForm-' | append: id_prefix | append: '-' | append: product.id
   assign button_class = button_class | default: 'btn-black'
   assign can_add = false
   if product.available and product.has_only_default_variant and variant.available and product.requires_selling_plan == false
@@ -18,7 +20,7 @@
 
 <card-actions class="card-actions" data-variant-id="{{ variant.id }}">
   {%- if can_add -%}
-    {%- form 'product', product, class: 'card-atc-wrap' -%}
+    {%- form 'product', product, id: form_id, class: 'card-atc-wrap' -%}
       <input type="hidden" name="id" value="{{ variant.id }}">
       <input type="hidden" name="quantity" value="1">
       <button

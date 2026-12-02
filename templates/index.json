@@ -408,28 +408,28 @@
         "slide_1": {
           "type": "slide",
           "settings": {
-            "stat_percent": 96,
+            "stat_percent": 0,
             "stat_label": "Would recommend"
           }
         },
         "slide_2": {
           "type": "slide",
           "settings": {
-            "stat_percent": 96,
+            "stat_percent": 0,
             "stat_label": "Would recommend"
           }
         },
         "slide_3": {
           "type": "slide",
           "settings": {
-            "stat_percent": 96,
+            "stat_percent": 0,
             "stat_label": "Would recommend"
           }
         },
         "slide_4": {
           "type": "slide",
           "settings": {
-            "stat_percent": 96,
+            "stat_percent": 0,
             "stat_label": "Would recommend"
           }
         }

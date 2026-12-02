@@ -42,14 +42,14 @@
         "trust": {
           "type": "trust",
           "settings": {
-            "item_1_heading": "Free Delivery",
-            "item_1_text": "On qualifying orders",
-            "item_2_heading": "30-Day Returns",
-            "item_2_text": "Hassle-free guarantee",
-            "item_3_heading": "Clean Beauty",
-            "item_3_text": "Cruelty-free & vegan",
-            "item_4_heading": "Secure Payment",
-            "item_4_text": "Encrypted checkout"
+            "item_1_heading": "",
+            "item_1_text": "",
+            "item_2_heading": "",
+            "item_2_text": "",
+            "item_3_heading": "",
+            "item_3_text": "",
+            "item_4_heading": "",
+            "item_4_text": ""
           }
         },
         "specs": {
@@ -76,11 +76,11 @@
         "delivery": {
           "type": "delivery",
           "settings": {
-            "heading": "FREE delivery on qualifying orders",
-            "show_arrival": true,
+            "heading": "",
+            "show_arrival": false,
             "min_days": 3,
             "max_days": 5,
-            "show_cutoff": true,
+            "show_cutoff": false,
             "cutoff_hour": 14
           }
         },
@@ -180,7 +180,7 @@
           "type": "tab",
           "settings": {
             "heading": "Delivery & Returns",
-            "content": "<p>Free delivery on qualifying orders.</p><p>Standard delivery 3–5 business days. Express shipping available at checkout.</p><p>Returns accepted within 30 days for unused, sealed products. Contact us to begin your return.</p>",
+            "content": "",
             "open": false
           }
         }

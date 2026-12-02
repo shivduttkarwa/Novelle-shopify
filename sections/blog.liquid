@@ -53,13 +53,14 @@
           <article class="blog-featured reveal-js reveal--static-js">
             <a href="{{ featured.url }}" class="blog-featured-img-wrap" tabindex="-1" aria-label="{{ featured.title | escape }}">
               {%- if featured.image != blank -%}
+                {%- assign featured_alt = featured.image.alt | default: '' -%}
                 {{
                   featured.image
                   | image_url: width: 1200
                   | image_tag:
                     widths: '600, 800, 1000, 1200',
                     sizes: '(min-width: 1025px) 50vw, 100vw',
-                    alt: featured.image.alt,
+                    alt: featured_alt,
                     loading: 'lazy',
                     class: 'blog-featured-img'
                 }}

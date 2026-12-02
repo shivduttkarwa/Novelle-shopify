@@ -279,7 +279,7 @@
                   assign shown = shown | plus: 1
                 -%}
                 <li class="cart-card reveal-js reveal--card-js">
-                  {%- render 'product-card', product: product, sizes: card_sizes -%}
+                  {%- render 'product-card', product: product, sizes: card_sizes, id_prefix: section.id -%}
                 </li>
                 {%- if shown >= 4 -%}{%- break -%}{%- endif -%}
               {%- endfor -%}
@@ -351,7 +351,7 @@
                 {%- endif -%}
                 <div class="cart-empty-rec-grid">
                   {%- for product in rec.products limit: 4 -%}
-                    {%- render 'product-card', product: product, sizes: card_sizes -%}
+                    {%- render 'product-card', product: product, sizes: card_sizes, id_prefix: section.id -%}
                   {%- endfor -%}
                 </div>
               </div>
@@ -1356,14 +1356,12 @@
       "type": "text",
       "id": "returns_text",
       "label": "t:sections.cart.settings.returns_text",
-      "info": "t:sections.cart.settings.returns_text_info",
-      "default": "30-day returns"
+      "info": "t:sections.cart.settings.returns_text_info"
     },
     {
       "type": "text",
       "id": "shipping_text",
-      "label": "t:sections.cart.settings.shipping_text",
-      "default": "Tracked delivery"
+      "label": "t:sections.cart.settings.shipping_text"
     },
     {
       "type": "number",

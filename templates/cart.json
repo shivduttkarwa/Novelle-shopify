@@ -12,8 +12,8 @@
     "main": {
       "type": "cart",
       "settings": {
-        "returns_text": "30-day returns",
-        "shipping_text": "Tracked delivery",
+        "returns_text": "",
+        "shipping_text": "",
         "show_note": false,
         "show_suggestions": true,
         "suggestions_title": "Pairs well with",

@@ -20,7 +20,7 @@
 <div class="latest">
   <div class="latest-grid">
     {%- for product in products limit: limit -%}
-      {%- render 'product-card', product: product, sizes: sizes, exclude_badge: 'new' -%}
+      {%- render 'product-card', product: product, sizes: sizes, exclude_badge: 'new', id_prefix: section.id -%}
     {%- else -%}
       {%- for i in (1..5) -%}
         {%- render 'product-card', placeholder: i, sizes: sizes -%}
