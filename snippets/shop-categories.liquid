@@ -1,0 +1,48 @@
+{%- doc -%}
+  Renders the shop sidebar's Categories group: an All products link, then the links of a chosen menu, or every collection with products when no menu is chosen. Collections without products are left out.
+
+  @param {object} [menu] - The categories menu.
+  @param {string} [current_handle] - Handle of the collection being shown.
+  @param {boolean} [is_all] - The all products page is being shown.
+  @param {boolean} [highlight_all] - Style the All products link as active without marking it as the current page.
+{%- enddoc -%}
+
+<div class="side-group">
+  <h2 class="side-title">{{ 'sections.collection.categories' | t }}</h2>
+  <ul class="side-list" data-stagger>
+    <li>
+      <a href="{{ routes.all_products_collection_url }}" class="side-link{% if is_all or highlight_all %} is-active{% endif %}"{% if is_all %} aria-current="page"{% endif %}>
+        <span>{{ 'sections.collection.all_products' | t }}</span>
+      </a>
+    </li>
+    {%- if menu != blank -%}
+      {%- for link in menu.links -%}
+        {%- liquid
+          assign count = nil
+          if link.type == 'collection_link'
+            assign count = link.object.all_products_count
+          endif
+        -%}
+        {%- if count == 0 -%}{%- continue -%}{%- endif -%}
+        <li>
+          <a href="{{ link.url }}" class="side-link{% if link.current %} is-active{% endif %}"{% if link.current %} aria-current="page"{% endif %}>
+            <span>{{ link.title | escape }}</span>
+            {%- if count != nil -%}<span class="side-count">{{ count }}</span>{%- endif -%}
+          </a>
+        </li>
+      {%- endfor -%}
+    {%- else -%}
+      {%- for item in collections -%}
+        {%- if item.all_products_count == 0 or item.handle == 'frontpage' or item.handle == 'all' -%}{%- continue -%}{%- endif -%}
+        {%- assign current = false -%}
+        {%- if item.handle == current_handle -%}{%- assign current = true -%}{%- endif -%}
+        <li>
+          <a href="{{ item.url }}" class="side-link{% if current %} is-active{% endif %}"{% if current %} aria-current="page"{% endif %}>
+            <span>{{ item.title | escape }}</span>
+            <span class="side-count">{{ item.all_products_count }}</span>
+          </a>
+        </li>
+      {%- endfor -%}
+    {%- endif -%}
+  </ul>
+</div>

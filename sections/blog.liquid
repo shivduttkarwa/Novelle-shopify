@@ -20,8 +20,8 @@
       <nav class="blog-cats-inner" aria-label="{{ 'blog.tags_label' | t }}">
         <a
           href="{{ blog.url }}"
-          class="pill{% if current_tags.size == 0 %} is-active{% endif %}"
-          {%- if current_tags.size == 0 %} aria-current="page"{% endif -%}
+          class="pill{% if current_tags == blank %} is-active{% endif %}"
+          {%- if current_tags == blank %} aria-current="page"{% endif -%}
         >
           {{- 'blog.all' | t -}}
         </a>

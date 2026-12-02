@@ -463,33 +463,21 @@
         "start": 50,
         "desaturate": false
       }
-    },
-    "manifest": {
-      "type": "manifest",
-      "settings": {
-        "kicker_1": ".make your skin comfortable",
-        "kicker_2": "trust your glow and feel calm",
-        "kicker_3": "in every skincare ritual+",
-        "title_1": "modern ritual",
-        "title_2": "for timeless",
-        "title_3": "radiance"
-      }
     }
   },
   "order": [
     "hero",
     "shop_by_category",
     "editorial_slideshow",
-    "curated_glow",
     "shop_bestsellers",
+    "curated_glow",
     "end_of_season_sale",
-    "full_screen_cta",
     "latest_products",
+    "product_spotlight",
+    "before_after",
     "the_ritual",
     "shop_by_concern",
     "testimonials",
-    "product_spotlight",
-    "before_after",
-    "manifest"
+    "full_screen_cta"
   ]
 }

@@ -226,6 +226,10 @@
         {%- endif -%}
       {%- endcapture -%}
 
+      {%- capture categories -%}
+        {%- render 'shop-categories', menu: s.categories_menu, highlight_all: true -%}
+      {%- endcapture -%}
+
       {%- render 'facets-layout',
         section_id: section.id,
         form_id: form_id,
@@ -239,6 +243,7 @@
         paginate: paginate,
         columns: s.columns,
         show_layout_switch: s.show_layout_switch,
+        first_group: categories,
         clear_url: base_url,
         base_url: base_url,
         results: results
@@ -764,13 +769,19 @@
         { "value": "5", "label": "t:sections.search.settings.columns_options.five" },
         { "value": "list", "label": "t:sections.search.settings.columns_options.list" }
       ],
-      "default": "3"
+      "default": "5"
     },
     {
       "type": "checkbox",
       "id": "show_layout_switch",
       "label": "t:sections.search.settings.show_layout_switch",
       "default": false
+    },
+    {
+      "type": "link_list",
+      "id": "categories_menu",
+      "label": "t:sections.collection.settings.categories_menu",
+      "info": "t:sections.collection.settings.categories_menu_info"
     },
     {
       "type": "header",
