@@ -184,20 +184,31 @@ class ProductPage extends HTMLElement {
       return;
     }
 
-    this.showSticky(bar, !this.pastTail);
+    const actions = form.querySelector('.pdp-actions') || form;
     const tail = document.querySelector('[data-pdp-tail="related"]') || document.querySelector('[data-pdp-tail]');
-    if (!tail || !('IntersectionObserver' in window)) return;
+    const edge = window.innerHeight * 0.88;
+    const box = actions.getBoundingClientRect();
+    this.actionsInView = box.bottom > 0 && box.top < edge;
+    if (tail) this.pastTail = tail.getBoundingClientRect().top < edge;
+    this.updateSticky();
+    if (!('IntersectionObserver' in window)) return;
     this.stickyObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          this.pastTail = entry.isIntersecting || entry.boundingClientRect.top < 0;
-          const current = this.querySelector('[data-pdp-stickybar]');
-          if (current) this.showSticky(current, !this.pastTail);
+          if (entry.target === tail) this.pastTail = entry.isIntersecting || entry.boundingClientRect.top < 0;
+          else this.actionsInView = entry.isIntersecting;
         });
+        this.updateSticky();
       },
       { rootMargin: '0px 0px -12% 0px', threshold: 0 }
     );
-    this.stickyObserver.observe(tail);
+    this.stickyObserver.observe(actions);
+    if (tail) this.stickyObserver.observe(tail);
+  }
+
+  updateSticky() {
+    const bar = this.querySelector('[data-pdp-stickybar]');
+    if (bar) this.showSticky(bar, !this.actionsInView && !this.pastTail);
   }
 
   showSticky(bar, visible) {

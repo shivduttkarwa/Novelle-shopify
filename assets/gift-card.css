@@ -21,7 +21,7 @@
 .gift-card-brand {
   margin: 0 0 var(--space-32);
   font-family: var(--font-heading);
-  font-size: var(--text-20);
+  font-size: var(--fs-lead);
   font-weight: var(--weight-light);
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -46,7 +46,7 @@
 
 .gift-card-eyebrow {
   margin: 0 0 var(--space-12);
-  font-size: var(--text-12);
+  font-size: var(--fs-caption);
   font-weight: var(--weight-bold);
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -56,7 +56,7 @@
 .gift-card-balance {
   margin: 0 0 var(--space-8);
   font-family: var(--font-heading);
-  font-size: var(--display-64);
+  font-size: var(--fs-heading-1);
   font-weight: var(--weight-light);
   letter-spacing: -0.04em;
   line-height: 1;
@@ -64,14 +64,14 @@
 
 .gift-card-notice {
   margin: var(--space-16) 0 0;
-  font-size: var(--text-16);
+  font-size: var(--fs-body);
   font-weight: var(--weight-semibold);
   color: var(--accent-dark);
 }
 
 .gift-card-note {
   margin: var(--space-12) 0 0;
-  font-size: var(--text-16);
+  font-size: var(--fs-body);
   line-height: 1.65;
   color: var(--muted);
 }
@@ -80,14 +80,14 @@
   margin: var(--space-24) 0 0;
   padding-top: var(--space-24);
   border-top: 0.0625rem solid var(--border);
-  font-size: var(--text-16);
+  font-size: var(--fs-body);
   line-height: 1.65;
   overflow-wrap: anywhere;
 }
 
 .gift-card-code-label {
   margin: var(--space-32) 0 var(--space-8);
-  font-size: var(--text-12);
+  font-size: var(--fs-caption);
   font-weight: var(--weight-bold);
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -101,7 +101,7 @@
   background: var(--surface);
   border: 0.0625rem dashed var(--border-strong);
   font-family: var(--font-heading);
-  font-size: var(--text-24);
+  font-size: var(--fs-heading-4);
   font-weight: var(--weight-medium);
   letter-spacing: 0.12em;
   overflow-wrap: anywhere;

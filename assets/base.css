@@ -42,7 +42,7 @@
 body {
   margin: 0;
   font-family: var(--font-body);
-  font-size: 1rem;
+  font-size: var(--fs-body);
   font-weight: 400;
   line-height: 1.5;
   color: var(--text);
@@ -73,51 +73,27 @@ h6 {
 }
 
 h1 {
-  font-size: calc(1.375rem + 1.5vw);
-}
-
-@media (min-width:1200px) {
-  h1 {
-    font-size: 2.5rem;
-  }
+  font-size: var(--fs-heading-1);
 }
 
 h2 {
-  font-size: calc(1.325rem + .9vw);
-}
-
-@media (min-width:1200px) {
-  h2 {
-    font-size: 2rem;
-  }
+  font-size: var(--fs-heading-2);
 }
 
 h3 {
-  font-size: calc(1.3rem + .6vw);
-}
-
-@media (min-width:1200px) {
-  h3 {
-    font-size: 1.75rem;
-  }
+  font-size: var(--fs-heading-3);
 }
 
 h4 {
-  font-size: calc(1.275rem + .3vw);
-}
-
-@media (min-width:1200px) {
-  h4 {
-    font-size: 1.5rem;
-  }
+  font-size: var(--fs-heading-4);
 }
 
 h5 {
-  font-size: 1.25rem;
+  font-size: var(--fs-lead);
 }
 
 h6 {
-  font-size: 1rem;
+  font-size: var(--fs-body);
 }
 
 p {
@@ -375,13 +351,7 @@ legend {
   padding: 0;
   margin-bottom: .5rem;
   line-height: inherit;
-  font-size: calc(1.275rem + .3vw);
-}
-
-@media (min-width:1200px) {
-  legend {
-    font-size: 1.5rem;
-  }
+  font-size: var(--fs-heading-4);
 }
 
 legend+* {
@@ -649,18 +619,33 @@ progress {
   --weight-semibold: 600;
   --weight-bold: 700;
 
-  --text-8: 0.5rem;
-  --text-10: 0.625rem;
-  --text-12: 0.75rem;
-  --text-16: 1rem;
-  --text-20: 1.25rem;
-  --text-24: 1.5rem;
+  --fs-display-1: clamp(3rem, 7vw, 6rem);
+  --fs-display-2: clamp(2.625rem, 6vw, 5rem);
+  --fs-heading-1: clamp(2.25rem, 5vw, 4rem);
+  --fs-heading-2: clamp(2rem, 4vw, 3rem);
+  --fs-heading-3: clamp(1.5rem, 2.5vw, 2rem);
+  --fs-heading-4: clamp(1.375rem, 2vw, 1.5rem);
+  --fs-lead: 1.25rem;
+  --fs-body-lg: 1.125rem;
+  --fs-body: 1rem;
+  --fs-small: 0.875rem;
+  --fs-caption: max(0.75rem, 12px);
+  --fs-control-min: 0px;
 
-  --display-32: clamp(1.375rem, 2.5vw, 2rem);
-  --display-48: clamp(2rem, 4vw, 3rem);
-  --display-64: clamp(2.25rem, 5vw, 4rem);
-  --display-80: clamp(2.625rem, 7vw, 5rem);
-  --display-96: clamp(3rem, 7vw, 6rem);
+  --fs-art-cta-title: clamp(3.25rem, 8vw, 7.5rem);
+  --fs-art-stat: clamp(3.6rem, 9vw, 7.2rem);
+  --fs-art-story-ghost: clamp(11rem, 19vw, 17.5rem);
+  --fs-art-story-ghost-sm: 8.5rem;
+  --fs-art-values-mark: clamp(6.875rem, 16vw, 12.5rem);
+  --fs-art-editorial-index: clamp(7rem, 17vw, 19rem);
+  --fs-art-editorial-index-sm: clamp(5rem, 14vw, 12rem);
+  --fs-art-footer-mark: clamp(5rem, 21vw, 19rem);
+  --fs-art-footer-mark-sm: clamp(4rem, 23vw, 8rem);
+  --fs-art-never-mark: clamp(9rem, 24vw, 22rem);
+  --fs-art-manifest-title: clamp(5.625rem, 8.35vw, 10.5rem);
+  --fs-art-manifest-title-sm: clamp(4.875rem, 13vw, 8.75rem);
+  --fs-art-ritual-index: clamp(11rem, 15vw, 17rem);
+  --fs-art-ritual-index-sm: clamp(8rem, 11vw, 12rem);
 
   --space-4: 0.25rem;
   --space-8: 0.5rem;
@@ -693,40 +678,20 @@ progress {
 }
 
 html {
-  font-size: 16px;
+  font-size: 100%;
   scrollbar-gutter: stable;
 }
 
-@media (min-width: 576px) and (max-width: 991.98px) {
-  html { font-size: 15.5px; }
+@media (min-width: 992px) {
+  html { font-size: clamp(0.9375rem, 0.7371rem + 0.3233vw, 1.125rem); }
 }
 
-@media (min-width: 1200px) and (max-width: 1439.98px) {
-  html { font-size: 15px; }
+@media (min-width: 1920px) {
+  html { font-size: clamp(1.125rem, 0.1875rem + 0.7813vw, 1.4375rem); }
 }
 
-@media (min-width: 1440px) and (max-width: 1599.98px) {
-  html { font-size: 17px; }
-}
-
-@media (min-width: 1600px) and (max-width: 1919.98px) {
-  html { font-size: 17.5px; }
-}
-
-@media (min-width: 1920px) and (max-width: 2239.98px) {
-  html { font-size: 18px; }
-}
-
-@media (min-width: 2240px) and (max-width: 2559.98px) {
-  html { font-size: 21px; }
-}
-
-@media (min-width: 2560px) and (max-width: 3199.98px) {
-  html { font-size: 23px; }
-}
-
-@media (min-width: 3200px) {
-  html { font-size: 27px; }
+@media (pointer: coarse) {
+  :root { --fs-control-min: 1rem; }
 }
 
 body {
@@ -776,7 +741,7 @@ a {
   clip-path: none;
   color: var(--text);
   display: block;
-  font-size: var(--text-16);
+  font-size: var(--fs-body);
   font-weight: var(--weight-semibold);
   height: auto;
   left: 5px;
@@ -836,40 +801,40 @@ body[class] :is(input:not([type="checkbox"]):not([type="radio"]), select, textar
 
 .rte h1 {
   font-family: var(--font-heading);
-  font-size: var(--display-64);
+  font-size: var(--fs-heading-1);
   line-height: 1.05;
   letter-spacing: -0.04em;
 }
 
 .rte h2 {
   font-family: var(--font-heading);
-  font-size: var(--display-48);
+  font-size: var(--fs-heading-2);
   line-height: 1.1;
   letter-spacing: -0.03em;
 }
 
 .rte h3 {
   font-family: var(--font-heading);
-  font-size: var(--display-32);
+  font-size: var(--fs-heading-3);
   line-height: 1.15;
   letter-spacing: -0.02em;
 }
 
 .rte h4 {
   font-family: var(--font-heading);
-  font-size: var(--display-32);
+  font-size: var(--fs-heading-4);
   line-height: 1.2;
 }
 
 .rte h5 {
   font-family: var(--font-heading);
-  font-size: var(--text-20);
+  font-size: var(--fs-lead);
   line-height: 1.25;
 }
 
 .rte h6 {
   font-family: var(--font-body);
-  font-size: 0.9rem;
+  font-size: var(--fs-small);
   line-height: 1.35;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -895,7 +860,7 @@ body[class] :is(input:not([type="checkbox"]):not([type="radio"]), select, textar
   justify-content: center;
   gap: var(--space-12);
 
-  font-size: var(--text-12);
+  font-size: var(--fs-caption);
   font-weight: var(--weight-semibold);
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -1226,7 +1191,7 @@ body[class] :is(input:not([type="checkbox"]):not([type="radio"]), select, textar
 
 .search-result-title {
   font-family: var(--font-body);
-  font-size: var(--text-16);
+  font-size: var(--fs-body);
   font-weight: var(--weight-medium);
   line-height: 1.3;
   overflow: hidden;
@@ -1250,7 +1215,7 @@ body[class] :is(input:not([type="checkbox"]):not([type="radio"]), select, textar
 .search-result-price {
   flex-shrink: 0;
   font-family: var(--font-body);
-  font-size: var(--text-16);
+  font-size: var(--fs-body);
   color: var(--muted);
 }
 
@@ -1274,7 +1239,7 @@ body[class] :is(input:not([type="checkbox"]):not([type="radio"]), select, textar
 }
 
 .search-result-meta {
-  font-size: var(--text-12);
+  font-size: var(--fs-caption);
   font-weight: var(--weight-semibold);
   letter-spacing: 0.1em;
 }

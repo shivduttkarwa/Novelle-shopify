@@ -260,7 +260,7 @@
   }
 
   .single-page .shop-hero-title {
-    font-size: var(--display-64);
+    font-size: var(--fs-heading-1);
   }
 
   .post-body {
@@ -284,7 +284,7 @@
     border-radius: var(--radius);
     background: var(--surface);
     font-family: var(--font-body);
-    font-size: var(--text-12);
+    font-size: var(--fs-caption);
     color: var(--muted);
   }
 
@@ -310,7 +310,7 @@
 
   .post-content {
     font-family: var(--font-body);
-    font-size: var(--text-16);
+    font-size: var(--fs-body);
     line-height: 1.8;
     color: var(--text);
   }
@@ -318,7 +318,7 @@
   .post-content h2 {
     margin: var(--space-48) 0 var(--space-20);
     font-family: var(--font-heading);
-    font-size: var(--display-32);
+    font-size: var(--fs-heading-3);
     font-weight: var(--weight-regular);
     letter-spacing: -0.02em;
   }
@@ -326,7 +326,7 @@
   .post-content h3 {
     margin: var(--space-40) 0 var(--space-16);
     font-family: var(--font-heading);
-    font-size: var(--text-24);
+    font-size: var(--fs-heading-4);
     font-weight: var(--weight-regular);
     letter-spacing: -0.02em;
   }
@@ -349,7 +349,7 @@
     background: var(--surface);
     border-left: 0.1875rem solid var(--accent);
     border-radius: 0 var(--radius) var(--radius) 0;
-    font-size: var(--text-20);
+    font-size: var(--fs-lead);
     font-family: var(--font-body);
     font-style: italic;
     letter-spacing: -0.01em;
@@ -392,7 +392,7 @@
     border: 0.0625rem solid var(--border);
     border-radius: var(--radius);
     font-family: var(--font-body);
-    font-size: var(--text-12);
+    font-size: var(--fs-caption);
     font-weight: var(--weight-semibold);
     color: var(--muted);
     text-decoration: none;
@@ -429,14 +429,14 @@
     background: #f6e9e6;
     color: var(--text);
     font-family: var(--font-body);
-    font-size: var(--text-16);
+    font-size: var(--fs-body);
     font-weight: var(--weight-bold);
   }
 
   .post-author-name {
     margin: 0;
     font-family: var(--font-heading);
-    font-size: var(--text-16);
+    font-size: var(--fs-body);
     font-weight: var(--weight-medium);
     color: var(--text);
   }
@@ -468,7 +468,7 @@
 
   .post-nav-label {
     font-family: var(--font-body);
-    font-size: var(--text-12);
+    font-size: var(--fs-caption);
     font-weight: var(--weight-bold);
     letter-spacing: 0.16em;
     text-transform: uppercase;
@@ -477,7 +477,7 @@
 
   .post-nav-title {
     font-family: var(--font-heading);
-    font-size: var(--text-20);
+    font-size: var(--fs-lead);
     line-height: 1.2;
     letter-spacing: -0.02em;
     color: var(--text);
@@ -499,7 +499,7 @@
   .post-related-title {
     margin: 0 0 var(--space-48);
     font-family: var(--font-heading);
-    font-size: var(--display-32);
+    font-size: var(--fs-heading-3);
     font-weight: var(--weight-regular);
     letter-spacing: -0.03em;
     color: var(--text);
@@ -514,7 +514,7 @@
   .comments-title {
     margin: 0 0 var(--space-32);
     font-family: var(--font-heading);
-    font-size: var(--display-32);
+    font-size: var(--fs-heading-3);
     font-weight: var(--weight-regular);
     letter-spacing: -0.025em;
     color: var(--text);
@@ -547,7 +547,7 @@
     background: #f6e9e6;
     color: var(--text);
     font-family: var(--font-body);
-    font-size: var(--text-12);
+    font-size: var(--fs-caption);
     font-weight: var(--weight-bold);
     letter-spacing: 0.02em;
   }
@@ -560,7 +560,7 @@
   .comment-message {
     color: var(--text);
     font-family: var(--font-body);
-    font-size: var(--text-12);
+    font-size: var(--fs-caption);
     line-height: 1.55;
   }
 
@@ -586,7 +586,7 @@
     gap: var(--space-16);
     margin-top: var(--space-8);
     font-family: var(--font-body);
-    font-size: var(--text-12);
+    font-size: var(--fs-caption);
   }
 
   .comment-time {
@@ -603,7 +603,7 @@
     justify-content: space-between;
     gap: var(--space-16);
     margin: var(--space-24) 0;
-    font-size: var(--text-12);
+    font-size: var(--fs-caption);
   }
 
   .comments-pagination a {
@@ -639,7 +639,7 @@
   .comment-form .comment-notes {
     margin-bottom: var(--space-4);
     color: var(--muted);
-    font-size: var(--text-12);
+    font-size: var(--fs-caption);
   }
 
   .comment-form :is(input[type="text"], input[type="email"]) {
@@ -651,7 +651,7 @@
     border: 0.0625rem solid rgba(var(--ink-rgb), 0.5);
     border-radius: var(--radius);
     font-family: var(--font-body);
-    font-size: var(--text-12);
+    font-size: max(var(--fs-control-min), var(--fs-caption));
   }
 
   .comment-form :is(input[type="text"], input[type="email"]):focus-visible {
@@ -695,7 +695,7 @@
     background: transparent;
     color: var(--text);
     font-family: var(--font-body);
-    font-size: var(--text-12);
+    font-size: max(var(--fs-control-min), var(--fs-caption));
     line-height: 1.35;
   }
 
@@ -715,7 +715,7 @@
     background: transparent;
     color: var(--accent-dark);
     font-family: var(--font-body);
-    font-size: var(--text-12);
+    font-size: var(--fs-caption);
     font-weight: var(--weight-bold);
     cursor: pointer;
   }
@@ -728,7 +728,7 @@
     margin: 0;
     padding: 0 var(--space-8);
     font-family: var(--font-body);
-    font-size: var(--text-12);
+    font-size: var(--fs-caption);
   }
 
   .comment-feedback.is-error {
@@ -742,7 +742,7 @@
 
   .no-comments {
     color: var(--muted);
-    font-size: var(--text-12);
+    font-size: var(--fs-caption);
   }
 
   @media (max-width: 1024px) {

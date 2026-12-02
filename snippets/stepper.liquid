@@ -23,8 +23,8 @@
     --stepper-divider: var(--border);
     --stepper-hover-bg: rgba(var(--ink-rgb), 0.04);
     --stepper-hover-fg: var(--text);
-    --stepper-glyph: var(--text-16);
-    --stepper-value: var(--text-12);
+    --stepper-glyph: var(--fs-body);
+    --stepper-value: var(--fs-caption);
     display: inline-flex;
     align-items: stretch;
     height: var(--stepper-height);
@@ -85,7 +85,7 @@
     align-items: center;
     justify-content: center;
     font-family: var(--font-body);
-    font-size: var(--stepper-value);
+    font-size: max(var(--fs-control-min), var(--stepper-value));
     font-weight: var(--weight-semibold);
     font-variant-numeric: tabular-nums;
     overflow: hidden;
@@ -99,7 +99,7 @@
     --stepper-divider: transparent;
     --stepper-hover-bg: rgba(var(--white-rgb), 0.16);
     --stepper-hover-fg: var(--on-dark-strong);
-    --stepper-glyph: var(--text-20);
+    --stepper-glyph: var(--fs-lead);
   }
 
   .stepper--bare {
@@ -109,7 +109,7 @@
     --stepper-divider: transparent;
     --stepper-hover-bg: rgba(var(--white-rgb), 0.16);
     --stepper-hover-fg: inherit;
-    --stepper-glyph: var(--text-20);
+    --stepper-glyph: var(--fs-lead);
   }
 
   .stepper--ink {

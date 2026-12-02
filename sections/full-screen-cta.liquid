@@ -435,7 +435,7 @@
       display: block;
       overflow: hidden;
       font-family: var(--font-body);
-      font-size: var(--text-10);
+      font-size: var(--fs-caption);
       font-weight: var(--weight-medium);
       letter-spacing: 0.16em;
       text-transform: uppercase;
@@ -453,7 +453,7 @@
       overflow: hidden;
       width: 13rem;
       font-family: var(--font-body);
-      font-size: var(--text-12);
+      font-size: var(--fs-caption);
       line-height: 1.5;
       color: rgba(var(--ink-rgb), 0.66);
     }
@@ -466,7 +466,7 @@
       overflow: hidden;
       min-height: calc(2 * 1.25em);
       font-family: var(--font-body);
-      font-size: 0.875rem;
+      font-size: var(--fs-small);
       font-weight: var(--weight-medium);
       color: rgba(var(--ink-rgb), 0.92);
       line-height: 1.25;
@@ -476,7 +476,7 @@
 
     .fullcta-spot-price {
       font-family: var(--font-body);
-      font-size: var(--text-12);
+      font-size: var(--fs-caption);
       color: rgba(var(--ink-rgb), 0.66);
       line-height: 1.25;
       white-space: nowrap;
@@ -510,7 +510,7 @@
     .fullcta-spot-actions .btn {
       min-width: 0;
       padding: 0 var(--space-20);
-      font-size: var(--text-12);
+      font-size: var(--fs-caption);
       letter-spacing: 0.08em;
       white-space: nowrap;
     }
@@ -551,14 +551,14 @@
     }
 
     .fullcta-spot.is-open.is-expanded .fullcta-spot-name {
-      font-size: var(--text-20);
+      font-size: var(--fs-lead);
       font-weight: var(--weight-regular);
       font-family: var(--font-heading);
       letter-spacing: -0.02em;
     }
 
     .fullcta-spot.is-open.is-expanded .fullcta-spot-price {
-      font-size: var(--text-16);
+      font-size: var(--fs-body);
       color: rgba(var(--ink-rgb), 0.75);
     }
   }
@@ -634,7 +634,7 @@
   .fullcta-heading {
     margin: 0;
     font-family: var(--font-heading);
-    font-size: clamp(3.25rem, 8vw, 7.5rem);
+    font-size: var(--fs-art-cta-title);
     font-weight: var(--weight-light);
     line-height: 1;
     letter-spacing: -0.03em;
@@ -651,7 +651,7 @@
   .fullcta-label {
     display: block;
     margin: 0;
-    font-size: var(--text-12);
+    font-size: var(--fs-caption);
     font-weight: var(--weight-bold);
     letter-spacing: 0.16em;
     text-transform: uppercase;
@@ -668,7 +668,7 @@
 
   @media (max-width: 767px) {
     .fullcta-heading {
-      font-size: var(--display-96);
+      font-size: var(--fs-display-1);
     }
 
     .fullcta-btns {
