@@ -1009,7 +1009,7 @@ body[class] :is(input:not([type="checkbox"]):not([type="radio"]), select, textar
 .js:not(.no-motion) .hero-title,
 .js:not(.no-motion) .hero-panel-text,
 .js:not(.no-motion) .hero-label,
-.js:not(.no-motion) .subtitles span,
+.js:not(.no-motion) .subtitles,
 .js:not(.no-motion) .cta-wrap,
 .js:not(.no-motion) .reveal-js,
 .js:not(.no-motion) .page-hero-label,
@@ -1047,7 +1047,7 @@ body[class] :is(input:not([type="checkbox"]):not([type="radio"]), select, textar
   .hero-title,
   .hero-panel-text,
   .hero-label,
-  .subtitles span,
+  .subtitles,
   .cta-wrap,
   .reveal-js {
     visibility: visible !important;

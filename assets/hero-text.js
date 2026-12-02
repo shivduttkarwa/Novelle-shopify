@@ -49,6 +49,27 @@ export function fillPanel(parts, slide) {
   }
 }
 
+export function tallestPanel(panel, width, slides) {
+  const probe = panel.cloneNode(true);
+  probe.setAttribute('aria-hidden', 'true');
+  probe.inert = true;
+  probe.style.cssText = `position:absolute;left:0;top:0;width:${width}px;min-height:0;visibility:hidden;pointer-events:none;`;
+  panel.parentElement.appendChild(probe);
+  const parts = {
+    heading: probe.querySelector('[data-hero-heading]'),
+    text: probe.querySelector('[data-hero-text]'),
+    cta: probe.querySelector('[data-hero-cta]'),
+    cta2: probe.querySelector('[data-hero-cta2]'),
+  };
+  let tallest = 0;
+  slides.forEach((slide) => {
+    fillPanel(parts, slide);
+    tallest = Math.max(tallest, probe.offsetHeight);
+  });
+  probe.remove();
+  return Math.ceil(tallest);
+}
+
 export function swapPanel(parts, slide, gsap) {
   const copy = [parts.heading, parts.text].filter(Boolean);
   const ctas = [parts.cta, parts.cta2].filter(Boolean);

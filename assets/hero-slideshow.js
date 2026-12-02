@@ -1,4 +1,4 @@
-import { loadGsap, whenPreloaderDone } from 'motion';
+import { loadGsap, whenIntroDone, whenPreloaderDone } from 'motion';
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const designMode = Boolean(window.Shopify && window.Shopify.designMode);
@@ -59,6 +59,8 @@ class HeroSlideshow extends HTMLElement {
 
   disconnectedCallback() {
     this.controller?.abort();
+    this.resizeObserver?.disconnect();
+    cancelAnimationFrame(this.reserveFrame);
     this.renderer?.destroy();
     this.renderer = null;
     const { heading, text, cta, cta2 } = this.parts || {};
@@ -81,11 +83,38 @@ class HeroSlideshow extends HTMLElement {
       },
     });
     this.syncPause();
-    whenPreloaderDone(() => {
-      if (!this.renderer) return;
-      this.renderer.openGate();
-      this.setActiveDot(this.renderer.current);
+    this.watchPanel();
+    whenPreloaderDone(() =>
+      whenIntroDone(() => {
+        if (!this.renderer) return;
+        this.renderer.openGate();
+        this.setActiveDot(this.renderer.current);
+      })
+    );
+  }
+
+  watchPanel() {
+    if (!this.panel || this.slides.length < 2) return;
+    const schedule = (force) => {
+      cancelAnimationFrame(this.reserveFrame);
+      this.reserveFrame = requestAnimationFrame(() => this.reservePanel(force));
+    };
+    this.resizeObserver = new ResizeObserver(() => schedule(false));
+    this.resizeObserver.observe(this);
+    document.fonts?.addEventListener('loadingdone', () => schedule(true), { signal: this.controller.signal });
+    document.fonts?.ready.then(() => {
+      if (this.isConnected) schedule(true);
     });
+  }
+
+  reservePanel(force) {
+    const panel = this.panel;
+    if (!panel?.parentElement || !this.text) return;
+    const width = panel.getBoundingClientRect().width;
+    if (!width || (!force && width === this.reservedWidth)) return;
+    this.reservedWidth = width;
+    const tallest = this.text.tallestPanel(panel, width, this.slides);
+    this.style.setProperty('--hero-panel-min', `${tallest}px`);
   }
 
   bind(signal) {

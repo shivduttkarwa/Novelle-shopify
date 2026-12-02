@@ -42,6 +42,29 @@ export function whenPreloaderOpens(callback) {
   else callback();
 }
 
+export function markIntroDone() {
+  if (window.themeIntroDone) return;
+  window.themeIntroDone = true;
+  document.dispatchEvent(new CustomEvent('theme:intro-done'));
+}
+
+export function whenIntroDone(callback) {
+  if (window.themeIntroDone || !motionAllowed()) {
+    callback();
+    return;
+  }
+  let fired = false;
+  const finish = () => {
+    if (fired) return;
+    fired = true;
+    window.clearTimeout(timer);
+    document.removeEventListener('theme:intro-done', finish);
+    callback();
+  };
+  const timer = window.setTimeout(finish, 6000);
+  document.addEventListener('theme:intro-done', finish);
+}
+
 export function whenPreloaderDone(callback) {
   if (window.themePreloader) window.themePreloader.onDone(callback);
   else callback();
