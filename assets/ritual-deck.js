@@ -112,6 +112,7 @@ class RitualDeck extends HTMLElement {
     let flightIndex = -1;
     let flightMode = '';
     let linger = 0;
+    let needsRender = true;
 
     const setBase = (index) => {
       if (base === index) return;
@@ -180,6 +181,7 @@ class RitualDeck extends HTMLElement {
           linger++;
           if (drawPeel(next, 1)) {
             canvas.style.opacity = '1';
+            needsRender = true;
             return;
           }
         }
@@ -224,12 +226,22 @@ class RitualDeck extends HTMLElement {
         invalidateOnRefresh: true,
         onUpdate: (self) => {
           progress = self.progress;
+          needsRender = true;
+        },
+        onRefresh: () => {
+          needsRender = true;
         },
       });
-      gsap.ticker.add(render);
+      const tick = () => {
+        if (!needsRender) return;
+        needsRender = false;
+        render();
+      };
+      gsap.ticker.add(tick);
+      window.addEventListener('resize', () => (needsRender = true), { signal });
       this.cleanups.push(() => {
         trigger.kill();
-        gsap.ticker.remove(render);
+        gsap.ticker.remove(tick);
       });
       window.addEventListener(
         'load',

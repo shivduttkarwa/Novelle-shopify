@@ -711,6 +711,12 @@ body.scroll-locked {
   overflow: hidden;
 }
 
+.shopify-section.is-offscreen *,
+.shopify-section.is-offscreen *::before,
+.shopify-section.is-offscreen *::after {
+  animation-play-state: paused !important;
+}
+
 @supports not (scrollbar-gutter: stable) {
   body.scroll-locked {
     padding-right: var(--scrollbar-width, 0px);
@@ -959,6 +965,20 @@ body[class] :is(input:not([type="checkbox"]):not([type="radio"]), select, textar
   box-shadow: 0 0.5rem 1.25rem rgba(var(--accent-hover-rgb), 0.14);
 }
 
+.shopify-payment-button .shopify-payment-button__button--unbranded {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-body);
+  font-size: var(--fs-caption);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.shopify-payment-button .shopify-payment-button__button--unbranded:hover:not([disabled]) {
+  background: var(--accent-dark);
+}
+
 .btn-arrow {
   --btn-shimmer: rgba(var(--ink-rgb), 0.1);
   background: transparent;
@@ -1194,9 +1214,7 @@ body[class] :is(input:not([type="checkbox"]):not([type="radio"]), select, textar
   font-size: var(--fs-body);
   font-weight: var(--weight-medium);
   line-height: 1.3;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
   transition: color 0.2s ease;
 }
 

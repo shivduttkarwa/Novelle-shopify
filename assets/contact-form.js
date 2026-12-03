@@ -46,13 +46,20 @@ class ContactForm extends HTMLElement {
     button.setAttribute('aria-haspopup', 'listbox');
     button.setAttribute('aria-expanded', 'false');
     button.setAttribute('aria-controls', `${id}-list`);
-    button.setAttribute('aria-label', label ? label.textContent.replace('*', '').trim() : id);
     value.className = 'contact-select-value';
+    value.id = `${id}-value`;
+    if (label) {
+      if (!label.id) label.id = `${id}-label`;
+      button.setAttribute('aria-labelledby', `${label.id} ${value.id}`);
+    } else {
+      button.setAttribute('aria-labelledby', value.id);
+    }
     icon.className = 'contact-select-icon';
     icon.setAttribute('aria-hidden', 'true');
     list.className = 'contact-select-list';
     list.id = `${id}-list`;
     list.setAttribute('role', 'listbox');
+    if (label) list.setAttribute('aria-labelledby', label.id);
     list.tabIndex = -1;
 
     button.append(value, icon);

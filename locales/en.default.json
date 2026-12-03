@@ -106,6 +106,7 @@
       "close_filters": "Close filters",
       "categories": "Categories",
       "all_products": "All Products",
+      "products_heading": "Products",
       "apply": "Apply",
       "clear_all_filters": "Clear all filters",
       "clear_all": "Clear all",
@@ -292,9 +293,9 @@
       "low_stock": "Only {{ count }} left",
       "bestseller": "Bestseller",
       "new": "New",
-      "sale_link": "Shop all sale products",
-      "bestseller_link": "Shop all bestsellers",
-      "new_link": "Shop all new arrivals"
+      "sale_link": "{{ label }}, shop all sale products",
+      "bestseller_link": "{{ label }}, shop all bestsellers",
+      "new_link": "{{ label }}, shop all new arrivals"
     },
     "add_to_cart_label": "Add to Cart",
     "rating": "Rated {{ rating }} out of {{ max }} from {{ count }} reviews",
@@ -431,6 +432,7 @@
       "other": "{{ count }} results for"
     },
     "results_title": "“{{ terms }}”",
+    "results_heading": "Search results",
     "filter_all": "All",
     "filter_products": "Products",
     "filter_articles": "Articles",

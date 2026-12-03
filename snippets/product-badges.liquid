@@ -56,7 +56,7 @@
         endif
       -%}
       {%- if settings.badge_sale_collection != blank -%}
-        <a class="badge badge--sale" href="{{ settings.badge_sale_collection.url }}" aria-label="{{ 'products.badges.sale_link' | t }}">{{ sale_label }}</a>
+        <a class="badge badge--sale" href="{{ settings.badge_sale_collection.url }}" aria-label="{{ 'products.badges.sale_link' | t: label: sale_label }}">{{ sale_label }}</a>
       {%- else -%}
         <span class="badge badge--sale">{{ sale_label }}</span>
       {%- endif -%}
@@ -79,7 +79,8 @@
       {%- endfor -%}
       {%- if is_best -%}
         {%- assign shown = shown | plus: 1 -%}
-        <a class="badge badge--default" href="{{ settings.badge_bestseller_collection.url }}" aria-label="{{ 'products.badges.bestseller_link' | t }}">{{ 'products.badges.bestseller' | t }}</a>
+        {%- assign bestseller_label = 'products.badges.bestseller' | t -%}
+        <a class="badge badge--default" href="{{ settings.badge_bestseller_collection.url }}" aria-label="{{ 'products.badges.bestseller_link' | t: label: bestseller_label }}">{{ bestseller_label }}</a>
       {%- endif -%}
     {%- endif -%}
 
@@ -93,7 +94,8 @@
       {%- if age <= limit_seconds -%}
         {%- assign shown = shown | plus: 1 -%}
         {%- if settings.badge_new_collection != blank -%}
-          <a class="badge badge--default" href="{{ settings.badge_new_collection.url }}" aria-label="{{ 'products.badges.new_link' | t }}">{{ 'products.badges.new' | t }}</a>
+          {%- assign new_label = 'products.badges.new' | t -%}
+          <a class="badge badge--default" href="{{ settings.badge_new_collection.url }}" aria-label="{{ 'products.badges.new_link' | t: label: new_label }}">{{ new_label }}</a>
         {%- else -%}
           <span class="badge badge--default">{{ 'products.badges.new' | t }}</span>
         {%- endif -%}

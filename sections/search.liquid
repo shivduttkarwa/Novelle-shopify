@@ -126,6 +126,7 @@
             {%- endif -%}
           </search-tabs>
 
+          <h2 class="visually-hidden">{{ 'search.results_heading' | t }}</h2>
           <ul class="shop-grid" role="list" data-search-grid>
             {%- for item in search.results -%}
               {%- if item.object_type == 'product' -%}
@@ -153,7 +154,7 @@
                 <li class="shop-card search-item" data-type="{{ item.object_type }}">
                   <article class="search-card search-card--{{ kind }}{% if image == blank %} search-card--no-media{% endif %} reveal-js reveal--static-js">
                     {%- if image != blank -%}
-                      <a href="{{ item.url }}" class="search-card-media" tabindex="-1" aria-label="{{ item.title | escape }}">
+                      <a href="{{ item.url }}" class="search-card-media" tabindex="-1" aria-hidden="true">
                         {{
                           image
                           | image_url: width: 900
@@ -171,9 +172,9 @@
                       {%- if category != blank -%}
                         <p class="search-card-cat">{{ category | escape }}</p>
                       {%- endif -%}
-                      <h2 class="search-card-title">
+                      <h3 class="search-card-title">
                         <a href="{{ item.url }}">{{ item.title | escape }}</a>
-                      </h2>
+                      </h3>
                       <p class="search-card-excerpt">{{ excerpt | strip_html | truncatewords: 18, '…' }}</p>
                       <div class="search-card-foot">
                         {%- if item.published_at != blank -%}

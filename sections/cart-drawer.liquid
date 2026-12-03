@@ -563,6 +563,10 @@
     animation: orb-drift 14s ease-in-out infinite;
   }
 
+  .cart-drawer:not(.is-open) .drawer-orb::before {
+    animation-play-state: paused;
+  }
+
   .drawer-orb i {
     position: absolute;
     inset: 7%;
@@ -787,9 +791,7 @@
     font-size: var(--fs-body);
     font-weight: var(--weight-semibold);
     color: var(--text);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
   }
 
   .drawer-item-name a {

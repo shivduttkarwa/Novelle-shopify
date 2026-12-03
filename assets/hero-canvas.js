@@ -46,6 +46,8 @@ export class HeroCanvas {
     this.width = 0;
     this.height = 0;
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.baseDirty = true;
+    this.overlay = null;
     this.pointer = {
       x: 0, y: 0, tx: 0, ty: 0,
       inside: false, moved: false,
@@ -81,6 +83,7 @@ export class HeroCanvas {
       this.loadImage(index, (image) => {
         if (this.controller.signal.aborted) return;
         if (image) this.imgs[index] = image;
+        this.baseDirty = true;
         this.settled++;
         if (index === 0 && image) this.resize();
         if (this.settled === this.slides.length) this.hooks.onControls?.(this.total());
@@ -98,6 +101,7 @@ export class HeroCanvas {
           this.loadImage(index, (image) => {
             if (!image || signal.aborted) return;
             this.imgs[index] = image;
+            this.baseDirty = true;
             if (index === 0) this.resize();
           });
         });
@@ -184,6 +188,8 @@ export class HeroCanvas {
     this.base.width = this.canvas.width;
     this.base.height = this.canvas.height;
     this.baseCtx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this.overlay = null;
+    this.baseDirty = true;
     this.pointer.radius = Math.min(this.width, this.height) * this.pointer.radiusRatio;
   }
 
@@ -259,23 +265,27 @@ export class HeroCanvas {
         tCtx.restore();
 
         const glowW = Math.max(12, height * 0.04 * Math.sin(Math.PI * this.crossfade));
+        const glow = tCtx.createLinearGradient(-glowW, 0, glowW, 0);
+        glow.addColorStop(0, 'rgba(255,255,255,0)');
+        glow.addColorStop(0.5, 'rgba(255,255,255,0.07)');
+        glow.addColorStop(1, 'rgba(255,255,255,0)');
+        tCtx.save();
+        tCtx.fillStyle = glow;
         for (let y = 0; y < height; y += 2) {
-          const wx = waveX(y);
-          const glow = tCtx.createLinearGradient(wx - glowW, y, wx + glowW, y);
-          glow.addColorStop(0, 'rgba(255,255,255,0)');
-          glow.addColorStop(0.5, 'rgba(255,255,255,0.07)');
-          glow.addColorStop(1, 'rgba(255,255,255,0)');
-          tCtx.fillStyle = glow;
-          tCtx.fillRect(wx - glowW, y, glowW * 2, 2);
+          tCtx.setTransform(this.dpr, 0, 0, this.dpr, waveX(y) * this.dpr, y * this.dpr);
+          tCtx.fillRect(-glowW, 0, glowW * 2, 2);
         }
+        tCtx.restore();
       }
     }
 
-    const overlay = tCtx.createLinearGradient(0, 0, width, height);
-    overlay.addColorStop(0, 'rgba(11, 42, 31, 0.42)');
-    overlay.addColorStop(0.45, 'rgba(0,  0,  0,  0.02)');
-    overlay.addColorStop(1, 'rgba(0,  0,  0,  0.34)');
-    tCtx.fillStyle = overlay;
+    if (!this.overlay) {
+      this.overlay = tCtx.createLinearGradient(0, 0, width, height);
+      this.overlay.addColorStop(0, 'rgba(11, 42, 31, 0.42)');
+      this.overlay.addColorStop(0.45, 'rgba(0,  0,  0,  0.02)');
+      this.overlay.addColorStop(1, 'rgba(0,  0,  0,  0.34)');
+    }
+    tCtx.fillStyle = this.overlay;
     tCtx.fillRect(0, 0, width, height);
     tCtx.restore();
   }
@@ -372,6 +382,7 @@ export class HeroCanvas {
             this.transitioning = false;
             this.crossfade = 0;
             this.lastSlide = timestamp;
+            this.baseDirty = true;
             this.hooks.onSettle?.(this.current);
             if (this.pending >= 0) {
               const queued = this.pending;
@@ -382,7 +393,10 @@ export class HeroCanvas {
         }
       }
 
-      this.drawBase(this.baseCtx);
+      if (this.transitioning || this.baseDirty) {
+        this.baseDirty = false;
+        this.drawBase(this.baseCtx);
+      }
       this.ctx.clearRect(0, 0, this.width, this.height);
       this.ctx.drawImage(this.base, 0, 0, this.base.width, this.base.height, 0, 0, this.width, this.height);
       this.drawPointer();

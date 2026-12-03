@@ -51,6 +51,7 @@
   {%- paginate collection.products by s.products_per_page -%}
     {%- capture results -%}
       {%- if collection.products_count > 0 -%}
+        <h2 class="visually-hidden">{{ 'sections.collection.products_heading' | t }}</h2>
         <ul class="shop-grid" role="list">
           {%- for product in collection.products -%}
             <li class="shop-card">

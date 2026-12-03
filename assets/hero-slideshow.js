@@ -40,7 +40,7 @@ class HeroSlideshow extends HTMLElement {
     this.dots = [...this.querySelectorAll('[data-hero-dot]')];
     this.subtitles = [...this.querySelectorAll('[data-hero-subtitles] .hero-subtitle')];
     this.labelChars = [];
-    this.pending = { label: -1, dir: 0, labelFired: false, panel: -1, panelFired: false };
+    this.pending = { label: -1, dir: 0, labelFired: false, panel: -1, panelFired: false, labelBox: null, panelBox: null };
     this.paused = { editor: false, focus: false, user: false };
 
     if (!designMode) {
@@ -232,6 +232,8 @@ class HeroSlideshow extends HTMLElement {
     const pending = this.pending;
     pending.panel = index;
     pending.panelFired = false;
+    pending.panelBox = this.panel ? this.measure(this.panel) : null;
+    pending.labelBox = this.label ? this.measure(this.label) : null;
     if (this.label) {
       pending.label = index;
       pending.dir = dir || 0;
@@ -241,21 +243,26 @@ class HeroSlideshow extends HTMLElement {
     this.setActiveDot(index);
   }
 
-  crossed(el, waveX, dir) {
+  measure(el) {
     const heroBox = this.getBoundingClientRect();
     const box = el.getBoundingClientRect();
-    const leading = dir === 1 ? box.left - heroBox.left : box.right - heroBox.left;
-    const at = waveX(box.top - heroBox.top + box.height / 2);
+    return { left: box.left - heroBox.left, right: box.right - heroBox.left, middle: box.top - heroBox.top + box.height / 2 };
+  }
+
+  crossed(box, waveX, dir) {
+    if (!box) return true;
+    const leading = dir === 1 ? box.left : box.right;
+    const at = waveX(box.middle);
     return dir === 1 ? at >= leading : at <= leading;
   }
 
   onWave(waveX, dir) {
     const pending = this.pending;
-    if (!pending.labelFired && this.label && pending.label >= 0 && this.crossed(this.label, waveX, dir)) {
+    if (!pending.labelFired && this.label && pending.label >= 0 && this.crossed(pending.labelBox, waveX, dir)) {
       pending.labelFired = true;
       if (this.gsap) this.labelChars = this.text.waveLabel(this.label, this.labelFor(pending.label), pending.dir, this.labelChars, this.gsap);
     }
-    if (!pending.panelFired && this.panel && pending.panel >= 0 && this.crossed(this.panel, waveX, dir)) {
+    if (!pending.panelFired && this.panel && pending.panel >= 0 && this.crossed(pending.panelBox, waveX, dir)) {
       pending.panelFired = true;
       this.text.swapPanel(this.parts, this.slides[pending.panel], this.gsap);
     }
