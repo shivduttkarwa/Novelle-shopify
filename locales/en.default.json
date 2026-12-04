@@ -6,7 +6,9 @@
   },
   "accessibility": {
     "skip_to_content": "Skip to content",
-    "loading": "Loading"
+    "loading": "Loading",
+    "pause_video": "Pause video",
+    "play_video": "Play video"
   },
   "header": {
     "home_link": "{{ shop }} — Home",
@@ -298,6 +300,7 @@
       "new_link": "{{ label }}, shop all new arrivals"
     },
     "add_to_cart_label": "Add to Cart",
+    "add_to_cart_label_product": "{{ label }}, {{ title }}",
     "rating": "Rated {{ rating }} out of {{ max }} from {{ count }} reviews",
     "product": {
       "view_image": "View image {{ index }}",

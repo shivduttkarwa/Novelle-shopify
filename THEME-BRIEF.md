@@ -120,6 +120,7 @@ Owner's directive, 2026-11-30: the theme is a faithful copy of the source design
 | Product spotlight | Product Spotlight | One product, large | index, product | Product spotlight |
 | Before and after | Before & After | Comparison wipe | index, product, page | Before and after |
 | Manifest | Manifest Section | Split-text statement over images | index, page | Manifest |
+| Video banner | None: the owner's addition, 2026-12-04 | Full-width looping video (or image) with heading, text, and two buttons; grows to full width on scroll | index, page | Video banner |
 | Main product | Gallery, buy box, dispatch cut-off, real stock line | product | |
 | Main collection | Filters, sorting, product grid | collection, search | |
 | Bundles and gifts | Bundle sets with prices and savings from products, and gifting cards | page (alternate template `page.bundle`) | |
@@ -137,6 +138,8 @@ Owner's directive, 2026-11-30: the theme is a faithful copy of the source design
 | Lucide icons | Inline SVG icons | ISC | License text to keep with the icon snippet |
 | Simple Icons (Facebook, X, YouTube glyphs; the source's TikTok and Pinterest glyphs match its older paths) | `snippets/social-icons.liquid` | CC0 1.0 | Public domain dedication; brand marks remain their owners' trademarks and are used only to link to the merchant's profiles |
 | Bootstrap 5.3.8 (stylesheet only) | Pending the CSS decision | MIT | |
+| Demo store videos, Pexels 6810355 (cream), 7191150 (clay mask), 6666369 (golden eye patches), 6443859 (white eye patches) | Demo store only, not in the theme: footer brand video, sale banner video, Purifying Clay Mask and Peptide Eye Concentrate product media. Since 2026-12-04, the video banner uses a cut of 6810355, and the footer uses a cut of 7191150 instead | Pexels License (free commercial use, no attribution required) | File names follow Pexels' download pattern; the owner to keep the Pexels page links with the source files |
+| Novelle logo and favicon | Demo store header and favicon | Owner's own artwork | Supplied by the owner, 2026-12-03 |
 
 Fonts are not bundled: Bricolage Grotesque and Inter come from Shopify's font library.
 
@@ -195,6 +198,11 @@ Record every gate run. A claim without an entry here is not verified.
 | 2026-12-03 | Strict reviewer pass: 32 live pages (server HTML), headless Chrome with axe-core at 360 / 768 / 1280px, code review | Verdict reject: R21.1 and R20.1 open; contrast (sale ticker compare-at price 2.66:1, unbranded Buy it now 3.59:1); truncated titles in the cart drawer, predictive search, and hotspot cards; heading order on collection and search grids; label in name on badge links, contact select, search article images. No Liquid errors, translations missing, duplicate IDs, missing `alt`, sideways scroll, or theme JavaScript errors. Details in `CONVERSION.md` progress item 16 |
 | 2026-12-03 | Fixes for item 16 (contrast, untruncated titles, heading order, label in name) and performance (offscreen animations paused, hero canvas and ritual deck redraw only when needed), checked on the development theme in headless Chrome with axe-core, then pushed live | Every check passed; axe clean apart from Shopify's preview bar; no JavaScript errors. Home long frames per slide cycle 65 to 70 before, 1 to 4 after. Live files match the repository. Audit FAIL 0 (MISSING R21.1), Theme Check no offenses. Details in `CONVERSION.md` progress item 17 |
 | 2026-12-03 | Lighthouse mobile after the push: home / product / collection, live storefront, same method as item 15 | Performance 48 / 58 / 55, average 53.7 (below 60; no same-time comparison with the old code). Accessibility 100 / 100 / 100. Details in `CONVERSION.md` progress item 17 |
+| 2026-12-03 | Lighthouse mobile after the video work: home / product / product with video, live storefront, same method | Performance 67 / 67 / 70, average 68.0. Accessibility 100 / 100 / 100. No video bytes at load. Details in `CONVERSION.md` progress item 19 |
+| 2026-12-03 | Video behavior on live: home and product suites in headless Chrome, desktop and phone, normal and reduced motion | Home 20 of 20, product 11 of 11, axe clean after scrolling. Details in `CONVERSION.md` progress item 19 |
+| 2026-12-04 | Video banner on the development theme: headless Chrome, desktop and phone, normal and reduced motion, plus three banners on one page (empty, centered with video, image only) | All passed: no video at load; framed while entering, full width when centered; plays near the screen; Space pauses; contrast over the brightest frames: desktop heading 9.86, text 8.7, eyebrow 8.32; phone heading 7.44, text 10.71; reduced motion has no expansion and loads no video; axe clean; no duplicate IDs. Details in `CONVERSION.md` progress item 20 |
+| 2026-12-04 | `audit.mjs` and `shopify theme check --fail-level info` after the video banner | FAIL 0, MISSING 1 (R21.1), ACKNOWLEDGED 9; 157 files, no offenses |
+| 2026-12-04 | Video banner and home video suites on live after the push | Banner 17 of 17, home videos 20 of 20 (footer on the 480p clay clip, no video at load); pushed files match the repository |
 | | `audit.mjs --strict` | |
 | | Lighthouse mobile: home / product / collection (performance, accessibility), benchmark catalog | |
 | | Lighthouse desktop: home / product / collection (performance, accessibility), benchmark catalog | |

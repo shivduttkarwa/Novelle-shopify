@@ -24,19 +24,38 @@
           {%- if logo != blank -%}
             {%- liquid
               assign logo_width = logo_height | times: logo.aspect_ratio | round
+              assign logo_width_2x = logo_width | times: 2
+              assign logo_widths = logo_width | append: ', ' | append: logo_width_2x
+              assign logo_sizes = logo_width | append: 'px'
               assign logo_light_width = logo_height | times: logo_light.aspect_ratio | round
-              assign logo_src_height = logo_height | times: 2
+              assign logo_light_width_2x = logo_light_width | times: 2
+              assign logo_light_widths = logo_light_width | append: ', ' | append: logo_light_width_2x
+              assign logo_light_sizes = logo_light_width | append: 'px'
             -%}
             {{
               logo_light
-              | image_url: height: logo_src_height
-              | image_tag: height: logo_height, width: logo_light_width, alt: '', class: 'logo logo-img-light', loading: 'eager'
+              | image_url: width: logo_light_width_2x
+              | image_tag:
+                height: logo_height,
+                width: logo_light_width,
+                widths: logo_light_widths,
+                sizes: logo_light_sizes,
+                alt: '',
+                class: 'logo logo-img-light',
+                loading: 'eager'
             }}
             {%- if section.settings.logo_transparent != blank -%}
               {{
                 logo
-                | image_url: height: logo_src_height
-                | image_tag: height: logo_height, width: logo_width, alt: '', class: 'logo logo-img-dark', loading: 'eager'
+                | image_url: width: logo_width_2x
+                | image_tag:
+                  height: logo_height,
+                  width: logo_width,
+                  widths: logo_widths,
+                  sizes: logo_sizes,
+                  alt: '',
+                  class: 'logo logo-img-dark',
+                  loading: 'eager'
               }}
             {%- endif -%}
           {%- else -%}

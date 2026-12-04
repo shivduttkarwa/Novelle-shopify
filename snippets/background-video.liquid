@@ -1,0 +1,45 @@
+{%- doc -%}
+  Renders a muted, looping background video that the background-video element plays only near the viewport. Uses Shopify's MP4 rendition, because looping video does not use the HLS stream.
+
+  @param {video} video - The video from a video setting.
+  @param {string} [class] - Classes for the video element.
+{%- enddoc -%}
+
+{%- liquid
+  assign source_url = ''
+  for source in video.sources
+    if source.format == 'mp4'
+      assign source_url = source.url
+      break
+    endif
+  endfor
+-%}
+
+{%- if source_url != '' -%}
+  <video
+    class="bg-video {{ class }}"
+    muted
+    loop
+    playsinline
+    preload="none"
+    disablepictureinpicture
+    aria-hidden="true"
+  >
+    <source src="{{ source_url }}" type="video/mp4">
+  </video>
+{%- endif -%}
+
+{% stylesheet %}
+  background-video {
+    display: contents;
+  }
+
+  .bg-video {
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+
+  background-video.is-ready .bg-video {
+    opacity: 1;
+  }
+{% endstylesheet %}

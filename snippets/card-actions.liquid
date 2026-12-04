@@ -12,6 +12,12 @@
   assign variant = product.selected_or_first_available_variant
   assign form_id = 'CardForm-' | append: id_prefix | append: '-' | append: product.id
   assign button_class = button_class | default: 'btn-black'
+  assign add_label = 'products.add_to_cart_label' | t
+  if show_label
+    assign add_name = 'products.add_to_cart_label_product' | t: label: add_label, title: product.title
+  else
+    assign add_name = 'products.add_product_to_cart' | t: title: product.title
+  endif
   assign can_add = false
   if product.available and product.has_only_default_variant and variant.available and product.requires_selling_plan == false
     assign can_add = true
@@ -26,12 +32,12 @@
       <button
         type="submit"
         class="btn {{ button_class }} card-atc-btn"
-        aria-label="{{ 'products.add_product_to_cart' | t: title: product.title }}"
+        aria-label="{{ add_name }}"
         title="{{ 'products.add_to_cart' | t }}"
       >
         <svg class="atc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/></svg>
         {%- if show_label -%}
-          <span class="atc-label">{{ 'products.add_to_cart_label' | t }}</span>
+          <span class="atc-label">{{ add_label }}</span>
         {%- endif -%}
       </button>
       {%- render 'stepper', class: 'stepper--ink stepper--fluid' -%}

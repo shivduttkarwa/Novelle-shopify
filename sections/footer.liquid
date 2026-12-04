@@ -9,8 +9,12 @@
   if brand_video != blank or brand_image != blank
     assign has_media = true
   endif
-  if brand_image != blank
-    assign brand_poster = brand_image | image_url: width: 1600
+  assign brand_still = brand_image
+  if brand_still == blank and brand_video != blank
+    assign brand_still = brand_video.preview_image
+  endif
+  if brand_still != blank
+    assign brand_poster = brand_still | image_url: width: 1600
   endif
   assign liquid_on = false
   if section.settings.brand_liquid and has_media
@@ -181,40 +185,15 @@
       </div>
     </div>
 
-    <div class="footer-brand"{% if liquid_on %} data-liquid{% endif %} aria-hidden="true">
-      <div class="footer-brand-mask">
+    <div class="footer-brand"{% if liquid_on %} data-liquid{% endif %}>
+      {%- if brand_video != blank -%}<background-video>{%- endif -%}
+      <div class="footer-brand-mask" aria-hidden="true">
         <div class="footer-brand-text">{{ brand_text | escape }}</div>
         {%- if has_media -%}
           <div class="footer-brand-media">
-            {%- if brand_video != blank -%}
-              {%- if brand_image != blank -%}
-                {{
-                  brand_video
-                  | video_tag:
-                    class: 'footer-brand-video',
-                    autoplay: true,
-                    muted: true,
-                    loop: true,
-                    playsinline: true,
-                    preload: 'none',
-                    poster: brand_poster
-                }}
-              {%- else -%}
-                {{
-                  brand_video
-                  | video_tag:
-                    class: 'footer-brand-video',
-                    autoplay: true,
-                    muted: true,
-                    loop: true,
-                    playsinline: true,
-                    preload: 'none',
-                    image_size: '1600x'
-                }}
-              {%- endif -%}
-            {%- else -%}
+            {%- if brand_still != blank -%}
               {{
-                brand_image
+                brand_still
                 | image_url: width: 2560
                 | image_tag:
                   class: 'footer-brand-img',
@@ -224,16 +203,24 @@
                   loading: 'lazy'
               }}
             {%- endif -%}
+            {%- if brand_video != blank -%}
+              {%- render 'background-video', video: brand_video, class: 'footer-brand-video' -%}
+            {%- endif -%}
           </div>
         {%- endif -%}
       </div>
       {%- if liquid_on -%}
         <canvas
           class="footer-brand-gl"
+          aria-hidden="true"
           {% if brand_poster %}
             data-poster="{{ brand_poster }}"
           {% endif %}
         ></canvas>
+      {%- endif -%}
+      {%- if brand_video != blank -%}
+        {%- render 'video-toggle', class: 'footer-brand-toggle' -%}
+        </background-video>
       {%- endif -%}
     </div>
 
@@ -376,6 +363,9 @@
 </site-footer>
 
 <script src="{{ 'footer.js' | asset_url }}" type="module"></script>
+{%- if brand_video != blank -%}
+  <script src="{{ 'background-video.js' | asset_url }}" type="module"></script>
+{%- endif -%}
 
 {% stylesheet %}
   site-footer {
@@ -447,6 +437,12 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+  }
+
+  .footer-brand-toggle {
+    right: var(--space-16);
+    bottom: var(--space-16);
+    z-index: 4;
   }
 
   .footer-brand-gl {

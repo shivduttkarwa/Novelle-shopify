@@ -63,16 +63,15 @@
     </div>
 
     <div class="eos-media reveal-js reveal--static-js">
-      {%- if video != blank -%}
-        {%- if image != blank -%}
-          {%- assign poster = image | image_url: width: 1600 -%}
-          {{ video | video_tag: class: 'eos-video', autoplay: true, muted: true, loop: true, playsinline: true, preload: 'none', poster: poster }}
-        {%- else -%}
-          {{ video | video_tag: class: 'eos-video', autoplay: true, muted: true, loop: true, playsinline: true, preload: 'none', image_size: '1600x' }}
-        {%- endif -%}
-      {%- elsif image != blank -%}
+      {%- liquid
+        assign still = image
+        if still == blank and video != blank
+          assign still = video.preview_image
+        endif
+      -%}
+      {%- if still != blank -%}
         {{
-          image
+          still
           | image_url: width: 1600
           | image_tag:
             widths: '600, 900, 1200, 1600',
@@ -83,6 +82,13 @@
         }}
       {%- else -%}
         {{ 'lifestyle-2' | placeholder_svg_tag: 'eos-video eos-placeholder' }}
+      {%- endif -%}
+
+      {%- if video != blank -%}
+        <background-video>
+          {%- render 'background-video', video: video, class: 'eos-video' -%}
+          {%- render 'video-toggle', class: 'eos-video-toggle' -%}
+        </background-video>
       {%- endif -%}
 
       <div class="eos-veil" aria-hidden="true"></div>
@@ -109,6 +115,10 @@
     {%- render 'sale-ticker', collection: s.ticker_collection -%}
   {%- endif -%}
 </div>
+
+{%- if video != blank -%}
+  <script src="{{ 'background-video.js' | asset_url }}" type="module"></script>
+{%- endif -%}
 
 {% stylesheet %}
   .eos {
@@ -251,7 +261,7 @@
     font-weight: var(--weight-bold);
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: rgba(var(--eos-cream-rgb), 0.5);
+    color: rgba(var(--eos-cream-rgb), 0.6);
   }
 
   .eos-tier--3 .eos-tier-items {
@@ -306,6 +316,12 @@
     object-fit: cover;
     display: block;
     transform: translateZ(0);
+  }
+
+  .eos-video-toggle {
+    right: var(--space-24);
+    bottom: var(--space-24);
+    z-index: 6;
   }
 
   .eos-placeholder {
@@ -404,6 +420,12 @@
       order: -1;
       min-height: 0;
       margin-left: 0;
+    }
+
+    .eos-video-toggle {
+      top: var(--space-16);
+      right: var(--space-16);
+      bottom: auto;
     }
 
     .eos-veil {

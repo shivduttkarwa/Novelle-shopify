@@ -283,7 +283,7 @@
         "brand_text": "Brand text",
         "brand_text_info": "Large wordmark the video or image shows through. Leave empty to use the store name.",
         "brand_video": "Video",
-        "brand_video_info": "Plays muted on a loop inside the letters",
+        "brand_video_info": "Plays muted on a loop inside the letters. A short clip at 854 x 480px loads fastest",
         "brand_image": "Image",
         "brand_image_info": "Shows inside the letters when no video is selected, and while the video loads",
         "brand_liquid": "Show liquid effect",
@@ -343,6 +343,47 @@
       },
       "presets": {
         "name": "End of season sale"
+      }
+    },
+    "video_banner": {
+      "name": "Video banner",
+      "headers": {
+        "media": "Media",
+        "content": "Content",
+        "layout": "Layout"
+      },
+      "settings": {
+        "video": "Video",
+        "video_info": "Plays muted on a loop, with a pause button. A short clip of 10 to 15 seconds at 1280 x 720px loads fastest",
+        "image": "Image",
+        "image_info": "Shows when no video is selected, and while the video loads",
+        "mobile_position": "Mobile position",
+        "mobile_position_info": "The part of the video or image kept in view on phones",
+        "mobile_position_left": "Left",
+        "mobile_position_center": "Center",
+        "mobile_position_right": "Right",
+        "overlay_opacity": "Overlay opacity",
+        "eyebrow": "Eyebrow",
+        "heading": "Heading",
+        "heading_line_2": "Second heading line",
+        "heading_line_2_info": "Shows in a lighter weight below the heading",
+        "text": "Text",
+        "button_label": "Button label",
+        "button_link": "Button link",
+        "button_2_label": "Second button label",
+        "button_2_link": "Second button link",
+        "content_position": "Content position",
+        "content_position_bottom_left": "Bottom left",
+        "content_position_center": "Center",
+        "height": "Section height",
+        "height_medium": "Medium",
+        "height_large": "Large",
+        "height_full": "Full screen",
+        "expand_on_scroll": "Expand on scroll",
+        "expand_on_scroll_info": "Starts framed and grows to full width as it scrolls into view"
+      },
+      "presets": {
+        "name": "Video banner"
       }
     },
     "fullcta": {

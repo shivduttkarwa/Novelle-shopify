@@ -68,6 +68,8 @@ export function createLiquid(band) {
   let targetHover = 0;
   let scroll = 0;
   let running = false;
+  let visible = false;
+  let paused = false;
   let shown = false;
   let failed = false;
   let rafId = 0;
@@ -239,8 +241,8 @@ export function createLiquid(band) {
     resizeObserver.observe(band);
 
     intersectionObserver = new IntersectionObserver((entries) => {
-      const visible = entries[0].isIntersecting;
-      if (visible && !running && !failed) {
+      visible = entries[0].isIntersecting;
+      if (visible && !running && !failed && !paused) {
         running = true;
         frame();
       }
@@ -259,6 +261,15 @@ export function createLiquid(band) {
   else boot();
 
   return {
+    setPaused(value) {
+      paused = value;
+      if (paused) {
+        stop();
+      } else if (visible && !running && !failed) {
+        running = true;
+        frame();
+      }
+    },
     destroy() {
       controller.abort();
       stop();

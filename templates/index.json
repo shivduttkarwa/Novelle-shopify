@@ -286,6 +286,10 @@
         "bundle_label": "Buy Complete Ritual"
       }
     },
+    "video_banner": {
+      "type": "video-banner",
+      "settings": {}
+    },
     "shop_by_concern": {
       "type": "shop-by-concern",
       "blocks": {
@@ -476,6 +480,7 @@
     "product_spotlight",
     "before_after",
     "the_ritual",
+    "video_banner",
     "shop_by_concern",
     "testimonials",
     "full_screen_cta"

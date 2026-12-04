@@ -16,7 +16,7 @@ class SiteFooter extends HTMLElement {
       this.initLinkRoll();
     }
     this.initParallax();
-    this.initLiquid();
+    this.initLiquid(signal);
   }
 
   disconnectedCallback() {
@@ -24,6 +24,7 @@ class SiteFooter extends HTMLElement {
     window.clearInterval(this.clock);
     this.parallax?.scrollTrigger?.kill();
     this.parallax?.kill();
+    this.liquidObserver?.disconnect();
     this.liquid?.destroy();
     this.parallax = null;
     this.liquid = null;
@@ -137,13 +138,27 @@ class SiteFooter extends HTMLElement {
     }
   }
 
-  async initLiquid() {
+  initLiquid(signal) {
     const band = this.querySelector('.footer-brand[data-liquid]');
     if (!band || reducedMotion) return;
+    this.addEventListener('background-video:toggle', (event) => this.liquid?.setPaused(event.detail.paused), { signal });
+    this.liquidObserver = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        this.liquidObserver.disconnect();
+        this.loadLiquid(band);
+      },
+      { rootMargin: '100% 0px' }
+    );
+    this.liquidObserver.observe(band);
+  }
+
+  async loadLiquid(band) {
     try {
       const { createLiquid } = await import('footer-liquid');
       if (!this.isConnected) return;
       this.liquid = createLiquid(band);
+      if (band.querySelector('background-video.is-paused')) this.liquid?.setPaused(true);
     } catch (error) {
       console.error(error);
     }

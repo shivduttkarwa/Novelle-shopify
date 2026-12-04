@@ -1,0 +1,493 @@
+{%- liquid
+  assign s = section.settings
+  assign video = s.video
+  assign still = s.image
+  if still == blank and video != blank
+    assign still = video.preview_image
+  endif
+
+  assign has_heading = false
+  if s.heading != blank or s.heading_line_2 != blank
+    assign has_heading = true
+  endif
+  assign has_side = false
+  if s.text != blank or s.button_label != blank or s.button_2_label != blank
+    assign has_side = true
+  endif
+
+  assign link_1 = s.button_link | default: routes.all_products_collection_url
+  assign link_2 = s.button_2_link | default: routes.all_products_collection_url
+
+  case s.mobile_position
+    when 'left'
+      assign mobile_x = '20%'
+    when 'right'
+      assign mobile_x = '80%'
+    else
+      assign mobile_x = '50%'
+  endcase
+  assign overlay = s.overlay_opacity | divided_by: 100.0
+-%}
+
+<div
+  class="vbanner vbanner--{{ s.height }} vbanner--{{ s.content_position }}{% if s.expand_on_scroll %} vbanner--expand{% endif %}"
+  style="--vbanner-overlay: {{ overlay }}; --vbanner-mobile-x: {{ mobile_x }};"
+>
+  <div class="vbanner-frame">
+    <div class="vbanner-media">
+      {%- if still != blank -%}
+        {{
+          still
+          | image_url: width: 2400
+          | image_tag:
+            widths: '750, 1100, 1500, 1920, 2400',
+            sizes: '100vw',
+            alt: '',
+            loading: 'lazy',
+            class: 'vbanner-still'
+        }}
+      {%- else -%}
+        {{ 'lifestyle-1' | placeholder_svg_tag: 'vbanner-still vbanner-placeholder' }}
+      {%- endif -%}
+
+      {%- if video != blank -%}
+        <background-video>
+          {%- render 'background-video', video: video, class: 'vbanner-video' -%}
+          {%- render 'video-toggle', class: 'vbanner-toggle', progress: true -%}
+        </background-video>
+      {%- endif -%}
+
+      <div class="vbanner-veil" aria-hidden="true"></div>
+    </div>
+
+    {%- if s.eyebrow != blank or has_heading or has_side -%}
+      <div class="vbanner-content">
+        {%- if s.eyebrow != blank or has_heading -%}
+          <div class="vbanner-copy">
+            {%- if s.eyebrow != blank -%}
+              <p class="vbanner-eyebrow reveal-js reveal--static-js">{{ s.eyebrow | escape }}</p>
+            {%- endif -%}
+            {%- if has_heading -%}
+              <h2 class="vbanner-heading reveal-js reveal--static-js">
+                {%- if s.heading != blank -%}
+                  <span class="vbanner-line">{{ s.heading | escape }}</span>
+                {%- endif -%}
+                {%- if s.heading_line_2 != blank -%}
+                  <span class="vbanner-line vbanner-line--light">{{ s.heading_line_2 | escape }}</span>
+                {%- endif -%}
+              </h2>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+
+        {%- if has_side -%}
+          <div class="vbanner-side">
+            {%- if s.text != blank -%}
+              <div class="vbanner-text rte reveal-js reveal--static-js" data-reveal-delay="0.1">{{ s.text }}</div>
+            {%- endif -%}
+            {%- if s.button_label != blank or s.button_2_label != blank -%}
+              <div class="vbanner-buttons">
+                {%- if s.button_label != blank -%}
+                  <a href="{{ link_1 }}" class="btn btn-outline btn-arrow-right reveal-js reveal--static-js" data-reveal-delay="0.18">
+                    <span>{{ s.button_label | escape }}</span>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                  </a>
+                {%- endif -%}
+                {%- if s.button_2_label != blank -%}
+                  <a href="{{ link_2 }}" class="btn btn-white-outline reveal-js reveal--static-js" data-reveal-delay="0.26">
+                    <span>{{ s.button_2_label | escape }}</span>
+                  </a>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{%- if video != blank -%}
+  <script src="{{ 'background-video.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+
+{% stylesheet %}
+  .vbanner {
+    --vbanner-height: clamp(36rem, 88svh, 60rem);
+    padding-block: var(--space-24);
+  }
+
+  .vbanner--medium {
+    --vbanner-height: clamp(32rem, 70svh, 46rem);
+  }
+
+  .vbanner--full {
+    --vbanner-height: max(36rem, 100svh);
+    padding-block: 0;
+  }
+
+  .vbanner-frame {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-items: end;
+    min-height: var(--vbanner-height);
+    overflow: hidden;
+    background: var(--text);
+    color: var(--on-dark-strong);
+    transform-origin: 50% 50%;
+  }
+
+  .vbanner-media {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+
+  .vbanner-still,
+  .vbanner-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .vbanner-placeholder {
+    background: #3a2c29;
+    fill: rgba(var(--white-rgb), 0.16);
+  }
+
+  .vbanner-veil {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        0deg,
+        rgba(var(--ink-rgb), 0.9) 0%,
+        rgba(var(--ink-rgb), 0.72) 22%,
+        rgba(var(--ink-rgb), 0.38) 48%,
+        rgba(var(--ink-rgb), 0) 72%
+      ),
+      linear-gradient(90deg, rgba(var(--ink-rgb), 0.45) 0%, rgba(var(--ink-rgb), 0) 55%),
+      rgba(var(--ink-rgb), var(--vbanner-overlay, 0.2));
+    pointer-events: none;
+  }
+
+  .vbanner--center .vbanner-veil {
+    background:
+      radial-gradient(ellipse 70% 60% at 50% 55%, rgba(var(--ink-rgb), 0.7) 0%, rgba(var(--ink-rgb), 0.25) 70%, rgba(var(--ink-rgb), 0.1) 100%),
+      rgba(var(--ink-rgb), var(--vbanner-overlay, 0.2));
+  }
+
+  .vbanner-toggle {
+    top: var(--space-24);
+    right: var(--space-24);
+    z-index: 2;
+  }
+
+  .vbanner-content {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    align-items: end;
+    gap: var(--space-32) var(--space-64);
+    width: min(100% - 2 * var(--container-gutter), var(--container-wide));
+    margin-inline: auto;
+    padding-block: var(--space-96) var(--space-64);
+  }
+
+  .vbanner--center .vbanner-content {
+    grid-template-columns: minmax(0, 1fr);
+    align-self: center;
+    justify-items: center;
+    text-align: center;
+    max-width: 48rem;
+    padding-block: var(--space-96);
+  }
+
+  .vbanner-eyebrow {
+    margin: 0 0 var(--space-16);
+    font-family: var(--font-body);
+    font-size: var(--fs-caption);
+    font-weight: var(--weight-semibold);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(var(--white-rgb), 0.86);
+  }
+
+  .vbanner-heading {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: var(--fs-display-2);
+    font-weight: var(--weight-medium);
+    letter-spacing: -0.035em;
+    line-height: 0.98;
+    color: var(--on-dark-strong);
+    overflow-wrap: anywhere;
+  }
+
+  .vbanner-line {
+    display: block;
+  }
+
+  .vbanner-line--light {
+    font-weight: var(--weight-extralight);
+  }
+
+  .vbanner-side {
+    display: grid;
+    gap: var(--space-24);
+    justify-items: start;
+    padding-bottom: 0.375rem;
+  }
+
+  .vbanner--center .vbanner-side {
+    justify-items: center;
+  }
+
+  .vbanner-text {
+    max-width: 30rem;
+    font-size: var(--fs-body-lg);
+    line-height: 1.6;
+    color: rgba(var(--white-rgb), 0.86);
+  }
+
+  .vbanner-text > :first-child {
+    margin-top: 0;
+  }
+
+  .vbanner-text > :last-child {
+    margin-bottom: 0;
+  }
+
+  .vbanner-text a {
+    color: inherit;
+  }
+
+  .vbanner-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-12);
+  }
+
+  .vbanner--center .vbanner-buttons {
+    justify-content: center;
+  }
+
+  @keyframes vbanner-expand {
+    from {
+      transform: scale(0.9);
+      border-radius: 1.5rem;
+    }
+
+    to {
+      transform: none;
+      border-radius: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .vbanner--expand .vbanner-frame {
+        animation: vbanner-expand linear both;
+        animation-timeline: view();
+        animation-range: entry 0% cover 42%;
+      }
+    }
+  }
+
+  @media (max-width: 991.98px) {
+    .vbanner-content {
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: var(--space-80) var(--space-48);
+    }
+  }
+
+  @media (max-width: 749.98px) {
+    .vbanner {
+      --vbanner-height: clamp(34rem, 86svh, 46rem);
+      padding-block: var(--space-16);
+    }
+
+    .vbanner--medium {
+      --vbanner-height: clamp(30rem, 72svh, 40rem);
+    }
+
+    .vbanner--full {
+      --vbanner-height: max(34rem, 100svh);
+      padding-block: 0;
+    }
+
+    .vbanner-still,
+    .vbanner-video {
+      object-position: var(--vbanner-mobile-x, 50%) 50%;
+    }
+
+    .vbanner--bottom-left .vbanner-veil {
+      background:
+        linear-gradient(
+          0deg,
+          rgba(var(--ink-rgb), 0.92) 0%,
+          rgba(var(--ink-rgb), 0.82) 30%,
+          rgba(var(--ink-rgb), 0.6) 55%,
+          rgba(var(--ink-rgb), 0.2) 80%,
+          rgba(var(--ink-rgb), 0) 100%
+        ),
+        rgba(var(--ink-rgb), var(--vbanner-overlay, 0.2));
+    }
+
+    .vbanner-text {
+      font-size: var(--fs-body);
+    }
+
+    .vbanner-toggle {
+      top: var(--space-16);
+      right: var(--space-16);
+    }
+
+    .vbanner-buttons {
+      width: 100%;
+    }
+
+    .vbanner-buttons .btn {
+      flex: 1 1 auto;
+      justify-content: center;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "t:sections.video_banner.name",
+  "tag": "section",
+  "class": "vbanner-section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "t:sections.video_banner.headers.media"
+    },
+    {
+      "type": "video",
+      "id": "video",
+      "label": "t:sections.video_banner.settings.video",
+      "info": "t:sections.video_banner.settings.video_info"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:sections.video_banner.settings.image",
+      "info": "t:sections.video_banner.settings.image_info"
+    },
+    {
+      "type": "select",
+      "id": "mobile_position",
+      "label": "t:sections.video_banner.settings.mobile_position",
+      "info": "t:sections.video_banner.settings.mobile_position_info",
+      "options": [
+        { "value": "left", "label": "t:sections.video_banner.settings.mobile_position_left" },
+        { "value": "center", "label": "t:sections.video_banner.settings.mobile_position_center" },
+        { "value": "right", "label": "t:sections.video_banner.settings.mobile_position_right" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "t:sections.video_banner.settings.overlay_opacity",
+      "min": 0,
+      "max": 60,
+      "step": 5,
+      "unit": "%",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "t:sections.video_banner.headers.content"
+    },
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "t:sections.video_banner.settings.eyebrow",
+      "default": "Brand film"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "t:sections.video_banner.settings.heading",
+      "default": "Tell your story"
+    },
+    {
+      "type": "text",
+      "id": "heading_line_2",
+      "label": "t:sections.video_banner.settings.heading_line_2",
+      "info": "t:sections.video_banner.settings.heading_line_2_info",
+      "default": "in motion"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:sections.video_banner.settings.text",
+      "default": "<p>Pair a short looping video with a few words about what makes your products worth the moment.</p>"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:sections.video_banner.settings.button_label",
+      "default": "Shop all"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "t:sections.video_banner.settings.button_link"
+    },
+    {
+      "type": "text",
+      "id": "button_2_label",
+      "label": "t:sections.video_banner.settings.button_2_label"
+    },
+    {
+      "type": "url",
+      "id": "button_2_link",
+      "label": "t:sections.video_banner.settings.button_2_link"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.video_banner.headers.layout"
+    },
+    {
+      "type": "select",
+      "id": "content_position",
+      "label": "t:sections.video_banner.settings.content_position",
+      "options": [
+        { "value": "bottom-left", "label": "t:sections.video_banner.settings.content_position_bottom_left" },
+        { "value": "center", "label": "t:sections.video_banner.settings.content_position_center" }
+      ],
+      "default": "bottom-left"
+    },
+    {
+      "type": "select",
+      "id": "height",
+      "label": "t:sections.video_banner.settings.height",
+      "options": [
+        { "value": "medium", "label": "t:sections.video_banner.settings.height_medium" },
+        { "value": "large", "label": "t:sections.video_banner.settings.height_large" },
+        { "value": "full", "label": "t:sections.video_banner.settings.height_full" }
+      ],
+      "default": "large"
+    },
+    {
+      "type": "checkbox",
+      "id": "expand_on_scroll",
+      "label": "t:sections.video_banner.settings.expand_on_scroll",
+      "info": "t:sections.video_banner.settings.expand_on_scroll_info",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.video_banner.presets.name"
+    }
+  ]
+}
+{% endschema %}
