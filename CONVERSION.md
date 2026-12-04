@@ -81,7 +81,7 @@ Commit and push only when the owner asks. No AI attribution in commits or pull r
 
 ## Progress
 
-Last updated 2026-12-02.
+Last updated 2026-12-04.
 
 **Done**
 
@@ -338,3 +338,9 @@ Last updated 2026-12-02.
    - Shopify's bot protection: bursts of automated adds from the headless test browser got 429 "Verifying your connection" for several minutes at a time, from the same connection the owner browses on. The real three-quick-adds run was cut short by it; the count correctly rolled back the refused add.
    - Gates: `audit.mjs` FAIL 0, MISSING 1 (R21.1), ACKNOWLEDGED 9; Theme Check 157 files, no offenses
    - Pushed to the live theme at the owner's request; the live files were checked against the last commit first, and pulled back afterwards to confirm they match the repository. Verified on live: ritual handover at 2x (image side 3.13), simulated cart 15 of 15. Not committed
+22. Product card hover image, 2026-12-04, at the owner's request ("on first hover blank, then the image appears with a snap; fine on the next hovers").
+   - Cause: the hover image is lazy and fully clipped (`clip-path: inset(100% 0 0 0)`) until hover, and Chrome does not start a lazy image it considers invisible. On live it was still not downloaded 6 seconds after the card sat mid-screen, so the first hover wiped up an empty white panel and the photo snapped in when the download finished. `is-loaded`, which the CSS uses to gate the hover, was hard-coded in the markup, so it gated nothing.
+   - Fix: `snippets/product-card.liquid` and `snippets/best-card.liquid` no longer print `is-loaded`. `assets/card-actions.js` watches each card's media from `<card-actions>` (so cards added by filtering, Load more, recommendations, and the editor are covered): within half a screen it switches the card's lazy images to eager, and once a hover image loads it is decoded before `is-loaded` is added. Until then the hover does nothing and the product shot stays. The same change loads the second slide of the phone swipe row before it is swiped to.
+   - Verified in headless Chrome on the live store, with the changed files swapped in through request interception (nothing pushed): first hover against second hover, mean frame difference over the wipe, collection page 97 live and 6.3 fixed, home Shop bestsellers 87 live and 22.5 fixed (the 22.5 is the wipe edge a frame apart; frames show the photo throughout); phone width with touch emulated, second swipe image loaded before swiping on 3 of 5 cards live and 5 of 5 fixed; no JavaScript errors
+   - Gates: `audit.mjs` FAIL 0, MISSING 1 (R21.1), ACKNOWLEDGED 9; Theme Check 157 files, no offenses
+   - Pushed to the live theme at the owner's request (the three files only, `--allow-live --nodelete`); the live copies were checked against the last commit first and pulled back afterwards to confirm they match the repository. Verified on live with no interception: first hover against second hover 2.8 on the collection page and 14.3 on home, no JavaScript errors. Committed and pushed to GitHub

@@ -1,8 +1,34 @@
 import { addVariant, quantityOf, setVariantQuantity } from 'cart';
 import { flyFromCart, rollQty } from 'cart-fly';
 
+const HOVER_IMAGE = '.lp-img--hover, .best-img--hover';
+
+const showWhenDecoded = (image) => {
+  if (!image.naturalWidth) return;
+  image
+    .decode()
+    .catch(() => {})
+    .then(() => image.classList.add('is-loaded'));
+};
+
+// Chrome won't lazy-load the clipped hover image until it is revealed, so load it as the card nears the screen.
+const nearScreen = new IntersectionObserver(
+  (entries) => {
+    entries.forEach(({ isIntersecting, target }) => {
+      if (!isIntersecting) return;
+      nearScreen.unobserve(target);
+      target.querySelectorAll('img[loading="lazy"]').forEach((image) => {
+        image.loading = 'eager';
+      });
+    });
+  },
+  { rootMargin: '50% 0px' }
+);
+
 class CardActions extends HTMLElement {
   connectedCallback() {
+    this.media = this.closest('.lp-card, .best-card')?.querySelector('.card-media-wrap');
+    if (this.media?.querySelector(HOVER_IMAGE)) nearScreen.observe(this.media);
     this.variantId = this.dataset.variantId;
     this.form = this.querySelector('form');
     this.wrap = this.querySelector('.card-atc-wrap');
@@ -38,6 +64,7 @@ class CardActions extends HTMLElement {
   }
 
   disconnectedCallback() {
+    if (this.media) nearScreen.unobserve(this.media);
     this.controller?.abort();
   }
 
@@ -93,6 +120,18 @@ class CardActions extends HTMLElement {
 }
 
 if (!customElements.get('card-actions')) customElements.define('card-actions', CardActions);
+
+if (!window.themeCardHoverImages) {
+  window.themeCardHoverImages = true;
+  document.addEventListener(
+    'load',
+    (event) => {
+      if (event.target.matches?.(HOVER_IMAGE)) showWhenDecoded(event.target);
+    },
+    { capture: true }
+  );
+  document.querySelectorAll(HOVER_IMAGE).forEach(showWhenDecoded);
+}
 
 if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches && !window.themeCardDots) {
   window.themeCardDots = true;
