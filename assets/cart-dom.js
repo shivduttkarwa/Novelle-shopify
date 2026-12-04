@@ -1,4 +1,4 @@
-export async function fetchCartSection(id) {
+async function fetchCartSection(id) {
   try {
     const response = await fetch(`${window.location.pathname}?sections=${id}`);
     const sections = await response.json();
@@ -9,8 +9,8 @@ export async function fetchCartSection(id) {
   }
 }
 
-export function sectionHtml(detail, id) {
-  return detail?.sections ? detail.sections[id] : undefined;
+export async function sectionMarkup(detail, id) {
+  return detail?.sections?.[id] || fetchCartSection(id);
 }
 
 export function adoptSectionStyle(host, doc) {

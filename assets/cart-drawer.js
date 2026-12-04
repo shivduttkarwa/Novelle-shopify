@@ -1,7 +1,7 @@
 import { announcePanel, lockBodyScroll, onOtherPanelOpen, restoreFocus, unlockBodyScrollAfter } from 'global';
 import { addVariant, isBusy, setLineQuantity } from 'cart';
 import { rollQty } from 'cart-fly';
-import { adoptSectionStyle, fetchCartSection, initDragRail, recallFocus, rememberFocus, sectionHtml } from 'cart-dom';
+import { adoptSectionStyle, initDragRail, recallFocus, rememberFocus, sectionMarkup } from 'cart-dom';
 
 const FOCUSABLE =
   'a[href]:not([tabindex="-1"]), button:not([disabled]):not([tabindex="-1"]), input:not([disabled]):not([type="hidden"]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -207,9 +207,9 @@ class CartDrawer extends HTMLElement {
   async onUpdated(detail) {
     if (isBusy()) return;
     this.targets.clear();
-    let html = sectionHtml(detail, this.dataset.cartSection);
-    if (html === undefined) html = await fetchCartSection(this.dataset.cartSection);
-    if (html) this.render(html);
+    const ticket = (this.ticket = (this.ticket || 0) + 1);
+    const html = await sectionMarkup(detail, this.dataset.cartSection);
+    if (html && ticket === this.ticket && !isBusy()) this.render(html);
   }
 
   render(html) {

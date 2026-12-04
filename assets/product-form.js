@@ -91,6 +91,10 @@ class PdpBuyForm extends HTMLElement {
     this.busy = true;
     this.showMessage('');
     submitter?.setAttribute('aria-busy', 'true');
+    const hadFocus = Boolean(submitter) && document.activeElement === submitter;
+    this.target += quantity;
+    this.render();
+    if (hadFocus && this.inCart) this.querySelector('.pdp-qty-plus')?.focus();
 
     try {
       await addVariant(this.variantId, quantity, { source: this, context: 'product', properties, sellingPlan });

@@ -1,5 +1,5 @@
 import { isBusy, setLineQuantity, updateNote } from 'cart';
-import { adoptSectionStyle, fetchCartSection, recallFocus, rememberFocus, sectionHtml } from 'cart-dom';
+import { adoptSectionStyle, recallFocus, rememberFocus, sectionMarkup } from 'cart-dom';
 
 const CONTROLS = ['cart-qty-minus', 'cart-qty-plus', 'cart-qty-input', 'cart-remove'];
 
@@ -126,9 +126,9 @@ class CartPage extends HTMLElement {
 
   async onUpdated(detail) {
     if (isBusy()) return;
-    let html = sectionHtml(detail, this.dataset.cartSection);
-    if (html === undefined) html = await fetchCartSection(this.dataset.cartSection);
-    if (html) this.render(html);
+    const ticket = (this.ticket = (this.ticket || 0) + 1);
+    const html = await sectionMarkup(detail, this.dataset.cartSection);
+    if (html && ticket === this.ticket && !isBusy()) this.render(html);
   }
 
   render(html) {

@@ -2,8 +2,14 @@ import { cartError, cartLinesUpdate, cartNoteUpdate, toCart } from 'storefront-e
 
 const DEBOUNCE_MS = 320;
 const quantities = new Map();
+const lineQuantities = new Map();
 const pending = new Map();
+const intents = new Map();
+const holds = new Map();
+let holdSequence = 0;
 let count = 0;
+let shown = null;
+let sequence = 0;
 let active = 0;
 let chain = Promise.resolve();
 
@@ -13,8 +19,10 @@ function readInitialState() {
   try {
     const state = JSON.parse(node.textContent);
     count = Number(state.count) || 0;
-    (state.items || []).forEach(([variantId, quantity]) => {
+    shown = count;
+    (state.items || []).forEach(([variantId, quantity, key]) => {
       quantities.set(String(variantId), (quantities.get(String(variantId)) || 0) + quantity);
+      if (key) lineQuantities.set(key, quantity);
     });
   } catch (error) {
     console.error(error);
@@ -22,6 +30,56 @@ function readInitialState() {
 }
 
 readInitialState();
+
+function intend(kind, key, quantity) {
+  sequence += 1;
+  intents.set(sequence, { seq: sequence, kind, key, quantity });
+  paintCount();
+  return sequence;
+}
+
+function latestTargets() {
+  const latest = new Map();
+  intents.forEach((intent) => {
+    if (intent.kind === 'add') return;
+    const previous = latest.get(intent.key);
+    if (!previous || intent.seq > previous.seq) latest.set(intent.key, intent);
+  });
+  return latest;
+}
+
+function addsFor(key, after = 0, before = Infinity) {
+  let total = 0;
+  intents.forEach((intent) => {
+    if (intent.kind === 'add' && intent.key === key && intent.seq > after && intent.seq < before) total += intent.quantity;
+  });
+  return total;
+}
+
+function shownCount() {
+  let total = count;
+  intents.forEach((intent) => {
+    if (intent.kind === 'add') total += intent.quantity;
+  });
+  latestTargets().forEach((target) => {
+    const server = (target.kind === 'line' ? lineQuantities : quantities).get(target.key) || 0;
+    const queuedAdds = target.kind === 'variant' ? addsFor(target.key, 0, target.seq) : 0;
+    total += target.quantity - server - queuedAdds;
+  });
+  return Math.max(0, total);
+}
+
+function paintCount() {
+  let value = shownCount();
+  holds.forEach((hold) => (value -= hold.quantity));
+  value = Math.max(0, value);
+  if (value === shown) return;
+  shown = value;
+  document.querySelectorAll('[data-cart-count]').forEach((el) => {
+    el.textContent = String(value);
+    el.classList.toggle('cart-count--visible', value > 0);
+  });
+}
 
 function root() {
   return (window.Shopify && window.Shopify.routes && window.Shopify.routes.root) || '/';
@@ -72,16 +130,14 @@ async function request(path, body, withSections = true) {
 
 function apply(cart, sections) {
   quantities.clear();
+  lineQuantities.clear();
   (cart.items || []).forEach((item) => {
     const key = String(item.variant_id);
     quantities.set(key, (quantities.get(key) || 0) + item.quantity);
+    lineQuantities.set(item.key, item.quantity);
   });
   count = cart.item_count || 0;
-
-  document.querySelectorAll('[data-cart-count]').forEach((el) => {
-    el.textContent = String(count);
-    el.classList.toggle('cart-count--visible', count > 0);
-  });
+  paintCount();
   document.dispatchEvent(new CustomEvent('theme:cart-updated', { detail: { cart, sections: sections || null } }));
 }
 
@@ -107,7 +163,27 @@ async function settleFailure(error, event, source) {
     event.reject(error);
     cartError(source, error.message, 'SERVICE_UNAVAILABLE');
   }
+  paintCount();
   document.dispatchEvent(new CustomEvent('theme:cart-error', { detail: { message: error.message } }));
+}
+
+export function holdCount() {
+  holdSequence += 1;
+  const token = holdSequence;
+  holds.set(token, { quantity: 0, claimed: false });
+  return () => {
+    if (holds.delete(token)) paintCount();
+  };
+}
+
+function claimHold(quantity) {
+  for (const hold of holds.values()) {
+    if (hold.claimed) continue;
+    hold.claimed = true;
+    hold.quantity = quantity;
+    return hold;
+  }
+  return null;
 }
 
 export function openCart() {
@@ -117,11 +193,14 @@ export function openCart() {
 }
 
 export function quantityOf(variantId) {
-  return quantities.get(String(variantId)) || 0;
+  const key = String(variantId);
+  const target = latestTargets().get(key);
+  if (target?.kind === 'variant') return target.quantity + addsFor(key, target.seq);
+  return (quantities.get(key) || 0) + addsFor(key);
 }
 
 export function itemCount() {
-  return count;
+  return shownCount();
 }
 
 export function isBusy() {
@@ -152,26 +231,41 @@ export function addVariant(variantId, quantity = 1, options = {}) {
   if (properties) item.properties = properties;
   if (sellingPlan) item.selling_plan = sellingPlan;
 
+  const key = String(variantId);
+  const hold = claimHold(quantity);
+  const intent = intend('add', key, quantity);
   return serial(async () => {
-    const event = cartLinesUpdate(source, 'add', context, [{ merchandiseId: String(variantId), quantity }]);
+    const event = cartLinesUpdate(source, 'add', context, [{ merchandiseId: key, quantity }]);
     try {
       const added = await request('cart/add.js', { items: [item] });
+      intents.delete(intent);
+      count += quantity;
+      quantities.set(key, (quantities.get(key) || 0) + quantity);
       const cart = await request('cart.js');
       apply(cart, added.sections);
       event.resolve(result(cart));
       return cart;
     } catch (error) {
+      intents.delete(intent);
+      if (hold) hold.quantity = 0;
       await settleFailure(error, event, source);
       throw error;
     }
   });
 }
 
-function queueChange(id, quantity, options) {
+function queueChange(id, quantity, options, kind) {
   const entry = pending.get(id) || { waiters: [] };
   window.clearTimeout(entry.timer);
   entry.quantity = quantity;
   entry.options = options;
+  const intent = intents.get(entry.intent);
+  if (intent) {
+    intent.quantity = quantity;
+    paintCount();
+  } else {
+    entry.intent = intend(kind, id, quantity);
+  }
   pending.set(id, entry);
 
   return new Promise((resolve, reject) => {
@@ -183,11 +277,12 @@ function queueChange(id, quantity, options) {
   });
 }
 
-async function runChange(id, { quantity, options, waiters }) {
+async function runChange(id, { quantity, options, waiters, intent }) {
   const { source, context } = options;
   const event = cartLinesUpdate(source, quantity === 0 ? 'remove' : 'update', context, [{ id, quantity }]);
   try {
     const cart = await request('cart/change.js', { id, quantity });
+    intents.delete(intent);
     const line = (cart.items || []).find((item) => item.key === id || String(item.variant_id) === id);
     apply(cart, cart.sections);
     if (quantity > 0 && line && line.quantity < quantity) {
@@ -201,17 +296,18 @@ async function runChange(id, { quantity, options, waiters }) {
     event.resolve(result(cart));
     waiters.forEach((waiter) => waiter.resolve(cart));
   } catch (error) {
+    intents.delete(intent);
     await settleFailure(error, event, source);
     waiters.forEach((waiter) => waiter.reject(error));
   }
 }
 
 export function setVariantQuantity(variantId, quantity, options = {}) {
-  return queueChange(String(variantId), quantity, { context: 'product', ...options });
+  return queueChange(String(variantId), quantity, { context: 'product', ...options }, 'variant');
 }
 
 export function setLineQuantity(key, quantity, options = {}) {
-  return queueChange(String(key), quantity, { context: 'cart', ...options });
+  return queueChange(String(key), quantity, { context: 'cart', ...options }, 'line');
 }
 
 export function updateNote(note, options = {}) {

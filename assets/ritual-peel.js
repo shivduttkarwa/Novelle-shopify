@@ -59,55 +59,51 @@ function coverDraw(ctx, img, dx, dy, dw, dh) {
   const ih = img.naturalHeight;
   if (!iw || !ih) return;
   const scale = Math.max(dw / iw, dh / ih);
-  const sw = dw / scale;
-  const sh = dh / scale;
-  ctx.drawImage(img, (iw - sw) / 2, (ih - sh) / 2, sw, sh, dx, dy, dw, dh);
+  const w = iw * scale;
+  const h = ih * scale;
+  // Clip rather than crop with a source rect: naturalWidth is srcset-corrected, source rects are in file pixels.
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(dx, dy, dw, dh);
+  ctx.clip();
+  ctx.drawImage(img, dx + (dw - w) / 2, dy + (dh - h) / 2, w, h);
+  ctx.restore();
+}
+
+function textLines(el) {
+  const range = document.createRange();
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  const lines = [];
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    for (const match of node.textContent.matchAll(/\S+/g)) {
+      range.setStart(node, match.index);
+      range.setEnd(node, match.index + match[0].length);
+      const rect = range.getClientRects()[0];
+      if (!rect) continue;
+      const line = lines[lines.length - 1];
+      if (line && Math.abs(rect.top - line.top) < rect.height / 2) line.words.push(match[0]);
+      else lines.push({ top: rect.top, left: rect.left, height: rect.height, words: [match[0]] });
+    }
+  }
+  return lines;
 }
 
 function drawText(ctx, el, cardRect) {
   if (!el) return;
+  const lines = textLines(el);
+  if (!lines.length) return;
   const cs = window.getComputedStyle(el);
-  const rect = el.getBoundingClientRect();
-  let text = el.textContent.replace(/\s+/g, ' ').trim();
-  if (!text) return;
-  if (cs.textTransform === 'uppercase') text = text.toUpperCase();
-
-  const fontSize = parseFloat(cs.fontSize);
-  let lineHeight = parseFloat(cs.lineHeight);
-  if (!lineHeight || Number.isNaN(lineHeight)) lineHeight = fontSize * 1.2;
-  const padLeft = parseFloat(cs.paddingLeft) || 0;
-  const padRight = parseFloat(cs.paddingRight) || 0;
-  const x = rect.left - cardRect.left + padLeft;
-  const y = rect.top - cardRect.top + (parseFloat(cs.paddingTop) || 0);
-
-  ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${fontSize}px ${cs.fontFamily}`;
-  if ('letterSpacing' in ctx && cs.letterSpacing !== 'normal') ctx.letterSpacing = cs.letterSpacing;
+  ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  if ('letterSpacing' in ctx) ctx.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
   ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = cs.color;
 
-  const maxWidth = Math.max(10, el.clientWidth - padLeft - padRight);
-  const lines = [];
-  let line = '';
-  text.split(' ').forEach((word) => {
-    const probe = line ? `${line} ${word}` : word;
-    if (line && ctx.measureText(probe).width > maxWidth) {
-      lines.push(line);
-      line = word;
-    } else {
-      line = probe;
-    }
-  });
-  if (line) lines.push(line);
-
-  lines.forEach((ln, i) => {
-    const metrics = ctx.measureText(ln);
-    const ascent = metrics.fontBoundingBoxAscent || metrics.actualBoundingBoxAscent;
-    const descent = metrics.fontBoundingBoxDescent || metrics.actualBoundingBoxDescent;
-    const measured = Number.isFinite(ascent) && Number.isFinite(descent) && ascent + descent > 0;
-    const baseline = measured
-      ? y + i * lineHeight + (lineHeight - ascent - descent) / 2 + ascent
-      : y + i * lineHeight + (lineHeight + fontSize * 0.72) / 2 - fontSize * 0.08;
-    ctx.fillStyle = cs.color;
-    ctx.fillText(ln, x, baseline);
+  lines.forEach((line) => {
+    let text = line.words.join(' ');
+    if (cs.textTransform === 'uppercase') text = text.toUpperCase();
+    const { fontBoundingBoxAscent: ascent, fontBoundingBoxDescent: descent } = ctx.measureText(text);
+    const baseline = ascent + descent > 0 ? line.top + (line.height - ascent - descent) / 2 + ascent : line.top + line.height * 0.8;
+    ctx.fillText(text, line.left - cardRect.left, baseline - cardRect.top);
   });
   if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
 }

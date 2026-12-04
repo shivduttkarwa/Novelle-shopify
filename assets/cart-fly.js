@@ -1,4 +1,6 @@
-const SCOPES = '.lp-card, .best-card, .search-result, .pdp-hero-inner, .spot-stage, .fullcta-spot-card, [data-fly-scope]';
+import { holdCount } from 'cart';
+
+const SCOPES ='.lp-card, .best-card, .search-result, .pdp-hero-inner, .spot-stage, .fullcta-spot-card, [data-fly-scope]';
 
 function canFly() {
   return typeof Element.prototype.animate === 'function' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -59,6 +61,8 @@ export function flyToCart(trigger) {
   const ghost = makeGhost(image, from);
   const dx = to.left + to.width / 2 - (from.left + from.width / 2);
   const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+  const release = holdCount();
+  window.setTimeout(release, 1500);
 
   const flight = ghost.animate(
     [
@@ -72,6 +76,7 @@ export function flyToCart(trigger) {
   flight.onfinish = () => {
     ghost.remove();
     pulseTrigger(target, 'is-bumping');
+    release();
   };
 }
 

@@ -111,7 +111,7 @@
     {% sections 'cart-group' %}
 
     <script type="application/json" id="CartState">
-      {"count": {{ cart.item_count }}, "items": [{% for item in cart.items %}[{{ item.variant_id }}, {{ item.quantity }}]{% unless forloop.last %},{% endunless %}{% endfor %}]}
+      {"count": {{ cart.item_count }}, "items": [{% for item in cart.items %}[{{ item.variant_id }}, {{ item.quantity }}, {{ item.key | json }}]{% unless forloop.last %},{% endunless %}{% endfor %}]}
     </script>
     <script src="{{ 'storefront-events.js' | asset_url }}" type="module" data-page-template="{{ template.name }}"></script>
     <script src="{{ 'animations.js' | asset_url }}" type="module"></script>
