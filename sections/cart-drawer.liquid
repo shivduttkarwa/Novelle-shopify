@@ -780,6 +780,17 @@
     transform: scale(1.07);
   }
 
+  .drawer-item.is-new {
+    animation: drawer-item-new 1.8s ease-out;
+  }
+
+  @keyframes drawer-item-new {
+    from {
+      background: rgba(var(--accent-rgb), 0.1);
+      box-shadow: 0 0 0 0.0625rem rgba(var(--accent-rgb), 0.5);
+    }
+  }
+
   .drawer-item-info {
     flex: 1;
     min-width: 0;
@@ -984,6 +995,11 @@
   .upsell-add:hover {
     background: var(--text);
     color: var(--on-dark-strong);
+  }
+
+  .upsell-add[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: progress;
   }
 
   .drawer-footer {

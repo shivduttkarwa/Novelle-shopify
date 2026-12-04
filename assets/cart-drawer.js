@@ -154,8 +154,15 @@ class CartDrawer extends HTMLElement {
     }
     const add = target.closest('[data-upsell-add]');
     if (add) {
+      if (add.getAttribute('aria-disabled') === 'true') return;
+      add.setAttribute('aria-disabled', 'true');
       this.showNotice('');
-      addVariant(add.dataset.upsellAdd, 1, { source: this, context: 'dialog' }).catch((error) => this.showNotice(error.message));
+      this.reveal = add.dataset.upsellAdd;
+      addVariant(add.dataset.upsellAdd, 1, { source: this, context: 'dialog' }).catch((error) => {
+        this.reveal = null;
+        add.removeAttribute('aria-disabled');
+        this.showNotice(error.message);
+      });
       return;
     }
     if (target.closest('[data-checkout].is-locked')) {
@@ -225,6 +232,20 @@ class CartDrawer extends HTMLElement {
     this.syncTerms();
     if (this.isOpen) this.warm();
     recallFocus(this.panel, memo, this.panel.querySelector('[data-cart-close]'));
+    if (this.reveal) this.revealLine(this.reveal);
+  }
+
+  revealLine(variantId) {
+    const line = [...this.querySelectorAll('[data-line-key]')].find((el) => el.dataset.lineKey.startsWith(`${variantId}:`));
+    const body = line?.closest('.drawer-body');
+    if (!body) return;
+    this.reveal = null;
+    const top = line.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - 8;
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    body.scrollTo({ top: Math.max(0, top), behavior: smooth ? 'smooth' : 'auto' });
+    line.classList.add('is-new');
+    line.addEventListener('animationend', () => line.classList.remove('is-new'), { once: true });
+    line.querySelector('.drawer-item-name a')?.focus({ preventScroll: true });
   }
 }
 
